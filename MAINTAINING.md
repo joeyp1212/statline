@@ -15,6 +15,13 @@ Netlify publishes `main` exactly as committed (no build step), so **pushing to m
 3. Commit with `git add -A` so the regenerated `data.js` and `index.html` go out with your data changes.
 4. If anything fails, fix it or undo your change and run it again. **Never push a failing site.**
 
+## Publish once per run (Netlify bills every publish)
+Every push to `main` is one production deploy, and the hosting plan only allows a limited number per month. So:
+- Save work in progress on a branch named `run/<YYYY-MM-DD>-<content|audit|feature>`: commit each batch there and push that branch (branch pushes don't publish).
+- At the end of the run, merge that branch into `main` (fast-forward or one merge commit), run `npm run check` on `main`, and push `main` **once**.
+- Push `main` a second time only to fix or roll back a broken live site.
+- If Netlify shows deploys "skipped" because credits ran out, the live site simply stays on the previous version; say so in your summary.
+
 ## After you push: verify the live site (always)
 1. Run `grep -o 'data.js?v=[a-z0-9]*' index.html` to get the version you just published.
 2. Wait about 2 minutes, then fetch `https://guessthatstatline.com/?check=<commit sha>` with WebFetch and ask for the page title and the `data.js?v=` value in the page source.
@@ -40,7 +47,7 @@ Write one line at the top of your final summary saying what you prioritized and 
 
 ## Daily content run: what to add
 - **About 30 new players.** **Keep all five sports even:** `npm run check` prints each sport's daily-eligible count; give the most new players to the sports with the fewest, so no sport ends a run more than 10 behind the leader. Every sport still gets at least 3. Mix all-time legends and current stars. Pick players real fans could name, from the stars down to the cult heroes.
-- **Work in batches of 10:** research and verify 10 players, add them, run `npm run check`, commit and push, then start the next batch. If a run is cut short, finished batches are already live.
+- **Work in batches of 10:** research and verify 10 players, add them, run `npm run check`, commit and push **to your run branch**, then start the next batch. Publish to `main` once at the end (see "Publish once per run").
 - **1 or 2 new Sleeper prompts**, rotating sports so every sport keeps gaining prompts.
 - Never add someone already in the list. Never change existing entries unless a source shows they are wrong; if so, fix it and say so in the commit message.
 
@@ -72,4 +79,4 @@ Write one line at the top of your final summary saying what you prioritized and 
 - Adding fewer entries is fine. Adding a wrong one is not.
 
 ## Commit
-`Nightly content batch N: +X players (names), +N Sleeper prompts (topics)` and push to `main`.
+Batches: `Nightly content batch N: +X players (names), +N Sleeper prompts (topics)` on the run branch. Then one merge to `main` and one push.
