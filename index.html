@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Statline: Guess the Player From Their Stats | Daily Sports Trivia</title>
+<title>Guess That Statline: Name the Player From Their Stats | Daily Sports Trivia</title>
 <meta name="description" content="A free daily sports trivia game. Name NBA, NFL, MLB, NHL and soccer players from their stat lines, keep your streak alive, and share your score. New puzzle every day.">
 <meta name="theme-color" content="#0c0f14">
-<!-- If you add a custom domain, replace https://statline-yjk7.netlify.app everywhere in this file with it -->
-<link rel="canonical" href="https://statline-yjk7.netlify.app/">
+<!-- If you add a custom domain, replace https://guessthatstatline.com everywhere in this file with it -->
+<link rel="canonical" href="https://guessthatstatline.com/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://statline-yjk7.netlify.app/">
-<meta property="og:title" content="Statline: Guess the Player From Their Stats">
+<meta property="og:url" content="https://guessthatstatline.com/">
+<meta property="og:title" content="Guess That Statline: Name the Player From Their Stats">
 <meta property="og:description" content="Five mystery stat lines every day. Fewer clues, more points. How many can you name?">
-<meta property="og:image" content="https://statline-yjk7.netlify.app/statline-share-1200x630.png">
+<meta property="og:image" content="https://guessthatstatline.com/statline-share-1200x630.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Statline: Guess the Player From Their Stats">
+<meta name="twitter:title" content="Guess That Statline: Name the Player From Their Stats">
 <meta name="twitter:description" content="Five mystery stat lines every day. Fewer clues, more points.">
-<meta name="twitter:image" content="https://statline-yjk7.netlify.app/statline-share-1200x630.png">
+<meta name="twitter:image" content="https://guessthatstatline.com/statline-share-1200x630.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="application-name" content="Statline">
-<meta property="og:site_name" content="Statline">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Statline","alternateName":"Statline Daily Sports Trivia","url":"https://statline-yjk7.netlify.app/"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Statline","url":"https://statline-yjk7.netlify.app/","logo":"https://statline-yjk7.netlify.app/favicon-192.png"}</script>
+<meta name="application-name" content="Guess That Statline">
+<meta property="og:site_name" content="Guess That Statline">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Guess That Statline","alternateName":["Statline","Statline Daily Sports Trivia"],"url":"https://guessthatstatline.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Guess That Statline","url":"https://guessthatstatline.com/","logo":"https://guessthatstatline.com/favicon-192.png"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -513,7 +513,7 @@ const DC=[
 const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Scout pick',80],['One in a million',100]];
 
 /* ---------- helpers ---------- */
-const SITE_URL='https://statline-yjk7.netlify.app'; // change if you add a custom domain
+const SITE_URL='https://guessthatstatline.com'; // change if you add a custom domain
 const $=id=>document.getElementById(id), LIVES=3;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
