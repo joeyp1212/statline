@@ -493,7 +493,16 @@ const D=[
 ["NFL","Steve Young","QB","Quarterback","1985–1999","49ers · Buccaneers","Career","Pass yds:33,124|Pass TD:232|Passer rating:96.8|Passing titles:6|MVPs:2","Threw six touchdown passes and was named MVP of Super Bowl XXIX."],
 ["NFL","Marshall Faulk","RB","Running back","1994–2005","Rams · Colts","Career","Rush yds:12,279|Rush TD:100|Receptions:767|Rec yds:6,875|OPOY awards:3|MVP:2000","Scored 26 touchdowns in 2000, an NFL single-season record at the time."],
 ["NFL","Deion Sanders","DEF","Cornerback","1989–2005","Falcons · Cowboys · 49ers +2","Career","Interceptions:53|INT return yds:1,331|INT return TD:9|Return TDs:19|Super Bowls:2|DPOY:1994","Also played Major League Baseball and appeared in a World Series."],
-["NFL","Ed Reed","DEF","Safety","2002–2013","Ravens · Texans · Jets","Career","Interceptions:64|INT return TD:7|Pro Bowls:9|First-team All-Pro:5|DPOY:2004|Super Bowls:1","His 1,590 interception return yards are the most in NFL history."]
+["NFL","Ed Reed","DEF","Safety","2002–2013","Ravens · Texans · Jets","Career","Interceptions:64|INT return TD:7|Pro Bowls:9|First-team All-Pro:5|DPOY:2004|Super Bowls:1","His 1,590 interception return yards are the most in NFL history."],
+["NHL","Guy Lafleur","F","Right wing","1971–1991","Canadiens · Nordiques · Rangers","Career","Stanley Cups:5|Art Ross Trophies:3|Hart Trophies:2|Straight 50-goal, 100-point seasons:6","Came out of retirement in 1988, the same year he entered the Hall of Fame."],
+["NHL","Quinn Hughes","D","Defenseman","2019–","Canucks · Wild","2023–24 season","Goals:17|Assists:75|Points:92|Norris Trophy:Yes","Led all NHL defensemen in points in his first season as captain."],
+["NHL","Igor Shesterkin","G","Goaltender","2020–","Rangers","2021–22 season","Wins:36|GAA:2.07|Save %:.935|Shutouts:6|Vezina Trophy:Yes","Led the NHL in both goals-against average and save percentage."],
+["NHL","Artemi Panarin","F","Left wing","2015–","Rangers · Blue Jackets · Blackhawks · Kings","2023–24 season","Goals:49|Assists:71|Points:120|Games:82","Scored 120 points while playing in all 82 games."],
+["NBA","Charles Barkley","F","Power forward","1984–2000","76ers · Suns · Rockets","Career","Points:23,757|PPG:22.1|Rebounds:12,546|RPG:11.7|MVPs:1","Won MVP in 1993 and reached the Finals in his first season with a new team."],
+["NBA","Steve Nash","G","Point guard","1996–2015","Suns · Mavericks · Lakers","Career","Assists:10,335|APG:8.5|PPG:14.3|Points:17,387|MVPs:2","Won back-to-back MVP awards in 2005 and 2006."],
+["NBA","Jalen Brunson","G","Point guard","2018–","Knicks · Mavericks","2023–24 season","PPG:28.7|APG:6.7|All-NBA:Second Team|MVP voting:5th","Made his first All-Star team that season."],
+["MLB","Greg Maddux","P","Starting pitcher","1986–2008","Braves · Cubs · Dodgers · Padres","Career","Wins:355|ERA:3.16|Strikeouts:3,371|Cy Youngs:4|Gold Gloves:18","Won four straight Cy Young Awards starting in 1992."],
+["MLB","Tony Gwynn","H","Right fielder","1982–2001","Padres","Career","Hits:3,141|AVG:.338|Batting titles:8|All-Star:15","Spent all 20 of his big-league seasons with one franchise."]
 ].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
 
 /* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
