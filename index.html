@@ -499,9 +499,14 @@ const EPOCH=Date.UTC(2026,10,28);
 function today(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)+1}
 function msToMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return m-d}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* Daily never repeats: each sport walks through its own list one player per day, in the order rows
+   were added. New players are only ever appended, so a day's puzzle can never change once it exists,
+   and the list grows faster than the daily uses it. */
+const dailyList=s=>D.filter(p=>p.s===s&&p.st.length>=4);
+function dailyPick(s,n){const L=dailyList(s);return L.length?L[(n-1)%L.length]:null}
 function dailyDeck(n){
- const r=rng(n*7919+13),sp=shuf(['NBA','MLB','NFL','NHL','Soccer'],r),used=new Set();
- return sp.map(s=>{const pool=D.filter(p=>p.s===s&&!used.has(p.n)&&p.st.length>=4);const p=pool[r()*pool.length|0];used.add(p.n);return p});
+ const r=rng(n*7919+13);
+ return shuf(['NBA','MLB','NFL','NHL','Soccer'],r).map(s=>dailyPick(s,n)).filter(Boolean);
 }
 const dayRes=n=>ls.json('sl-day-'+n,null);
 const DS=()=>ls.json('sl-dstats',{played:0,streak:0,max:0,last:0,found:0,total:0,sum:0});
@@ -622,8 +627,16 @@ function startGame(type){
  cancelAnimationFrame(raf);
  const c=CFG[type];let deck;
  if(type==='daily'){const n=today();if(dayRes(n)){drawHome();return}deck=dailyDeck(n)}
- else if(type==='deep')deck=shuf(DC.filter(q=>league==='Mixed'||q.s===league));
- else deck=shuf(D.filter(p=>(league==='Mixed'||p.s===league)&&(era==='both'||(era==='current')===p.cur)));
+ else{
+  /* unlimited modes: show what this visitor hasn't seen yet first; reset once they've seen it all */
+  const deep=type==='deep',sk=deep?'sl-seenQ':'sl-seenP',id=x=>deep?x.q:x.n;
+  const pool=deep?DC.filter(q=>league==='Mixed'||q.s===league):D.filter(p=>(league==='Mixed'||p.s===league)&&(era==='both'||(era==='current')===p.cur));
+  let seen=new Set(ls.json(sk,[]));
+  let fresh=pool.filter(x=>!seen.has(id(x)));
+  if(fresh.length<Math.min(c.rounds,pool.length)){pool.forEach(x=>seen.delete(id(x)));fresh=pool}
+  deck=shuf(fresh).slice(0,c.rounds);
+  deck.forEach(x=>seen.add(id(x)));ls.put(sk,[...seen]);
+ }
  deck=deck.slice(0,c.rounds);
  G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today()};
  $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${league}${type!=='deep'&&era!=='both'?' · '+(era==='current'?'Current':'Legends'):''}`;

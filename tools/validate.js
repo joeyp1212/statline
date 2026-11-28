@@ -36,5 +36,7 @@ prompts.forEach(([s,q,sc,a])=>{
   if(names.has(n))errs.push(`prompt "${q}": ${n} twice`);names.add(n)});
 });
 const daily={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};rows.forEach(r=>{if(String(r[7]).split('|').length>=4)daily[r[0]]++});
+const day=Math.floor((Date.now()-Date.UTC(2026,10,28))/864e5)+1,runway={};
+for(const s in daily){runway[s]=daily[s]-day;if(daily[s]<day)errs.push(`${s}: daily puzzle has used up its list (${daily[s]} players, day ${day}); add more ${s} players`)}
 if(errs.length){console.error('FAIL\n'+errs.join('\n'));process.exit(1)}
-console.log(`OK: ${rows.length} players (daily-eligible ${JSON.stringify(daily)}), ${prompts.length} Sleeper prompts`);
+console.log(`OK: ${rows.length} players (daily-eligible ${JSON.stringify(daily)}), ${prompts.length} Sleeper prompts. Days of daily puzzles left before repeats: ${JSON.stringify(runway)}`);

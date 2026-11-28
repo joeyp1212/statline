@@ -25,6 +25,7 @@ Five sports, each with its own color and suggestion list: `NBA`, `NFL`, `MLB`, `
 - Label: `Career`, one season (`2015–16 season`, `2022 season`) or one tournament (`Euro 2024`).
 - Stats: **4 to 6** `Label:Value` pairs separated by `|`, so the player can appear in the daily puzzle. Never put the player's name, team, nickname or nationality in a stat or the fact.
 - Each player appears once.
+- **Never delete or reorder existing rows, and never cut an existing player below 4 stats.** The daily puzzle walks through each sport's rows in the order they were added; removing or moving rows would change past puzzles and cause repeats. To fix a wrong stat, edit it in place.
 - **Where:** add rows at the end of the `const D=[` array, just above the line that starts with `].map(([s,n,g,p,e,t,l,st,f])`. Put a comma after the row that was previously last.
 
 ## Sleeper prompt format
