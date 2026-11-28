@@ -11,7 +11,8 @@ This is the rulebook for the automated updates. Every run edits `index.html`, ch
 Five sports, each with its own color and suggestion list: `NBA`, `NFL`, `MLB`, `NHL`, `Soccer`. The daily puzzle uses one player from each sport every day, from players with 4+ stats.
 
 ## Daily content run: what to add
-- **6 to 8 new players** across all five sports (at least one per sport). Favor the sport with the fewest daily-eligible players (`npm run check` prints the counts). Mix all-time legends and current stars. Pick players real fans could name, from the stars down to the cult heroes.
+- **About 30 new players** (about 6 per sport). Favor the sport with the fewest daily-eligible players (`npm run check` prints the counts). Mix all-time legends and current stars. Pick players real fans could name, from the stars down to the cult heroes.
+- **Work in batches of 10:** research and verify 10 players, add them, run `npm run check`, commit and push, then start the next batch. If a run is cut short, finished batches are already live.
 - **1 or 2 new Sleeper prompts**, rotating sports so every sport keeps gaining prompts.
 - Never add someone already in the list. Never change existing entries unless a source shows they are wrong; if so, fix it and say so in the commit message.
 
