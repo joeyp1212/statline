@@ -586,6 +586,10 @@ let AC=null;
 function tone(fs,dur=.12,type='sine',vol=.08){
  if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
  fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*dur*.9;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)})}catch(e){}}
+/* very subtle UI sounds: soft key tick while typing (throttled, slightly random pitch) and a soft two-note chime when the sport changes */
+let lastKey=0,lastSport='';
+const softKey=()=>{const t=performance.now();if(t-lastKey<45)return;lastKey=t;tone([1700+Math.random()*400],.016,'sine',.008)};
+const softSport=()=>tone([440,660],.075,'sine',.018);
 const sfx={ok:()=>tone([660,880,1320],.11,'triangle'),bad:()=>tone([180,140],.16,'sawtooth',.05),clue:()=>tone([520],.08,'square',.04),win:()=>tone([523,659,784,1047],.13,'triangle')};
 function drawSound(){$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)}
 $('bSound').addEventListener('click',()=>{sound=!sound;ls.set('sl-sound',sound?'1':'0');drawSound();sfx.clue()});
@@ -655,7 +659,7 @@ function drawHome(){
  document.body.dataset.s='NBA';
 }
 document.querySelector('.filters').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;
- if(c.dataset.k==='league'){league=c.dataset.v;ls.set('sl-league',league)}else{era=c.dataset.v;ls.set('sl-era',era)}drawHome()});
+ if(c.dataset.k==='league'){if(league!==c.dataset.v)softSport();league=c.dataset.v;ls.set('sl-league',league)}else{era=c.dataset.v;ls.set('sl-era',era)}drawHome()});
 $('cards').addEventListener('click',e=>{const c=e.target.closest('[data-mode]');if(c)startGame(c.dataset.mode)});
 $('playDaily').addEventListener('click',()=>startGame('daily'));
 $('dShare').addEventListener('click',()=>{const r=dayRes(today());if(r)share(dailyText(today(),r))});
@@ -715,6 +719,7 @@ function startGame(type){
 function round(){
  const p=G.deck[G.i],t=G.type,deep=t==='deep',daily=t==='daily',typing=t!=='classic';
  G.p=p;G.hints=0;G.locked=false;G.stage=0;
+ if(G.i>0&&lastSport&&lastSport!==p.s)softSport();lastSport=p.s;
  document.body.dataset.s=p.s;
  $('sport').textContent=p.s+(t==='hard'?' · Hardcore':deep?' · Sleeper':daily?' · Daily':'');
  $('label').textContent=deep?p.sc:p.l;
@@ -822,7 +827,7 @@ function drawSugg(){
  if(!SG.length||!G||G.locked){box.innerHTML='';return}
  box.innerHTML=SG.map((n,i)=>`<button type="button" role="option" data-n="${esc(n)}" aria-selected="${i===SI}">${esc(n)}${i===SI?'<kbd>Enter</kbd>':''}</button>`).join('')+(SG.length>1?'<span class="tip">Use the arrow keys or tap to pick a different player.</span>':'');
 }
-$('guess').addEventListener('input',()=>{SG=suggest($('guess').value,G.p.s);SI=0;drawSugg();$('guess').classList.remove('shake')});
+$('guess').addEventListener('input',()=>{softKey();SG=suggest($('guess').value,G.p.s);SI=0;drawSugg();$('guess').classList.remove('shake')});
 $('guess').addEventListener('keydown',e=>{
  if(!SG.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowRight'&&e.target.selectionStart===e.target.value.length){SI=(SI+1)%SG.length;drawSugg();e.preventDefault()}
