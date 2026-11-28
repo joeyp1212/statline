@@ -483,7 +483,17 @@ const D=[
 ["NFL","Tony Gonzalez","WR","Tight end","1997–2013","Chiefs · Falcons","Career","Receptions:1,325|Rec yds:15,127|Rec TD:111|Pro Bowls:14","Holds the career receptions record for a tight end."],
 ["NFL","Larry Fitzgerald","WR","Wide receiver","2004–2020","Cardinals","Career","Receptions:1,432|Rec yds:17,492|Rec TD:121|Seasons:17","Set the single-postseason record with 546 receiving yards in the 2008 playoffs."],
 ["NHL","Ray Bourque","D","Defenseman","1979–2001","Bruins · Avalanche","Career","Points:1,579|Goals:410|Assists:1,169|Games:1,612|Norris Trophies:5|Stanley Cups:1","Won his only Stanley Cup in the final game of his career, in 2001."],
-["NHL","Teemu Selänne","F","Right wing","1992–2014","Ducks · Jets · Sharks · Avalanche","Career","Goals:684|Points:1,457|Rookie goals:76|Rookie points:132|Stanley Cups:1","His 76 goals in 1992–93 are still the NHL record for a rookie."]
+["NHL","Teemu Selänne","F","Right wing","1992–2014","Ducks · Jets · Sharks · Avalanche","Career","Goals:684|Points:1,457|Rookie goals:76|Rookie points:132|Stanley Cups:1","His 76 goals in 1992–93 are still the NHL record for a rookie."],
+["NHL","Brett Hull","F","Right wing","1986–2006","Blues · Stars · Red Wings +2","Career","Goals:741|Points:1,391|Games:1,269|1990–91 goals:86|Hart Trophy:1990–91|Stanley Cups:2","Scored the Cup-winning goal in triple overtime of Game 6 in 1999."],
+["NHL","Jean Béliveau","F","Center","1950–1971","Canadiens","Career","Goals:507|Assists:712|Points:1,219|Stanley Cups:10|Hart Trophies:2","Won the first Conn Smythe Trophy ever awarded, in 1965."],
+["NHL","Phil Esposito","F","Center","1963–1981","Bruins · Rangers · Black Hawks","Career","Goals:717|Points:1,590|1970–71 goals:76|1970–71 points:152|Art Ross Trophies:5|Hart Trophies:2","The first NHL player to reach 100 points in a season, in 1968–69."],
+["NHL","Paul Coffey","D","Defenseman","1980–2001","Oilers · Penguins · Red Wings +6","Career","Points:1,531|Goals:396|Assists:1,135|Games:1,409|Norris Trophies:3|Stanley Cups:4","His 48 goals in 1985–86 are the most by a defenseman in one season."],
+["NHL","Terry Sawchuk","G","Goaltender","1949–1970","Red Wings · Maple Leafs · Bruins +2","Career","Wins:445|Shutouts:103|Games:971|GAA:2.50|Vezina Trophies:4|Stanley Cups:4","His 103 shutouts stood as the NHL record until 2009."],
+["NFL","John Elway","QB","Quarterback","1983–1998","Broncos","Career","Pass yds:51,475|Pass TD:300|Rush TD:33|Super Bowls:2|MVP:1987","Named MVP of the final game of his career, Super Bowl XXXIII."],
+["NFL","Steve Young","QB","Quarterback","1985–1999","49ers · Buccaneers","Career","Pass yds:33,124|Pass TD:232|Passer rating:96.8|Passing titles:6|MVPs:2","Threw six touchdown passes and was named MVP of Super Bowl XXIX."],
+["NFL","Marshall Faulk","RB","Running back","1994–2005","Rams · Colts","Career","Rush yds:12,279|Rush TD:100|Receptions:767|Rec yds:6,875|OPOY awards:3|MVP:2000","Scored 26 touchdowns in 2000, an NFL single-season record at the time."],
+["NFL","Deion Sanders","DEF","Cornerback","1989–2005","Falcons · Cowboys · 49ers +2","Career","Interceptions:53|INT return yds:1,331|INT return TD:9|Return TDs:19|Super Bowls:2|DPOY:1994","Also played Major League Baseball and appeared in a World Series."],
+["NFL","Ed Reed","DEF","Safety","2002–2013","Ravens · Texans · Jets","Career","Interceptions:64|INT return TD:7|Pro Bowls:9|First-team All-Pro:5|DPOY:2004|Super Bowls:1","His 1,590 interception return yards are the most in NFL history."]
 ].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
 
 /* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
