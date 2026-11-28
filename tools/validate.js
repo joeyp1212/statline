@@ -41,4 +41,8 @@ for(const s in daily){runway[s]=daily[s]-day;if(daily[s]<day)errs.push(`${s}: da
 const top=Math.max(...Object.values(daily)),behind=Object.entries(daily).filter(([s,c])=>top-c>10).map(([s,c])=>`${s} (${top-c} behind)`);
 if(errs.length){console.error('FAIL\n'+errs.join('\n'));process.exit(1)}
 if(behind.length)console.log('NOTE: sports more than 10 behind the leader, add these first: '+behind.join(', '));
+const pq={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};prompts.forEach(([s])=>pq[s]++);
+const cur={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};rows.forEach(r=>{if(/–$/.test(r[4]))cur[r[0]]++});
+console.log('NEEDS REPORT');
+for(const s of Object.keys(daily))console.log(`  ${s.padEnd(7)} daily-eligible ${String(daily[s]).padStart(4)} | days of runway ${String(runway[s]).padStart(4)} | current-era players ${String(cur[s]).padStart(3)} | Sleeper prompts ${String(pq[s]).padStart(3)}`);
 console.log(`OK: ${rows.length} players (daily-eligible ${JSON.stringify(daily)}), ${prompts.length} Sleeper prompts. Days of daily puzzles left before repeats: ${JSON.stringify(runway)}`);

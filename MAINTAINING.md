@@ -10,6 +10,18 @@ This is the rulebook for the automated updates. Every run edits `index.html`, ch
 ## Sports
 Five sports, each with its own color and suggestion list: `NBA`, `NFL`, `MLB`, `NHL`, `Soccer`. The daily puzzle uses one player from each sport every day, from players with 4+ stats.
 
+## Nightly needs assessment (do this first, every run)
+Run `npm run check` and read its NEEDS REPORT, then decide where tonight's effort goes. Use judgment and pick the most reasonable plan; these are the priorities, highest first:
+1. **The site is broken or a check fails:** fix that first (smallest safe fix), publish it, then continue.
+2. **A known wrong stat:** if you find or suspect an error in an existing entry, verify it and correct it in place.
+3. **Runway:** any sport with fewer than 14 days of daily puzzles left gets players first.
+4. **Balance:** sports more than 10 behind the leader in daily-eligible players get the most new players.
+5. **Freshness:** a sport with few current-era players gets more current stars; one heavy on current stars gets more legends.
+6. **Sleeper:** the sport with the fewest Sleeper prompts gets tonight's prompt(s).
+7. **Visitor data, once it exists:** if the owner adds analytics and a `stats/` file or note appears in the repo, give extra content to the sports and modes people play most, while keeping every sport above the minimums above.
+If every sport is healthy, spread players evenly and favor variety (positions, eras, leagues and countries not yet covered).
+Write one line at the top of your final summary saying what you prioritized and why.
+
 ## Daily content run: what to add
 - **About 30 new players.** **Keep all five sports even:** `npm run check` prints each sport's daily-eligible count; give the most new players to the sports with the fewest, so no sport ends a run more than 10 behind the leader. Every sport still gets at least 3. Mix all-time legends and current stars. Pick players real fans could name, from the stars down to the cult heroes.
 - **Work in batches of 10:** research and verify 10 players, add them, run `npm run check`, commit and push, then start the next batch. If a run is cut short, finished batches are already live.
