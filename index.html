@@ -502,7 +502,12 @@ const D=[
 ["NBA","Steve Nash","G","Point guard","1996–2015","Suns · Mavericks · Lakers","Career","Assists:10,335|APG:8.5|PPG:14.3|Points:17,387|MVPs:2","Won back-to-back MVP awards in 2005 and 2006."],
 ["NBA","Jalen Brunson","G","Point guard","2018–","Knicks · Mavericks","2023–24 season","PPG:28.7|APG:6.7|All-NBA:Second Team|MVP voting:5th","Made his first All-Star team that season."],
 ["MLB","Greg Maddux","P","Starting pitcher","1986–2008","Braves · Cubs · Dodgers · Padres","Career","Wins:355|ERA:3.16|Strikeouts:3,371|Cy Youngs:4|Gold Gloves:18","Won four straight Cy Young Awards starting in 1992."],
-["MLB","Tony Gwynn","H","Right fielder","1982–2001","Padres","Career","Hits:3,141|AVG:.338|Batting titles:8|All-Star:15","Spent all 20 of his big-league seasons with one franchise."]
+["MLB","Tony Gwynn","H","Right fielder","1982–2001","Padres","Career","Hits:3,141|AVG:.338|Batting titles:8|All-Star:15","Spent all 20 of his big-league seasons with one franchise."],
+["Soccer","Son Heung-min","FW","Forward","2010–","Tottenham · LAFC · Leverkusen +1","2021–22 season","PL goals:23|Penalty goals:0|xG:16.4|Golden Boot:Shared","Beat his previous best league tally of 17 goals by six."],
+["MLB","Cal Raleigh","H","Catcher","2021–","Mariners","2025 season","HR:60|RBI:125|AVG:.247|OPS:.948|AL MVP:2nd","Set single-season home run records for a catcher and for a switch-hitter."],
+["NFL","CeeDee Lamb","WR","Wide receiver","2020–","Cowboys","2023 season","Receptions:135|Rec yds:1,749|Rec TD:12|All-Pro:Yes","Set franchise single-season records for catches and receiving yards."],
+["NFL","Puka Nacua","WR","Wide receiver","2023–","Rams","2023 season","Receptions:105|Rec yds:1,486|Games started:17|Rookie records:2","Broke a rookie receiving yards record that had stood since 1960."],
+["NBA","Dwyane Wade","G","Shooting guard","2003–2019","Heat · Bulls · Cavaliers","Career","PPG:22.0|APG:5.4|SPG:1.5|Titles:3|Finals MVP:2006","Won his only scoring title in 2008–09 with 30.2 points a game."]
 ].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
 
 /* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
@@ -538,7 +543,9 @@ const DC=[
 ["NHL","Name a goalie with 500+ career wins","Through the 2024–25 season","Martin Brodeur:1|Patrick Roy:2|Marc-André Fleury:3"],
 ["NHL","Name a player with 10 or more Stanley Cups","All-time","Henri Richard:3|Jean Béliveau:4|Yvan Cournoyer:6"],
 ["Soccer","Name a player who won the Ballon d'Or 3 or more times","Through the 2025 award","Lionel Messi:1|Cristiano Ronaldo:1|Johan Cruyff:3|Michel Platini:4|Marco van Basten:4"],
-["Soccer","Name a player with 200+ Premier League goals","Through the 2024–25 season","Alan Shearer:1|Harry Kane:1|Wayne Rooney:2"]
+["Soccer","Name a player with 200+ Premier League goals","Through the 2024–25 season","Alan Shearer:1|Harry Kane:1|Wayne Rooney:2"],
+["NHL","Name a player with 1,000+ career assists","Through the 2025–26 season","Wayne Gretzky:1|Sidney Crosby:1|Mario Lemieux:2|Mark Messier:2|Steve Yzerman:2|Gordie Howe:2|Jaromír Jágr:2|Ray Bourque:3|Joe Sakic:3|Paul Coffey:3|Joe Thornton:4|Ron Francis:4|Adam Oates:5|Marcel Dionne:5"],
+["Soccer","Name a player who scored 5 goals in one Champions League match","Champions League era (since 1992), through the 2025–26 season","Lionel Messi:1|Erling Haaland:1|Luiz Adriano:5"]
 ].map(([s,q,sc,a])=>({s,q,sc,a:a.split('|').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}));
 const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Scout pick',80],['One in a million',100]];
 
