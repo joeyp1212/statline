@@ -7,7 +7,15 @@ let JSDOM, VirtualConsole;
 try { ({ JSDOM, VirtualConsole } = require('jsdom')); }
 catch (e) { console.error('FAIL: jsdom is not installed. Run "npm install" first.'); process.exit(1); }
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+// Tests the BUILT site (run tools/build.js first): dist/index.html with dist/data.js.
+// DATA_LATE=1 loads the data after the game script, to test the slow-network start-up path.
+const dist = path.join(__dirname, '..', 'dist');
+if (!fs.existsSync(path.join(dist, 'data.js'))) { console.error('FAIL: dist/ not built. Run "node tools/build.js" first.'); process.exit(1); }
+const dataJs = fs.readFileSync(path.join(dist, 'data.js'), 'utf8');
+let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+const tag = /<script src="data\.js\?v=[^"]+" async><\/script>/;
+if (!tag.test(html)) { console.error('FAIL: built page does not load data.js'); process.exit(1); }
+html = process.env.DATA_LATE ? html.replace(tag, '').replace('</body>', `<script>${dataJs}</script></body>`) : html.replace(tag, `<script>${dataJs}</script>`);
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/Not implemented|Could not load/.test(String(e.message))) errors.push('jsdom: ' + e.message); });
@@ -36,6 +44,8 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
   try {
     await wait(100);
     must(visible('home'), 'home screen not visible on load');
+    must(d.documentElement.classList.contains('ready'), 'player data did not load');
+    must(/[A-Za-z]/.test(html.match(/STATLINE_DATA=(.{0,400})/)[1]) && !html.includes('"Michael Jordan"'), 'answers are readable in the page source');
     must(d.querySelectorAll('#cards [data-mode]').length === 3, 'mode cards missing');
     const leagues = [...d.querySelectorAll('#gLeague [data-v]')].map(b => b.dataset.v);
     must(leagues.length >= 4, 'league buttons missing');

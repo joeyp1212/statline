@@ -27,6 +27,7 @@
 <meta property="og:site_name" content="Guess That Statline">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Guess That Statline","alternateName":["Statline","Statline Daily Sports Trivia"],"url":"https://guessthatstatline.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Guess That Statline","url":"https://guessthatstatline.com/","logo":"https://guessthatstatline.com/favicon-192.png"}</script>
+<!--STATLINE_DATA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -186,6 +187,7 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#0c0f14;font-weight:700;padding:10px 18px;border-radius:12px;z-index:30;animation:pop .25s}
 textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.4 Barlow,sans-serif;margin:10px 0}
 .hide{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* stadium background (test): swaying floodlights, a drifting field grid and floating stat numbers, all in the sport's color */
 .bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -230,12 +232,18 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 .ylist div{background:var(--panel2);border-radius:12px;padding:10px 12px;border-left:3px solid var(--c,#888)}
 .ylist small{display:block;color:var(--mut);font-size:13px}.ylist b{font:700 19px/1.2 'Barlow Condensed',sans-serif}
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
-.bdg{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px;opacity:.45}
-.bdg.got{opacity:1;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t5) 55%,transparent)}
+.bdg{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px;border:1px dashed #3a4554;color:var(--mut)}
+.bdg b{color:#c3ccd8}
+.bdg.got{border:1px solid color-mix(in srgb,var(--t5) 60%,transparent);color:var(--ink)}
+.bdg.got b{color:var(--ink)}
 .bdg i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0a0d12;color:var(--mut);font:800 15px 'Barlow Condensed',sans-serif;font-style:normal}
 .bdg.got i{background:var(--t5);color:#0c0f14}
 .bdg b{display:block;font:700 17px/1.1 'Barlow Condensed',sans-serif}.bdg small{color:var(--mut);font-size:12.5px;line-height:1.3;display:block}
 .toast.ach{background:var(--t5)}
+.backup{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.backup .acts{justify-content:flex-start;margin-top:8px}
+.backup textarea{width:100%;min-height:84px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:14px/1.4 ui-monospace,monospace;margin-top:10px;word-break:break-all}
+.backup .msg{margin-top:8px;font-weight:600}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
 @keyframes flip{from{opacity:0;transform:rotateX(80deg)}}
 @keyframes fade{from{opacity:0}}
@@ -282,7 +290,7 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
      <div id="dTodo" class="drow"><button class="big xl" id="playDaily">Play today's puzzle</button><span class="streak" id="hStreakTxt"></span></div>
      <div id="dDone" class="done hide">
       <div class="muted">Today's score</div><div class="final" id="dScore">0</div>
-      <div class="dots" id="dDots" style="justify-content:flex-start;margin:0"></div>
+      <div class="dots" id="dDots" role="img" style="justify-content:flex-start;margin:0"></div>
       <div class="drow"><button class="big" id="dShare">Share result</button><span class="muted">Next puzzle in <span class="cdbox cd">--:--:--</span></span></div>
      </div>
     </div>
@@ -304,6 +312,7 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  </section>
 
  <section id="game" class="hide">
+  <h1 class="sr-only">Guess That Statline game</h1>
   <div class="gtop"><button class="ghost" id="bHome">← Home</button><span class="muted" id="gMode"></span></div>
   <div class="hud">
    <div><small>Round</small><b id="hRound">1/10</b></div>
@@ -312,20 +321,20 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
    <div><small id="hMultL">Multiplier</small><b class="mult" id="hMult">1×</b></div>
    <div id="hLivesBox" class="hide"><small>Lives</small><b class="lives" id="hLives">●●●</b></div>
   </div>
-  <div class="timer" id="timer"><span id="tbar"></span></div>
+  <div class="timer" id="timer" aria-hidden="true"><span id="tbar"></span></div>
   <div class="board">
    <div class="bhead"><span class="badge" id="sport">NBA</span><span class="lbl" id="label">Career</span></div>
    <h2 class="q" id="qText">Who put up these numbers?</h2>
    <p class="dsub hide" id="dSub">Any correct answer scores. The rarer your pick, the more it's worth.</p>
-   <div class="stats" id="stats"></div>
+   <div class="stats" id="stats" role="list" aria-label="Stat line"></div>
    <div class="info" id="info"></div>
    <div class="tiers hide" id="tierKey"></div>
   </div>
-  <div class="dmsg hide" id="dMsg"></div>
+  <div class="dmsg hide" id="dMsg" role="status" aria-live="polite"></div>
   <div class="hints" id="hints"></div>
   <div class="opts" id="opts"></div>
   <form class="typed hide" id="typed"><input id="guess" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a player's name" aria-label="Player name"><button class="big" type="submit">Lock it in</button><button class="ghost hide" type="button" id="skip">Next clue</button><div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div></form>
-  <div class="reveal" id="reveal"><div><h3 id="rTitle"></h3><p class="ac hide" id="rAc"></p><p id="rFact"></p><div class="alist" id="rList"></div></div><button class="big" id="next">Next</button></div>
+  <div class="reveal" id="reveal"><div aria-live="polite" aria-atomic="true"><h3 id="rTitle"></h3><p class="ac hide" id="rAc"></p><p id="rFact"></p><div class="alist" id="rList"></div></div><button class="big" id="next">Next</button></div>
  </section>
 
  <section id="end" class="screen hide">
@@ -336,12 +345,12 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
    <div><small id="eStreakL">Best streak</small><b id="eStreak">0</b></div>
    <div><small id="eBestL">Your record</small><b id="eBest">0</b></div>
   </div>
-  <div class="dots" id="eDots"></div>
+  <div class="dots" id="eDots" role="img"></div>
   <div class="acts"><button class="big" id="share">Share result</button><button class="ghost" id="saveImg">Save image</button><button class="ghost" id="again">Play again</button><button class="ghost" id="endHome">Home</button></div>
   <div class="nextup" id="eNext"></div>
  </section>
  </main>
- <div class="note" id="foot">Stats are regular-season or league figures, either career totals or one signature season or tournament, as labelled. "Current" means players active in the 2025 seasons. Sleeper rarity tiers are our own estimates.</div>
+ <footer><div class="note" id="foot">Stats are regular-season or league figures, either career totals or one signature season or tournament, as labelled. "Current" means players active in the 2025 seasons. Sleeper rarity tiers are our own estimates.</div><div class="note"><a href="/privacy.html" style="color:var(--mut)">Privacy</a></div></footer>
 </div>
 
 <div class="modal hide" id="mHelp" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
@@ -361,6 +370,14 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  <p id="msNote"></p>
  <h3>Achievements <span class="muted" id="msBadgeCount"></span></h3>
  <div class="badges" id="msBadges"></div>
+ <div class="backup">
+  <h3 style="margin-top:0">Keep your streak on any device</h3>
+  <p>Your progress is saved in this browser. Copy your backup code to move it to another phone or computer, or to restore it after clearing your browser.</p>
+  <div class="acts"><button class="ghost" id="bkCopy">Copy backup code</button><button class="ghost" id="bkOpen">Restore from a code</button></div>
+  <div id="bkBox" class="hide"><label for="bkText" class="muted">Paste your backup code. This replaces the progress on this device.</label><textarea id="bkText" spellcheck="false" autocomplete="off"></textarea>
+   <div class="acts"><button class="big" id="bkApply">Restore progress</button></div></div>
+  <p class="msg" id="bkMsg" role="status"></p>
+ </div>
  <div class="acts" style="margin-top:10px"><button class="big" data-close>Close</button></div>
 </div></div>
 
@@ -372,248 +389,21 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 
 <script>
 {
-const D=[
-["NBA","Michael Jordan","G","Shooting guard","1984–2003","Bulls · Wizards","Career","Points:32,292|PPG:30.1|Rebounds:6,672|Assists:5,633|Titles:6|MVPs:5","Highest career scoring average in NBA history."],
-["NBA","Kareem Abdul-Jabbar","C","Center","1969–1989","Bucks · Lakers","Career","Points:38,387|PPG:24.6|Rebounds:17,440|Blocks:3,189|Titles:6|MVPs:6","Six MVP awards, still the most ever."],
-["NBA","Kobe Bryant","G","Shooting guard","1996–2016","Lakers","Career","Points:33,643|PPG:25.0|Rebounds:7,047|Assists:6,306|Titles:5|MVPs:1","Scored 81 points in one game in 2006."],
-["NBA","Magic Johnson","G","Point guard","1979–1991, 1996","Lakers","Career","Points:17,707|PPG:19.5|APG:11.2|Assists:10,141|Titles:5|MVPs:3","Won Finals MVP as a rookie, starting at center in the clinching game."],
-["NBA","Larry Bird","F","Small forward","1979–1992","Celtics","Career","Points:21,791|PPG:24.3|RPG:10.0|APG:6.3|Titles:3|MVPs:3","Won three straight MVPs from 1984 to 1986."],
-["NBA","Wilt Chamberlain","C","Center","1959–1973","Warriors · 76ers · Lakers","1961–62 season","PPG:50.4|RPG:25.7|MPG:48.5|100-pt games:1","Averaged more than 48 minutes a game that season, overtime included."],
-["NBA","Bill Russell","C","Center","1956–1969","Celtics","Career","Rebounds:21,620|RPG:22.5|PPG:15.1|Titles:11|MVPs:5","Won eleven championships in thirteen seasons."],
-["NBA","Tim Duncan","F","Power forward","1997–2016","Spurs","Career","Points:26,496|Rebounds:15,091|Blocks:3,020|PPG:19.0|Titles:5|MVPs:2","Played all 19 seasons for one franchise."],
-["NBA","Shaquille O'Neal","C","Center","1992–2011","Magic · Lakers · Heat +3","Career","Points:28,596|PPG:23.7|RPG:10.9|FG%:58.2|Titles:4|MVPs:1","Won three straight Finals MVPs, 2000 to 2002."],
-["NBA","Hakeem Olajuwon","C","Center","1984–2002","Rockets · Raptors","Career","Points:26,946|Rebounds:13,748|Blocks:3,830|Steals:2,162|Titles:2|MVPs:1","The NBA's all-time leader in blocked shots."],
-["NBA","Kevin Garnett","F","Power forward","1995–2016","Timberwolves · Celtics · Nets","Career","Points:26,071|Rebounds:14,662|Assists:5,445|Blocks:2,037|Titles:1|MVPs:1","Went straight from high school to the NBA in 1995."],
-["NBA","Dirk Nowitzki","F","Power forward","1998–2019","Mavericks","Career","Points:31,560|PPG:20.7|Rebounds:11,489|FT%:87.9|Titles:1|MVPs:1","Played 21 seasons for one team, an NBA record."],
-["NBA","Allen Iverson","G","Shooting guard","1996–2010","76ers · Nuggets +2","Career","Points:24,368|PPG:26.7|APG:6.2|SPG:2.2|Scoring titles:4|MVPs:1","Listed at six feet, the shortest player ever named MVP."],
-["NBA","Karl Malone","F","Power forward","1985–2004","Jazz · Lakers","Career","Points:36,928|PPG:25.0|Rebounds:14,968|FT made:9,787|Titles:0|MVPs:2","Made more free throws than anyone in NBA history."],
-["NBA","John Stockton","G","Point guard","1984–2003","Jazz","Career","Assists:15,806|Steals:3,265|APG:10.5|PPG:13.1|Titles:0|All-Stars:10","Holds the career records for both assists and steals."],
-["NBA","Stephen Curry","G","Point guard","2009–","Warriors","2015–16 season","PPG:30.1|3PM:402|3P%:45.4|FG%:50.4|FT%:90.8|MVP:Unanimous","The first unanimous MVP in NBA history."],
-["NBA","Russell Westbrook","G","Point guard","2008–","Thunder","2016–17 season","PPG:31.6|RPG:10.7|APG:10.4|Triple-dbls:42|MVP:Yes","Broke Oscar Robertson's single-season triple-double record."],
-["NBA","Nikola Jokić","C","Center","2015–","Nuggets","2021–22 season","PPG:27.1|RPG:13.8|APG:7.9|FG%:58.3|MVP:Yes","Drafted 41st overall in 2014."],
-["NBA","Giannis Antetokounmpo","F","Power forward","2013–","Bucks","2019–20 season","PPG:29.5|RPG:13.6|APG:5.6|MPG:30.4|Awards:MVP+DPOY","Won MVP and Defensive Player of the Year in the same season."],
-["NBA","Kevin Durant","F","Small forward","2007–","Thunder","2013–14 season","PPG:32.0|RPG:7.4|APG:5.5|FG%:50.3|MVP:Yes","Scored 25 or more points in 41 straight games that year."],
-["NBA","LeBron James","F","Small forward","2003–","Heat","2012–13 season","PPG:26.8|RPG:8.0|APG:7.3|FG%:56.5|MVP:Yes|Title:Yes","Fell one vote short of a unanimous MVP."],
-["NBA","Oscar Robertson","G","Point guard","1960–1974","Royals · Bucks","1961–62 season","PPG:30.8|RPG:12.5|APG:11.4|Triple-dbl avg:Yes","The first player to average a triple-double for a season."],
-["MLB","Babe Ruth","H","Right fielder","1914–1935","Red Sox · Yankees · Braves","Career","HR:714|AVG:.342|OPS:1.164|RBI:2,214|SLG:.690|Pitching W:94","His .690 career slugging is still the highest ever."],
-["MLB","Hank Aaron","H","Right fielder","1954–1976","Braves · Brewers","Career","HR:755|RBI:2,297|Hits:3,771|AVG:.305|Total bases:6,856|All-Stars:25","The all-time leader in RBI and total bases."],
-["MLB","Barry Bonds","H","Left fielder","1986–2007","Pirates · Giants","Career","HR:762|Walks:2,558|OPS:1.051|SB:514|AVG:.298|MVPs:7","Seven MVP awards. Nobody else has more than three."],
-["MLB","Willie Mays","H","Center fielder","1951–1973","Giants · Mets","Career","HR:660|Gold Gloves:12|SB:338|MVPs:2|All-Stars:24","Made 'The Catch' in the 1954 World Series."],
-["MLB","Ted Williams","H","Left fielder","1939–1960","Red Sox","Career","AVG:.344|OBP:.482|HR:521|Hits:2,654|Batting titles:6|1941 AVG:.406","Highest career on-base percentage in MLB history."],
-["MLB","Ty Cobb","H","Center fielder","1905–1928","Tigers · Athletics","Career","AVG:.366|Hits:4,189|SB:897|Triples:295","Highest career batting average in MLB history."],
-["MLB","Pete Rose","H","Utility (1B/OF/3B/2B)","1963–1986","Reds · Phillies · Expos","Career","Hits:4,256|Games:3,562|AVG:.303|Doubles:746|Runs:2,165|All-Stars:17","MLB's all-time hits leader."],
-["MLB","Lou Gehrig","H","First baseman","1923–1939","Yankees","Career","AVG:.340|HR:493|RBI:1,995|Straight games:2,130","Played 2,130 consecutive games."],
-["MLB","Rickey Henderson","H","Left fielder","1979–2003","Athletics · Yankees +7","Career","SB:1,406|Runs:2,295|Hits:3,055|HR:297|Leadoff HR:81","The all-time leader in stolen bases and runs scored."],
-["MLB","Derek Jeter","H","Shortstop","1995–2014","Yankees","Career","Hits:3,465|AVG:.310|HR:260|Runs:1,923|Titles:5|All-Stars:14","Sixth on the all-time hits list."],
-["MLB","Ken Griffey Jr.","H","Center fielder","1989–2010","Mariners · Reds · White Sox","Career","HR:630|RBI:1,836|Hits:2,781|Gold Gloves:10|All-Stars:13","Hit back-to-back home runs with his father in 1990."],
-["MLB","Albert Pujols","H","First baseman","2001–2022","Cardinals · Angels · Dodgers","Career","HR:703|RBI:2,218|Hits:3,384|AVG:.296|MVPs:3|Titles:2","The fourth player ever to reach 700 home runs."],
-["MLB","Aaron Judge","H","Right fielder","2016–","Yankees","2022 season","HR:62|RBI:131|AVG:.311|OPS:1.111|MVP:Yes","Set the American League single-season home run record."],
-["MLB","Shohei Ohtani","H","Designated hitter / pitcher","2018–","Angels · Dodgers","2024 season","HR:54|SB:59|RBI:130|AVG:.310|OPS:1.036|MVP:Yes","The first player with 50 homers and 50 steals in one season."],
-["MLB","Mike Trout","H","Center fielder","2011–","Angels","2012 season","AVG:.326|HR:30|SB:49|Runs:129|ROY:Yes","Rookie of the Year and MVP runner-up at age 20."],
-["MLB","Nolan Ryan","P","Starting pitcher","1966–1993","Mets · Angels · Astros · Rangers","Career","Strikeouts:5,714|Wins:324|No-hitters:7|ERA:3.19|Innings:5,386","Struck out 839 more batters than anyone else in history."],
-["MLB","Cy Young","P","Starting pitcher","1890–1911","Spiders · Red Sox +3","Career","Wins:511|Losses:316|Innings:7,356|Complete games:749|ERA:2.63","Baseball's award for the best pitcher is named after him."],
-["MLB","Randy Johnson","P","Starting pitcher","1988–2009","Mariners · Diamondbacks +4","Career","Wins:303|Strikeouts:4,875|ERA:3.29|Cy Youngs:5|Perfect games:1","Threw a perfect game at age 40."],
-["MLB","Pedro Martínez","P","Starting pitcher","1992–2009","Red Sox · Expos +3","2000 season","W–L:18–6|ERA:1.74|Strikeouts:284|WHIP:0.737|ERA+:291","His 291 ERA+ is the best single season of the live-ball era."],
-["MLB","Clayton Kershaw","P","Starting pitcher","2008–2025","Dodgers","2014 season","W–L:21–3|ERA:1.77|Strikeouts:239|WHIP:0.857|Awards:Cy+MVP","Threw a 15-strikeout no-hitter that June."],
-["MLB","Mariano Rivera","P","Relief pitcher","1995–2013","Yankees","Career","Saves:652|ERA:2.21|Postseason ERA:0.70|Titles:5|All-Stars:13","The first player elected unanimously to the Hall of Fame."],
-["MLB","Bob Gibson","P","Starting pitcher","1959–1975","Cardinals","1968 season","ERA:1.12|W–L:22–9|Shutouts:13|Strikeouts:268|Awards:Cy+MVP","His season helped push MLB to lower the pitcher's mound in 1969."],
-["MLB","Sandy Koufax","P","Starting pitcher","1955–1966","Dodgers","Career","Wins:165|ERA:2.76|Strikeouts:2,396|No-hitters:4|Cy Youngs:3","Retired at 30, at the peak of his career."],
-["NBA","Shai Gilgeous-Alexander","G","Point guard","2018–","Clippers · Thunder","2024–25 season","PPG:32.7|RPG:5.0|APG:6.4|FG%:51.9|MVP:Yes|Title:Yes","Won MVP, the scoring title and the championship in the same season."],
-["NBA","Luka Dončić","G","Point guard","2018–","Mavericks · Lakers","2023–24 season","PPG:33.9|RPG:9.2|APG:9.8|Scoring title:Yes","Led Dallas to the NBA Finals that June."],
-["NBA","Joel Embiid","C","Center","2016–","76ers","2022–23 season","PPG:33.1|RPG:10.2|APG:4.2|FG%:54.8|MVP:Yes","Won his second straight scoring title that year."],
-["NBA","Jayson Tatum","F","Small forward","2017–","Celtics","2023–24 season","PPG:26.9|RPG:8.1|APG:4.9|Title:Yes","Won his first championship that June."],
-["NBA","Anthony Edwards","G","Shooting guard","2020–","Timberwolves","2024–25 season","PPG:27.6|RPG:5.7|APG:4.5|3PM:320","Made 320 threes that season, the most in the league."],
-["NBA","Victor Wembanyama","C","Center","2023–","Spurs","2023–24 season","PPG:21.4|RPG:10.6|BPG:3.6|APG:3.9|ROY:Unanimous","A unanimous Rookie of the Year who also led the league in blocks."],
-["NBA","Damian Lillard","G","Point guard","2012–","Trail Blazers · Bucks","2022–23 season","PPG:32.2|APG:7.3|RPG:4.8|Single-game high:71","Scored 71 points in one game that February."],
-["NBA","James Harden","G","Shooting guard","2009–","Rockets · Nets +4","2018–19 season","PPG:36.1|APG:7.5|RPG:6.6|SPG:2.0|3PM:378","Scored 30 or more in 32 straight games that season."],
-["MLB","Mookie Betts","H","Right fielder","2014–","Red Sox · Dodgers","2018 season","AVG:.346|HR:32|SB:30|OPS:1.078|MVP:Yes","Won the batting title and the World Series that year."],
-["MLB","Bryce Harper","H","Right fielder","2012–","Nationals · Phillies","2015 season","AVG:.330|HR:42|OBP:.460|OPS:1.109|MVP:Unanimous","A unanimous MVP at age 22."],
-["MLB","Juan Soto","H","Right fielder","2018–","Nationals · Padres · Yankees · Mets","2024 season","HR:41|RBI:109|Walks:129|AVG:.288|OBP:.419","Signed a record $765 million contract that winter."],
-["MLB","Ronald Acuña Jr.","H","Right fielder","2018–","Braves","2023 season","AVG:.337|HR:41|SB:73|Runs:149|MVP:Unanimous","The first player with 40 homers and 70 steals in one season."],
-["MLB","Bobby Witt Jr.","H","Shortstop","2022–","Royals","2024 season","AVG:.332|Hits:211|HR:32|SB:31|Batting title:Yes","Won the AL batting title at age 24."],
-["MLB","Paul Skenes","P","Starting pitcher","2024–","Pirates","2024 season","W–L:11–3|ERA:1.96|Strikeouts:170|ROY:Yes","Started the All-Star Game as a rookie."],
-["MLB","Tarik Skubal","P","Starting pitcher","2020–","Tigers","2024 season","W–L:18–4|ERA:2.39|Strikeouts:228|Cy Young:Unanimous","Won the pitching Triple Crown."],
-["MLB","Gerrit Cole","P","Starting pitcher","2013–","Pirates · Astros · Yankees","2019 season","W–L:20–5|ERA:2.50|Strikeouts:326","His 326 strikeouts led the majors."],
-["MLB","Jacob deGrom","P","Starting pitcher","2014–","Mets · Rangers","2018 season","W–L:10–9|ERA:1.70|Strikeouts:269|Cy Young:Yes","Won the Cy Young despite a 10–9 record."],
-["MLB","Justin Verlander","P","Starting pitcher","2005–","Tigers · Astros +2","2011 season","W–L:24–5|ERA:2.40|Strikeouts:250|Awards:Cy+MVP","Won both the MVP and the Cy Young."],
-["NFL","Josh Allen","QB","Quarterback","2018–","Bills","2024 season","Pass yds:3,731|Pass TD:28|INT:6|Rush TD:12|MVP:Yes","Won his first MVP."],
-["NFL","Joe Burrow","QB","Quarterback","2020–","Bengals","2024 season","Pass yds:4,918|Pass TD:43|INT:9|Comp%:70.6","Led the NFL in passing yards and touchdowns."],
-["NFL","Saquon Barkley","RB","Running back","2018–","Giants · Eagles","2024 season","Rush yds:2,005|Rush TD:13|Yds/carry:5.8|OPOY:Yes","Hit 2,000 yards in his first year in Philadelphia, then won the Super Bowl."],
-["NFL","Christian McCaffrey","RB","Running back","2017–","Panthers · 49ers","2023 season","Rush yds:1,459|Scrimmage yds:2,023|Total TD:21|OPOY:Yes","Led the NFL with 21 total touchdowns."],
-["NFL","Ja'Marr Chase","WR","Wide receiver","2021–","Bengals","2024 season","Receptions:127|Rec yds:1,708|Rec TD:17","Won the receiving triple crown."],
-["NFL","Justin Jefferson","WR","Wide receiver","2020–","Vikings","2022 season","Receptions:128|Rec yds:1,809|Rec TD:8|OPOY:Yes","Named Offensive Player of the Year."],
-["NFL","Cooper Kupp","WR","Wide receiver","2017–","Rams · Seahawks","2021 season","Receptions:145|Rec yds:1,947|Rec TD:16|SB MVP:Yes","Won the receiving triple crown and Super Bowl MVP."],
-["NFL","Tyreek Hill","WR","Wide receiver","2016–","Chiefs · Dolphins","2023 season","Receptions:119|Rec yds:1,799|Rec TD:13","Led the league in receiving yards."],
-["NFL","Travis Kelce","WR","Tight end","2013–","Chiefs","2022 season","Receptions:110|Rec yds:1,338|Rec TD:12|Super Bowl:Won","Won his second Super Bowl that February."],
-["NFL","T.J. Watt","DEF","Outside linebacker","2017–","Steelers","2021 season","Sacks:22.5|Games:15|DPOY:Yes","Tied the single-season sack record."],
-["NFL","Myles Garrett","DEF","Defensive end","2017–","Browns","2023 season","Sacks:14|Forced fumbles:4|DPOY:Yes","Named Defensive Player of the Year."],
-["NFL","Tom Brady","QB","Quarterback","2000–2022","Patriots · Buccaneers","Career","Pass yds:89,214|Pass TD:649|Wins:251|Super Bowls:7|SB MVPs:5","Won more Super Bowls than any single franchise."],
-["NFL","Peyton Manning","QB","Quarterback","1998–2015","Colts · Broncos","2013 season","Pass yds:5,477|Pass TD:55|INT:10|Rating:115.1|MVP:Yes","Set the single-season records for passing yards and touchdowns."],
-["NFL","Joe Montana","QB","Quarterback","1979–1994","49ers · Chiefs","Career","Pass yds:40,551|Pass TD:273|Rating:92.3|Super Bowls:4|SB INTs:0","Threw zero interceptions across four Super Bowls."],
-["NFL","Dan Marino","QB","Quarterback","1983–1999","Dolphins","1984 season","Pass yds:5,084|Pass TD:48|Rating:108.9|MVP:Yes","The first quarterback to throw for 5,000 yards in a season."],
-["NFL","Brett Favre","QB","Quarterback","1991–2010","Falcons · Packers · Jets · Vikings","Career","Pass yds:71,838|Pass TD:508|INT:336|Straight starts:297|MVPs:3","Won three straight MVPs, 1995 to 1997."],
-["NFL","Patrick Mahomes","QB","Quarterback","2017–","Chiefs","2018 season","Pass yds:5,097|Pass TD:50|INT:12|Rating:113.8|MVP:Yes","Did it in his first full season as a starter."],
-["NFL","Lamar Jackson","QB","Quarterback","2018–","Ravens","2019 season","Pass TD:36|Rush yds:1,206|Pass yds:3,127|Rating:113.3|MVP:Unanimous","Set the single-season rushing record for a quarterback."],
-["NFL","Aaron Rodgers","QB","Quarterback","2005–","Packers","2011 season","Pass yds:4,643|Pass TD:45|INT:6|Rating:122.5|MVP:Yes","Led Green Bay to a 15–1 record."],
-["NFL","Drew Brees","QB","Quarterback","2001–2020","Chargers · Saints","Career","Pass yds:80,358|Pass TD:571|Comp%:67.7|Super Bowls:1","Retired as the NFL's career passing yards leader."],
-["NFL","Jerry Rice","WR","Wide receiver","1985–2004","49ers · Raiders · Seahawks","Career","Receptions:1,549|Rec yds:22,895|Rec TD:197|Total TD:208|Super Bowls:3","Has over 5,000 more receiving yards than anyone else."],
-["NFL","Randy Moss","WR","Wide receiver","1998–2012","Vikings · Patriots +3","2007 season","Receptions:98|Rec yds:1,493|Rec TD:23","Set the single-season record for receiving touchdowns."],
-["NFL","Calvin Johnson","WR","Wide receiver","2007–2015","Lions","2012 season","Receptions:122|Rec yds:1,964|Yds/game:122.8","Holds the single-season receiving yards record."],
-["NFL","Emmitt Smith","RB","Running back","1990–2004","Cowboys · Cardinals","Career","Rush yds:18,355|Rush TD:164|Carries:4,409|Super Bowls:3|MVPs:1","The NFL's all-time leading rusher."],
-["NFL","Walter Payton","RB","Running back","1975–1987","Bears","Career","Rush yds:16,726|Rush TD:110|Yds/carry:4.4|Super Bowls:1","Missed only one game in 13 seasons."],
-["NFL","Barry Sanders","RB","Running back","1989–1998","Lions","1997 season","Rush yds:2,053|Yds/carry:6.1|Rush TD:11|Co-MVP:Yes","Retired suddenly at 30, within reach of the career rushing record."],
-["NFL","Jim Brown","RB","Running back","1957–1965","Browns","Career","Rush yds:12,312|Rush TD:106|Yds/carry:5.2|Rush titles:8|MVPs:3","Led the league in rushing in eight of his nine seasons."],
-["NFL","LaDainian Tomlinson","RB","Running back","2001–2011","Chargers · Jets","2006 season","Rush yds:1,815|Rush TD:28|Total TD:31|MVP:Yes","His 31 total touchdowns set a single-season record."],
-["NFL","Adrian Peterson","RB","Running back","2007–2021","Vikings +5","2012 season","Rush yds:2,097|Rush TD:12|Yds/carry:6.0|MVP:Yes","Did it less than a year after tearing his ACL."],
-["NFL","Eric Dickerson","RB","Running back","1983–1993","Rams · Colts +2","1984 season","Rush yds:2,105|Rush TD:14|Yds/carry:5.6","Set the single-season rushing record that year."],
-["NFL","Derrick Henry","RB","Running back","2016–","Titans","2020 season","Rush yds:2,027|Rush TD:17|Yds/carry:5.4|Carries:378","The eighth player to reach 2,000 rushing yards in a season."],
-["NFL","Reggie White","DEF","Defensive end","1985–2000","Eagles · Packers · Panthers","Career","Sacks:198|DPOY:2|Pro Bowls:13|Super Bowls:1","Known as 'The Minister of Defense.'"],
-["NFL","Bruce Smith","DEF","Defensive end","1985–2003","Bills · Washington","Career","Sacks:200|DPOY:2|Pro Bowls:11","The NFL's official career sacks leader."],
-["NFL","Lawrence Taylor","DEF","Linebacker","1981–1993","Giants","1986 season","Sacks:20.5|MVP:Yes|Super Bowl:Won","The last defensive player to win NFL MVP."],
-["NFL","Michael Strahan","DEF","Defensive end","1993–2007","Giants","2001 season","Sacks:22.5|DPOY:Yes","Set the single-season sack record that year."],
-["NHL","Wayne Gretzky","F","Center","1979–1999","Oilers · Kings · Blues · Rangers","Career","Goals:894|Assists:1,963|Points:2,857|Hart Trophies:9|Stanley Cups:4","Has more career assists than any other player has total points."],
-["NHL","Mario Lemieux","F","Center","1984–2006","Penguins","Career","Goals:690|Points:1,723|Points/game:1.88|Hart Trophies:3|Stanley Cups:2","Came back from cancer treatment and won the scoring title the same season."],
-["NHL","Gordie Howe","F","Right wing","1946–1980","Red Wings · Whalers","Career","Goals:801|Points:1,850|Games:1,767|Hart Trophies:6|Stanley Cups:4","Played NHL games in five different decades."],
-["NHL","Bobby Orr","D","Defenseman","1966–1979","Bruins · Blackhawks","Career","Points:915|Norris Trophies:8|Hart Trophies:3|Stanley Cups:2|Games:657","The only defenseman to win the scoring title, and he did it twice."],
-["NHL","Jaromír Jágr","F","Right wing","1990–2018","Penguins · Rangers +7","Career","Points:1,921|Goals:766|Games:1,733|Stanley Cups:2","Second on the NHL's all-time points list."],
-["NHL","Mark Messier","F","Center","1979–2004","Oilers · Rangers · Canucks","Career","Points:1,887|Goals:694|Hart Trophies:2|Stanley Cups:6","Captained two different franchises to the Stanley Cup."],
-["NHL","Patrick Roy","G","Goaltender","1985–2003","Canadiens · Avalanche","Career","Wins:551|Save %:.910|Stanley Cups:4|Conn Smythes:3","The only player to win the Conn Smythe Trophy three times."],
-["NHL","Martin Brodeur","G","Goaltender","1991–2015","Devils · Blues","Career","Wins:691|Shutouts:125|Games:1,266|Stanley Cups:3","The NHL's all-time leader in wins and shutouts."],
-["NHL","Dominik Hašek","G","Goaltender","1990–2008","Blackhawks · Sabres · Red Wings · Senators","Career","Save %:.922|Vezina Trophies:6|Hart Trophies:2|Stanley Cups:2","The only goaltender to win the Hart Trophy twice."],
-["NHL","Nicklas Lidström","D","Defenseman","1991–2012","Red Wings","Career","Points:1,142|Norris Trophies:7|Games:1,564|Stanley Cups:4","The first European-born captain to win the Stanley Cup."],
-["NHL","Joe Sakic","F","Center","1988–2009","Nordiques · Avalanche","Career","Points:1,641|Goals:625|Hart Trophies:1|Stanley Cups:2","Spent his entire 20-season career with one franchise."],
-["NHL","Sidney Crosby","F","Center","2005–","Penguins","2006–07 season","Points:120|Goals:36|Assists:84|Art Ross:Yes|Hart Trophy:Yes","Won the scoring title at 19, the youngest ever in a major North American league."],
-["NHL","Alex Ovechkin","F","Left wing","2005–","Capitals","2007–08 season","Goals:65|Points:112|Hart Trophy:Yes|Rocket Richard:Yes","Passed Wayne Gretzky for the most goals in NHL history in April 2025."],
-["NHL","Connor McDavid","F","Center","2015–","Oilers","2022–23 season","Goals:64|Assists:89|Points:153|Hart Trophy:Yes","His 153 points were the most in a season since 1995–96."],
-["NHL","Nathan MacKinnon","F","Center","2013–","Avalanche","2023–24 season","Goals:51|Assists:89|Points:140|Hart Trophy:Yes","Won his first Hart Trophy that season."],
-["NHL","Nikita Kucherov","F","Right wing","2013–","Lightning","2023–24 season","Goals:44|Assists:100|Points:144|Art Ross:Yes","Led the NHL with 144 points."],
-["NHL","Auston Matthews","F","Center","2016–","Maple Leafs","2023–24 season","Goals:69|Points:107|Games:81|Rocket Richard:Yes","Scored the most goals in a season since 1995–96."],
-["NHL","Cale Makar","D","Defenseman","2019–","Avalanche","2021–22 season","Goals:28|Points:86|Norris Trophy:Yes|Conn Smythe:Yes","Won the Norris, the Conn Smythe and the Stanley Cup in one season."],
-["NHL","Leon Draisaitl","F","Center","2014–","Oilers","2019–20 season","Goals:43|Assists:67|Points:110|Hart Trophy:Yes","Won the Hart and Art Ross in a season cut short by the pandemic."],
-["NHL","Connor Bedard","F","Center","2023–","Blackhawks","2023–24 season","Goals:22|Assists:39|Points:61|Calder Trophy:Yes","The first overall pick in 2023 and Rookie of the Year at 18."],
-["Soccer","Pelé","FW","Forward","1956–1977","Santos · New York Cosmos","Career","World Cups:3|World Cup goals:12|Brazil goals:77|Brazil caps:92","The only player to win three World Cups."],
-["Soccer","Diego Maradona","MF","Attacking midfielder","1976–1997","Boca Juniors · Barcelona · Napoli +3","Career","Argentina caps:91|Argentina goals:34|Serie A titles:2|World Cups:1","Scored the 'Goal of the Century' at the 1986 World Cup."],
-["Soccer","Johan Cruyff","FW","Forward","1964–1984","Ajax · Barcelona · Feyenoord +3","Career","Ballon d'Or:3|European Cups:3|Netherlands goals:33|1974 WC Golden Ball:Yes","Gave his name to the 'Cruyff Turn'."],
-["Soccer","Zinedine Zidane","MF","Attacking midfielder","1989–2006","Juventus · Real Madrid","Career","Ballon d'Or:1|World Cups:1|WC final goals:3|Champions League:1","Scored twice in the 1998 World Cup final."],
-["Soccer","Ronaldo Nazário","FW","Striker","1993–2011","Inter · Real Madrid · Barcelona +4","Career","World Cups:2|World Cup goals:15|Brazil goals:62|Ballon d'Or:2","Scored both goals in the 2002 World Cup final."],
-["Soccer","Thierry Henry","FW","Striker","1994–2014","Arsenal · Barcelona · Juventus +3","Career","PL goals:175|PL Golden Boots:4|Arsenal goals:228|World Cups:1","Arsenal's all-time leading scorer."],
-["Soccer","Alan Shearer","FW","Striker","1988–2006","Newcastle · Blackburn · Southampton","Career","PL goals:260|PL Golden Boots:3|Newcastle goals:206|England goals:30","The Premier League's all-time leading scorer."],
-["Soccer","Miroslav Klose","FW","Striker","1998–2016","Bayern · Lazio · Werder Bremen +1","Career","World Cup goals:16|World Cup games:24|Germany goals:71|World Cups:1","Germany's all-time leading scorer."],
-["Soccer","Paolo Maldini","DF","Defender","1985–2009","AC Milan","Career","Serie A apps:647|European Cups:5|Serie A titles:7|Italy caps:126","Played his entire 25-season career for AC Milan."],
-["Soccer","Gianluigi Buffon","GK","Goalkeeper","1995–2023","Juventus · Parma · PSG","Career","Italy caps:176|Serie A titles:10|World Cups:1","Italy's most-capped player."],
-["Soccer","Ronaldinho","MF","Attacking midfielder","1998–2015","Barcelona · PSG · AC Milan +3","Career","Ballon d'Or:1|World Cups:1|Champions League:1|La Liga titles:2","Got a standing ovation from Real Madrid fans at the Bernabéu in 2005."],
-["Soccer","Lionel Messi","FW","Forward","2004–","Barcelona · PSG · Inter Miami","2011–12 season","Goals (all comps):73|La Liga goals:50|Champions League goals:14|Ballon d'Or 2012:Won","The most goals by one player in a European club season."],
-["Soccer","Cristiano Ronaldo","FW","Forward","2002–","Man United · Real Madrid · Juventus · Al Nassr","2014–15 season","La Liga goals:48|Goals (all comps):61|Golden Shoe:Yes|Ballon d'Or 2014:Won","Won the European Golden Shoe that season."],
-["Soccer","Erling Haaland","FW","Striker","2016–","Man City · Dortmund · Salzburg","2022–23 season","PL goals:36|Goals (all comps):52|Champions League goals:12|Treble:Yes","Set the Premier League record for goals in a season."],
-["Soccer","Mohamed Salah","FW","Forward","2010–","Liverpool · Roma · Chelsea +2","2024–25 season","PL goals:29|PL assists:18|PL title:Yes|PFA Player of the Year:Yes","Led the Premier League in both goals and assists."],
-["Soccer","Kylian Mbappé","FW","Forward","2015–","Real Madrid · PSG · Monaco","2024–25 season","La Liga goals:31|Golden Shoe:Yes|Pichichi:Yes","Won the European Golden Shoe in his first season in Spain."],
-["Soccer","Harry Kane","FW","Striker","2010–","Bayern · Tottenham","2023–24 season","Bundesliga goals:36|Goals (all comps):44|Golden Shoe:Yes","Set a Bundesliga record for goals by a debut-season player."],
-["Soccer","Kevin De Bruyne","MF","Midfielder","2008–","Man City · Wolfsburg · Chelsea","2019–20 season","PL assists:20|PL goals:13|Player of the Season:Yes","Tied the Premier League record for assists in a season."],
-["Soccer","Robert Lewandowski","FW","Striker","2006–","Bayern · Barcelona · Dortmund","2020–21 season","Bundesliga goals:41|Games:29|Golden Shoe:Yes|Bundesliga title:Yes","Broke Gerd Müller's 49-year-old Bundesliga record of 40 goals."],
-["Soccer","Jude Bellingham","MF","Midfielder","2019–","Real Madrid · Dortmund · Birmingham","2023–24 season","La Liga goals:19|La Liga title:Yes|Champions League:Won","Won La Liga and the Champions League in his first season in Spain."],
-["Soccer","Lamine Yamal","FW","Winger","2023–","Barcelona","Euro 2024","Goals:1|Assists:4|Euro title:Won|Young Player award:Yes","Won the Euros one day after his 17th birthday."],
-["Soccer","Steven Gerrard","MF","Midfielder","1998–2016","Liverpool · LA Galaxy","Career","Liverpool apps:710|Liverpool goals:186|Champions League:1|England caps:114","Scored to start the 2005 Champions League final comeback in Istanbul."],
-["Soccer","Didier Drogba","FW","Striker","1998–2018","Chelsea · Marseille · Galatasaray +3","Career","Chelsea goals:164|PL Golden Boots:2|Champions League:1|International goals:65","Scored the equalizer and the winning penalty in the 2012 Champions League final."],
-["Soccer","Ruud van Nistelrooy","FW","Striker","1993–2012","Man United · Real Madrid · PSV +3","Career","Man United goals:150|Champions League goals:56|PL Golden Boot:1|La Liga titles:2","Scored 56 Champions League goals but never played in a final."],
-["Soccer","Wayne Rooney","FW","Forward","2002–2018","Man United · Everton · D.C. United +1","Career","PL goals:208|Man United goals:253|PL titles:5|England goals:53","Manchester United's all-time leading scorer."],
-["Soccer","Frank Lampard","MF","Midfielder","1995–2017","Chelsea · West Ham · Man City +1","Career","PL goals:177|Chelsea goals:211|PL titles:3|England caps:106","Chelsea's all-time leading scorer, as a midfielder."],
-["Soccer","Xavi","MF","Midfielder","1998–2019","Barcelona · Al Sadd","Career","La Liga titles:8|Champions League:4|Spain caps:133|World Cups:1","Spent 17 seasons in Barcelona's first team."],
-["Soccer","Andrés Iniesta","MF","Midfielder","2000–2024","Barcelona · Vissel Kobe · Emirates","Career","La Liga titles:9|Champions League:4|Spain caps:131|World Cups:1","Scored the winning goal in the 2010 World Cup final."],
-["Soccer","Andrea Pirlo","MF","Midfielder","1995–2017","AC Milan · Juventus · Inter +2","Career","Serie A titles:6|Champions League:2|Italy caps:116|World Cups:1","Won four straight Serie A titles in his 30s after leaving Milan."],
-["Soccer","Kaká","MF","Attacking midfielder","2001–2017","AC Milan · Real Madrid · Orlando City +1","Career","Ballon d'Or:1|Champions League:1|World Cups:1|Brazil goals:29","The last Ballon d'Or winner before the Messi–Ronaldo era (2007)."],
-["Soccer","Gerd Müller","FW","Striker","1964–1981","Bayern · Fort Lauderdale Strikers","Career","Bundesliga goals:365|West Germany goals:68|European Cups:3|World Cups:1","Held the record for goals in a calendar year (85) until 2012."],
-["Soccer","Franz Beckenbauer","DF","Defender","1964–1983","Bayern · New York Cosmos · Hamburg","Career","Ballon d'Or:2|European Cups:3|World Cups:1|West Germany caps:103","Won the World Cup as both captain and coach."],
-["Soccer","Eusébio","FW","Forward","1957–1979","Benfica +7","Career","Ballon d'Or:1|European Cups:1|1966 WC goals:9|Portugal goals:41","Won the Golden Boot at the 1966 World Cup."],
-["Soccer","Michel Platini","MF","Attacking midfielder","1972–1987","Juventus · Saint-Étienne · Nancy","Career","Ballon d'Or:3|Euro 1984 goals:9|European Cups:1|France goals:41","Won three straight Ballon d'Or awards, 1983 to 1985."],
-["Soccer","Marco van Basten","FW","Striker","1981–1995","AC Milan · Ajax","Career","Ballon d'Or:3|European Cups:2|Euro 1988 goals:5|Netherlands goals:24","Scored a famous volley in the Euro 1988 final."],
-["Soccer","Ferenc Puskás","FW","Forward","1943–1966","Real Madrid · Budapest Honvéd","Career","Hungary goals:84|Hungary caps:85|European Cups:3|La Liga titles:5","FIFA's award for the goal of the year is named after him."],
-["Soccer","Peter Schmeichel","GK","Goalkeeper","1981–2003","Man United · Brøndby · Sporting +3","Career","PL titles:5|Champions League:1|Euro titles:1|Denmark caps:129","Captained the team in the 1999 Champions League final to complete a treble."],
-["Soccer","Iker Casillas","GK","Goalkeeper","1999–2020","Real Madrid · Porto","Career","Spain caps:167|World Cups:1|Euro titles:2|Champions League:3","Captained his country to the 2010 World Cup."],
-["Soccer","Roberto Carlos","DF","Left back","1991–2016","Real Madrid · Inter · Fenerbahçe +4","Career","Champions League:3|La Liga titles:4|World Cups:1|Brazil caps:125","Famous for a curling free kick against France in 1997."],
-["Soccer","Cafu","DF","Right back","1989–2008","AC Milan · Roma · São Paulo +3","Career","World Cups:2|World Cup finals:3|Brazil caps:142|Champions League:1","The only player to appear in three straight World Cup finals."],
-["Soccer","Raúl","FW","Forward","1994–2015","Real Madrid · Schalke · Al Sadd +1","Career","Real Madrid goals:323|La Liga titles:6|Champions League:3|Spain goals:44","Real Madrid's all-time top scorer until Cristiano Ronaldo passed him."],
-["Soccer","Roberto Baggio","FW","Forward","1982–2004","Juventus · Fiorentina · AC Milan +4","Career","Ballon d'Or:1|Serie A goals:205|Italy goals:27|1994 WC:Runner-up","Missed the deciding penalty in the 1994 World Cup final shootout."],
-["Soccer","Luis Suárez","FW","Striker","2005–","Barcelona · Liverpool · Ajax +4","2015–16 season","La Liga goals:40|La Liga assists:16|Golden Shoe:Yes|Pichichi:Yes","Broke Messi and Ronaldo's six-year hold on Spain's scoring title."],
-["Soccer","Karim Benzema","FW","Striker","2004–","Real Madrid · Lyon · Al Ittihad","2021–22 season","La Liga goals:27|Champions League goals:15|La Liga title:Yes|Ballon d'Or 2022:Won","Scored hat-tricks against PSG and Chelsea in the Champions League knockouts."],
-["Soccer","Luka Modrić","MF","Midfielder","2003–","Real Madrid · Tottenham · Dinamo Zagreb +1","2018","Ballon d'Or:Won|World Cup Golden Ball:Won|Champions League:Won|World Cup:Runner-up","Ended Messi and Ronaldo's ten-year hold on the Ballon d'Or."],
-["Soccer","Virgil van Dijk","DF","Center back","2010–","Liverpool · Southampton · Celtic +1","2018–19 season","PFA Player of the Year:Yes|UEFA Player of the Year:Yes|Champions League:Won|Ballon d'Or rank:2nd","Joined Liverpool for a then-world-record fee for a defender."],
-["Soccer","Sergio Agüero","FW","Striker","2003–2021","Man City · Atlético Madrid · Independiente +1","Career","PL goals:184|PL apps:275|PL titles:5|PL hat-tricks:12","Scored the 93rd-minute winner that clinched the 2011–12 league title."],
-["Soccer","Cole Palmer","MF","Attacking midfielder","2020–","Chelsea · Man City","2023–24 season","PL goals:22|PL assists:11|Penalties scored:9|Goals (all comps):25","Named Premier League Young Player of the Season."],
-["NHL","Maurice Richard","F","Right wing","1942–1960","Canadiens","Career","Goals:544|Games:978|Stanley Cups:8|1944–45 goals:50","The first player in NHL history to reach 500 career goals."],
-["NHL","Mike Bossy","F","Right wing","1977–1987","Islanders","Career","Goals:573|Games:752|Points:1,126|50-goal seasons:9|Stanley Cups:4","Scored 50 goals in his first 50 games of the 1980–81 season."],
-["NHL","Steve Yzerman","F","Center","1983–2006","Red Wings","Career","Goals:692|Assists:1,063|Points:1,755|Stanley Cups:3|Conn Smythe:1998","Served as his team's captain for 19 seasons."],
-["NFL","Aaron Donald","DEF","Defensive tackle","2014–2023","Rams","Career","Sacks:111|Pro Bowls:10|First-team All-Pro:8|DPOY awards:3|Super Bowls:1","Retired at 32 after playing all 10 seasons for one franchise."],
-["NFL","Tony Gonzalez","WR","Tight end","1997–2013","Chiefs · Falcons","Career","Receptions:1,325|Rec yds:15,127|Rec TD:111|Pro Bowls:14","Holds the career receptions record for a tight end."],
-["NFL","Larry Fitzgerald","WR","Wide receiver","2004–2020","Cardinals","Career","Receptions:1,432|Rec yds:17,492|Rec TD:121|Seasons:17","Set the single-postseason record with 546 receiving yards in the 2008 playoffs."],
-["NHL","Ray Bourque","D","Defenseman","1979–2001","Bruins · Avalanche","Career","Points:1,579|Goals:410|Assists:1,169|Games:1,612|Norris Trophies:5|Stanley Cups:1","Won his only Stanley Cup in the final game of his career, in 2001."],
-["NHL","Teemu Selänne","F","Right wing","1992–2014","Ducks · Jets · Sharks · Avalanche","Career","Goals:684|Points:1,457|Rookie goals:76|Rookie points:132|Stanley Cups:1","His 76 goals in 1992–93 are still the NHL record for a rookie."],
-["NHL","Brett Hull","F","Right wing","1986–2006","Blues · Stars · Red Wings +2","Career","Goals:741|Points:1,391|Games:1,269|1990–91 goals:86|Hart Trophy:1990–91|Stanley Cups:2","Scored the Cup-winning goal in triple overtime of Game 6 in 1999."],
-["NHL","Jean Béliveau","F","Center","1950–1971","Canadiens","Career","Goals:507|Assists:712|Points:1,219|Stanley Cups:10|Hart Trophies:2","Won the first Conn Smythe Trophy ever awarded, in 1965."],
-["NHL","Phil Esposito","F","Center","1963–1981","Bruins · Rangers · Black Hawks","Career","Goals:717|Points:1,590|1970–71 goals:76|1970–71 points:152|Art Ross Trophies:5|Hart Trophies:2","The first NHL player to reach 100 points in a season, in 1968–69."],
-["NHL","Paul Coffey","D","Defenseman","1980–2001","Oilers · Penguins · Red Wings +6","Career","Points:1,531|Goals:396|Assists:1,135|Games:1,409|Norris Trophies:3|Stanley Cups:4","His 48 goals in 1985–86 are the most by a defenseman in one season."],
-["NHL","Terry Sawchuk","G","Goaltender","1949–1970","Red Wings · Maple Leafs · Bruins +2","Career","Wins:445|Shutouts:103|Games:971|GAA:2.50|Vezina Trophies:4|Stanley Cups:4","His 103 shutouts stood as the NHL record until 2009."],
-["NFL","John Elway","QB","Quarterback","1983–1998","Broncos","Career","Pass yds:51,475|Pass TD:300|Rush TD:33|Super Bowls:2|MVP:1987","Named MVP of the final game of his career, Super Bowl XXXIII."],
-["NFL","Steve Young","QB","Quarterback","1985–1999","49ers · Buccaneers","Career","Pass yds:33,124|Pass TD:232|Passer rating:96.8|Passing titles:6|MVPs:2","Threw six touchdown passes and was named MVP of Super Bowl XXIX."],
-["NFL","Marshall Faulk","RB","Running back","1994–2005","Rams · Colts","Career","Rush yds:12,279|Rush TD:100|Receptions:767|Rec yds:6,875|OPOY awards:3|MVP:2000","Scored 26 touchdowns in 2000, an NFL single-season record at the time."],
-["NFL","Deion Sanders","DEF","Cornerback","1989–2005","Falcons · Cowboys · 49ers +2","Career","Interceptions:53|INT return yds:1,331|INT return TD:9|Return TDs:19|Super Bowls:2|DPOY:1994","Also played Major League Baseball and appeared in a World Series."],
-["NFL","Ed Reed","DEF","Safety","2002–2013","Ravens · Texans · Jets","Career","Interceptions:64|INT return TD:7|Pro Bowls:9|First-team All-Pro:5|DPOY:2004|Super Bowls:1","His 1,590 interception return yards are the most in NFL history."],
-["NHL","Guy Lafleur","F","Right wing","1971–1991","Canadiens · Nordiques · Rangers","Career","Stanley Cups:5|Art Ross Trophies:3|Hart Trophies:2|Straight 50-goal, 100-point seasons:6","Came out of retirement in 1988, the same year he entered the Hall of Fame."],
-["NHL","Quinn Hughes","D","Defenseman","2019–","Canucks · Wild","2023–24 season","Goals:17|Assists:75|Points:92|Norris Trophy:Yes","Led all NHL defensemen in points in his first season as captain."],
-["NHL","Igor Shesterkin","G","Goaltender","2020–","Rangers","2021–22 season","Wins:36|GAA:2.07|Save %:.935|Shutouts:6|Vezina Trophy:Yes","Led the NHL in both goals-against average and save percentage."],
-["NHL","Artemi Panarin","F","Left wing","2015–","Rangers · Blue Jackets · Blackhawks · Kings","2023–24 season","Goals:49|Assists:71|Points:120|Games:82","Scored 120 points while playing in all 82 games."],
-["NBA","Charles Barkley","F","Power forward","1984–2000","76ers · Suns · Rockets","Career","Points:23,757|PPG:22.1|Rebounds:12,546|RPG:11.7|MVPs:1","Won MVP in 1993 and reached the Finals in his first season with a new team."],
-["NBA","Steve Nash","G","Point guard","1996–2015","Suns · Mavericks · Lakers","Career","Assists:10,335|APG:8.5|PPG:14.3|Points:17,387|MVPs:2","Won back-to-back MVP awards in 2005 and 2006."],
-["NBA","Jalen Brunson","G","Point guard","2018–","Knicks · Mavericks","2023–24 season","PPG:28.7|APG:6.7|All-NBA:Second Team|MVP voting:5th","Made his first All-Star team that season."],
-["MLB","Greg Maddux","P","Starting pitcher","1986–2008","Braves · Cubs · Dodgers · Padres","Career","Wins:355|ERA:3.16|Strikeouts:3,371|Cy Youngs:4|Gold Gloves:18","Won four straight Cy Young Awards starting in 1992."],
-["MLB","Tony Gwynn","H","Right fielder","1982–2001","Padres","Career","Hits:3,141|AVG:.338|Batting titles:8|All-Star:15","Spent all 20 of his big-league seasons with one franchise."],
-["Soccer","Son Heung-min","FW","Forward","2010–","Tottenham · LAFC · Leverkusen +1","2021–22 season","PL goals:23|Penalty goals:0|xG:16.4|Golden Boot:Shared","Beat his previous best league tally of 17 goals by six."],
-["MLB","Cal Raleigh","H","Catcher","2021–","Mariners","2025 season","HR:60|RBI:125|AVG:.247|OPS:.948|AL MVP:2nd","Set single-season home run records for a catcher and for a switch-hitter."],
-["NFL","CeeDee Lamb","WR","Wide receiver","2020–","Cowboys","2023 season","Receptions:135|Rec yds:1,749|Rec TD:12|All-Pro:Yes","Set franchise single-season records for catches and receiving yards."],
-["NFL","Puka Nacua","WR","Wide receiver","2023–","Rams","2023 season","Receptions:105|Rec yds:1,486|Games started:17|Rookie records:2","Broke a rookie receiving yards record that had stood since 1960."],
-["NBA","Dwyane Wade","G","Shooting guard","2003–2019","Heat · Bulls · Cavaliers","Career","PPG:22.0|APG:5.4|SPG:1.5|Titles:3|Finals MVP:2006","Won his only scoring title in 2008–09 with 30.2 points a game."]
-].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
-
-/* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
-const DC=[
-["NBA","Name a player with 30,000+ career points","Through the 2024–25 season","LeBron James:1|Michael Jordan:1|Kobe Bryant:1|Kareem Abdul-Jabbar:2|Kevin Durant:3|Wilt Chamberlain:3|Dirk Nowitzki:4|Karl Malone:5"],
-["NBA","Name a player with 3 or more MVP awards","Through the 2024–25 season","Michael Jordan:1|LeBron James:1|Kareem Abdul-Jabbar:2|Nikola Jokić:2|Magic Johnson:3|Larry Bird:3|Wilt Chamberlain:4|Bill Russell:4|Moses Malone:6"],
-["NBA","Name a player with 3 or more Finals MVP awards","Through the 2025 Finals","Michael Jordan:1|LeBron James:1|Shaquille O'Neal:3|Tim Duncan:4|Magic Johnson:5"],
-["NBA","Name a player with 15,000+ career rebounds","All-time","Wilt Chamberlain:1|Bill Russell:2|Kareem Abdul-Jabbar:3|Tim Duncan:3|Moses Malone:5|Elvin Hayes:6"],
-["NBA","Name a player who averaged a triple-double for a full season","Through the 2024–25 season","Russell Westbrook:1|Oscar Robertson:2|Nikola Jokić:4"],
-["NBA","Name a player with 3,000+ career blocks","Blocks tracked since 1973–74","Hakeem Olajuwon:2|Kareem Abdul-Jabbar:3|Tim Duncan:3|Dikembe Mutombo:4|Mark Eaton:6"],
-["NBA","Name a player who won Rookie of the Year and MVP in the same season","All-time","Wilt Chamberlain:3|Wes Unseld:6"],
-["NBA","Name a player with a career scoring average of 30+ points","All-time","Michael Jordan:1|Wilt Chamberlain:3"],
-["MLB","Name a member of the 500 home run club","Through the 2025 season","Barry Bonds:1|Hank Aaron:1|Babe Ruth:1|Albert Pujols:2|Alex Rodriguez:2|Willie Mays:2|Ken Griffey Jr.:2|David Ortiz:3|Sammy Sosa:3|Mark McGwire:3|Mickey Mantle:3|Ted Williams:3|Manny Ramirez:4|Jim Thome:4|Frank Thomas:4|Reggie Jackson:4|Miguel Cabrera:4|Mike Schmidt:5|Frank Robinson:5|Harmon Killebrew:5|Rafael Palmeiro:5|Ernie Banks:5|Jimmie Foxx:5|Willie McCovey:5|Eddie Mathews:6|Mel Ott:6|Gary Sheffield:6|Eddie Murray:6"],
-["MLB","Name a pitcher with 300+ career wins","All-time","Cy Young:1|Nolan Ryan:1|Randy Johnson:2|Greg Maddux:2|Roger Clemens:2|Tom Glavine:3|Tom Seaver:3|Walter Johnson:3|Warren Spahn:4|Steve Carlton:4|Christy Mathewson:4|Phil Niekro:5|Gaylord Perry:5|Don Sutton:5|Lefty Grove:5|Early Wynn:5|Grover Cleveland Alexander:5|Eddie Plank:6|Kid Nichols:6|Pud Galvin:6|Tim Keefe:6|John Clarkson:6|Charles Radbourn:6|Mickey Welch:6"],
-["MLB","Name a pitcher with 4,000+ career strikeouts","All-time","Nolan Ryan:1|Randy Johnson:2|Roger Clemens:3|Steve Carlton:5"],
-["MLB","Name a player with a 60+ home run season","Through the 2025 season","Barry Bonds:1|Aaron Judge:1|Mark McGwire:2|Sammy Sosa:2|Roger Maris:2|Babe Ruth:2|Cal Raleigh:5"],
-["MLB","Name a player who hit .400 in a season since 1920","All-time","Ted Williams:1|Rogers Hornsby:3|Ty Cobb:3|George Sisler:5|Harry Heilmann:6|Bill Terry:6"],
-["MLB","Name a pitcher with 3 or more Cy Young awards","Through the 2024 season","Roger Clemens:1|Randy Johnson:2|Greg Maddux:2|Sandy Koufax:2|Clayton Kershaw:2|Pedro Martínez:3|Justin Verlander:3|Max Scherzer:3|Steve Carlton:4|Tom Seaver:4|Jim Palmer:5"],
-["MLB","Name a batting Triple Crown winner since 1950","Through the 2025 season","Miguel Cabrera:1|Mickey Mantle:2|Carl Yastrzemski:3|Frank Robinson:5"],
-["MLB","Name a player with 3,000 hits and 500 home runs","Through the 2025 season","Hank Aaron:1|Willie Mays:1|Albert Pujols:2|Alex Rodriguez:3|Miguel Cabrera:3|Eddie Murray:5|Rafael Palmeiro:5"],
-["MLB","Name a member of the 700 home run club","Through the 2025 season","Barry Bonds:1|Hank Aaron:1|Babe Ruth:2|Albert Pujols:4"],
-["NFL","Name a running back with a 2,000-yard rushing season","Through the 2024 season","Derrick Henry:1|Saquon Barkley:1|Adrian Peterson:2|Barry Sanders:2|Eric Dickerson:3|O.J. Simpson:3|Terrell Davis:4|Jamal Lewis:5|Chris Johnson:5"],
-["NFL","Name a quarterback with 500+ career touchdown passes","Through the 2024 season","Tom Brady:1|Peyton Manning:2|Drew Brees:2|Brett Favre:3|Aaron Rodgers:3"],
-["NFL","Name a quarterback who started and won 3+ Super Bowls","Through Super Bowl LIX","Tom Brady:1|Joe Montana:2|Patrick Mahomes:2|Terry Bradshaw:3|Troy Aikman:4"],
-["NFL","Name a player with a 20+ sack season","Sacks official since 1982, through the 2024 season","T.J. Watt:2|J.J. Watt:2|Michael Strahan:2|Lawrence Taylor:3|Reggie White:3|Jared Allen:4|DeMarcus Ware:4|Justin Houston:5|Derrick Thomas:5|Mark Gastineau:5|Chris Doleman:6"],
-["NFL","Name a quarterback with a 50+ touchdown pass season","Through the 2024 season","Peyton Manning:1|Tom Brady:2|Patrick Mahomes:2"],
-["NFL","Name a player with 15,000+ career rushing yards","Through the 2024 season","Emmitt Smith:1|Walter Payton:2|Barry Sanders:2|Frank Gore:4"],
-["NFL","Name a player with 3+ Super Bowl MVP awards","Through Super Bowl LIX","Tom Brady:1|Joe Montana:2|Patrick Mahomes:2"],
-["NFL","Name a defensive player who won AP NFL MVP","All-time","Lawrence Taylor:2|Alan Page:6"],
-["NFL","Name a running back who won AP NFL MVP since 2000","Through the 2024 season","Adrian Peterson:2|LaDainian Tomlinson:2|Marshall Faulk:4|Shaun Alexander:4"],
-["NFL","Name a receiver with 22+ receiving TDs in a season","Through the 2024 season","Randy Moss:1|Jerry Rice:3"],
-["NHL","Name a player with 3 or more Hart Trophies","Through the 2024–25 season","Wayne Gretzky:1|Alex Ovechkin:2|Connor McDavid:2|Mario Lemieux:2|Gordie Howe:3|Bobby Orr:3|Bobby Clarke:5|Eddie Shore:6|Howie Morenz:6"],
-["NHL","Name a goalie with 500+ career wins","Through the 2024–25 season","Martin Brodeur:1|Patrick Roy:2|Marc-André Fleury:3"],
-["NHL","Name a player with 10 or more Stanley Cups","All-time","Henri Richard:3|Jean Béliveau:4|Yvan Cournoyer:6"],
-["Soccer","Name a player who won the Ballon d'Or 3 or more times","Through the 2025 award","Lionel Messi:1|Cristiano Ronaldo:1|Johan Cruyff:3|Michel Platini:4|Marco van Basten:4"],
-["Soccer","Name a player with 200+ Premier League goals","Through the 2024–25 season","Alan Shearer:1|Harry Kane:1|Wayne Rooney:2"],
-["NHL","Name a player with 1,000+ career assists","Through the 2025–26 season","Wayne Gretzky:1|Sidney Crosby:1|Mario Lemieux:2|Mark Messier:2|Steve Yzerman:2|Gordie Howe:2|Jaromír Jágr:2|Ray Bourque:3|Joe Sakic:3|Paul Coffey:3|Joe Thornton:4|Ron Francis:4|Adam Oates:5|Marcel Dionne:5"],
-["Soccer","Name a player who scored 5 goals in one Champions League match","Champions League era (since 1992), through the 2025–26 season","Lionel Messi:1|Erling Haaland:1|Luiz Adriano:5"]
-].map(([s,q,sc,a])=>({s,q,sc,a:a.split('|').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}));
+/* ---------- data: players and Sleeper prompts load from data.js, which the build makes from
+   data/players.json and data/prompts.json (names are lightly scrambled so answers aren't readable in the source) ---------- */
+let D=[],DC=[],READY=false;
+const KEY=[...'statline'].map(c=>c.charCodeAt(0));
+const dec=t=>{try{return decodeURIComponent(Array.from(atob(t),(c,i)=>'%'+(c.charCodeAt(0)^KEY[i%KEY.length]).toString(16).padStart(2,'0')).join(''))}catch(e){return t}};
+function loadData(raw){
+ D=raw.p.map(([s,n,g,p,e,t,l,st,f])=>({s,n:dec(n),g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
+ DC=raw.q.map(([s,q,sc,a])=>({s,q,sc,a:dec(a).split('|').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}));
+}
 const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Scout pick',80],['One in a million',100]];
 
 /* ---------- helpers ---------- */
-const SITE_URL='https://guessthatstatline.com'; // change if you add a custom domain
+const SITE_URL='https://guessthatstatline.com';
+/* Analytics: put your GoatCounter code here (the part before .goatcounter.com) to switch on cookie-free visitor stats. Empty = off. */
+const GOATCOUNTER=''; // change if you add a custom domain
 const $=id=>document.getElementById(id), LIVES=3;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -625,6 +415,10 @@ let league=ls.get('sl-league','Mixed'), era=ls.get('sl-era','both'), sound=ls.ge
 let G=null, raf=0;
 const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper'},daily:{T:0,rounds:5,name:'Daily'}};
 const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
+
+/* ---------- analytics (cookie-free GoatCounter; does nothing until GOATCOUNTER is set) ---------- */
+if(GOATCOUNTER&&/^https?:/.test(location.href)){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;document.head.appendChild(sc)}
+function track(name){try{if(GOATCOUNTER&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 
 /* ---------- daily ---------- */
 const EPOCH=Date.UTC(2026,10,28);
@@ -668,9 +462,7 @@ $('bSound').addEventListener('click',()=>{sound=!sound;ls.set('sl-sound',sound?'
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii)\b\.?/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
 const ALIAS={"Shaquille O'Neal":['shaq'],"Magic Johnson":['magic'],"Calvin Johnson":['megatron'],"Kareem Abdul-Jabbar":['kareem','abdul jabbar'],"Giannis Antetokounmpo":['giannis','greek freak'],"Nikola Jokić":['joker'],"Babe Ruth":['bambino'],"Ken Griffey Jr.":['junior'],"Alex Rodriguez":['arod'],"David Ortiz":['big papi','papi'],"Frank Thomas":['big hurt'],"Grover Cleveland Alexander":['pete alexander'],"Charles Radbourn":['old hoss radbourn','hoss radbourn','radbourne'],"Ernie Banks":['mr cub'],"Victor Wembanyama":['wemby'],"Shai Gilgeous-Alexander":['sga'],"Christian McCaffrey":['cmc'],"Dikembe Mutombo":['deke'],"LaDainian Tomlinson":['ladainian'],"Cal Raleigh":['big dumper'],"Rogers Hornsby":['roger hornsby'],"O.J. Simpson":['juice'],"Carl Yastrzemski":['yaz']};
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
-const SPORT_NAMES={};
-D.forEach(p=>(SPORT_NAMES[p.s]??=new Set).add(p.n));
-DC.forEach(q=>q.a.forEach(([n])=>(SPORT_NAMES[q.s]??=new Set).add(n)));
+let SPORT_NAMES={},FORMS_BY={};
 function buildForms(names){
  const parts=names.map(n=>norm(n).split(' ')), cnt={};
  const bump=k=>cnt[k]=(cnt[k]||0)+1;
@@ -681,7 +473,10 @@ function buildForms(names){
   (ALIAS[n]||[]).forEach(a=>f.push(norm(a).replace(/ /g,'')));
   return{n,f}});
 }
-const FORMS_BY={};for(const s in SPORT_NAMES)FORMS_BY[s]=buildForms([...SPORT_NAMES[s]]);
+function initNames(){SPORT_NAMES={};FORMS_BY={};
+ D.forEach(p=>(SPORT_NAMES[p.s]??=new Set).add(p.n));
+ DC.forEach(q=>q.a.forEach(([n])=>(SPORT_NAMES[q.s]??=new Set).add(n)));
+ for(const s in SPORT_NAMES)FORMS_BY[s]=buildForms([...SPORT_NAMES[s]]);}
 const formsFor=s=>FORMS_BY[s]||[];
 function closest(typed,sport){
  const g=norm(typed).replace(/ /g,'');if(g.length<2)return null;
@@ -717,12 +512,13 @@ function suggest(typed,sport){
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.2-3.5C16.6 9 19 11.6 19 15a7 7 0 0 1-14 0c0-5 5-7 7-13z"/></svg>';
 const MODES=[['classic','Classic','Four choices, 20 seconds, streak multipliers. The warm-up.','#ff6a1a'],['hard','Hardcore','Type the name. No choices, no hints, three lives, double points.','#ff4d5e'],['deep','Sleeper','Name anyone who fits the prompt. The rarer your pick, the bigger the score.','#ff4d8d']];
 function drawHome(){
+ if(!READY)return;
  const n=today(),res=dayRes(n),st=liveStreak();
  $('dKick').textContent=`Daily #${n}`;
  $('dTodo').classList.toggle('hide',!!res);$('dDone').classList.toggle('hide',!res);
  {const sh=DS().shields;$('hStreakTxt').innerHTML=(st?`${FLAME}${st} day streak`:'')+(sh?`<span class="shield" title="Streak shields: a missed day uses one instead of ending your streak">${SHIELD}${sh}</span>`:'');}
  drawYday();
- if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('')}
+ if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('');$('dDots').setAttribute('aria-label',dotsLabel(res.res))}
  const chips=(id,lab,list,cur,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
  chips('gLeague','League',[['Mixed','Mixed'],['NBA','NBA'],['NFL','NFL'],['MLB','MLB'],['NHL','NHL'],['Soccer','Soccer']],league,'league');
  chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],era,'era');
@@ -737,12 +533,17 @@ $('dShare').addEventListener('click',()=>{const r=dayRes(today());if(r)share(dai
 function goHome(){if(G){G.over=true;G.locked=true;cancelAnimationFrame(raf)}show('home');drawHome();scrollTo(0,0)}
 $('bHome').addEventListener('click',goHome);$('endHome').addEventListener('click',goHome);$('logo').addEventListener('click',goHome);
 function tickCd(){const ms=msToMidnight(),h=ms/36e5|0,m=ms/6e4%60|0,s=ms/1e3%60|0;const t=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');document.querySelectorAll('.cd').forEach(e=>e.textContent=t);
- if(!$('home').classList.contains('hide')&&$('dKick').textContent!==`Daily #${today()}`)drawHome()}
+ if(READY&&!$('home').classList.contains('hide')&&$('dKick').textContent!==`Daily #${today()}`)drawHome()}
 setInterval(tickCd,1000);
 
 /* ---------- modals ---------- */
-function openM(id){$(id).classList.remove('hide');$(id).querySelector('[data-close]').focus()}
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.add('hide')}));
+let lastFocus=null;
+function openM(id){lastFocus=document.activeElement;$(id).classList.remove('hide');$(id).querySelector('[data-close]').focus()}
+function closeM(m){if(m.classList.contains('hide'))return;m.classList.add('hide');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener('keydown',e=>{const m=document.querySelector('.modal:not(.hide)');if(!m||e.key!=='Tab')return;
+ const f=[...m.querySelectorAll('button,textarea,[href],input')].filter(x=>!x.closest('.hide')&&!x.disabled);if(!f.length)return;
+ const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeM(m)}));
 $('bHelp').addEventListener('click',()=>openM('mHelp'));
 $('bStats').addEventListener('click',()=>{
  const s=DS(),st=liveStreak();
@@ -751,12 +552,12 @@ $('bStats').addEventListener('click',()=>{
  $('msNote').textContent=recs.length?`Records (${league}${era!=='both'?', '+era:''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
  drawBadges();openM('mStats');
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.add('hide'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(closeM)});
 
 /* ---------- share ---------- */
 const TQ=[];let tBusy=false;
 function toast(t,cls){TQ.push([t,cls]);if(!tBusy)nextToast()}
-function nextToast(){const it=TQ.shift();if(!it){tBusy=false;return}tBusy=true;const d=document.createElement('div');d.className='toast'+(it[1]?' '+it[1]:'');d.textContent=it[0];document.body.appendChild(d);setTimeout(()=>{d.remove();nextToast()},2200)}
+function nextToast(){const it=TQ.shift();if(!it){tBusy=false;return}tBusy=true;const d=document.createElement('div');d.className='toast'+(it[1]?' '+it[1]:'');d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.textContent=it[0];document.body.appendChild(d);setTimeout(()=>{d.remove();nextToast()},2200)}
 
 /* ---------- achievements (saved in this browser) ---------- */
 const BADGES=[['first_daily','Opening day','Finish your first daily puzzle'],['daily_400','All-Star','Score 400+ on a daily'],['daily_500','Perfect game','Score 500 on a daily'],
@@ -768,6 +569,24 @@ function award(id){const b=myBadges();if(b[id])return;const def=BADGES.find(x=>x
 function hitSport(s){const h=new Set(ls.json('sl-sportsHit',[]));h.add(s);ls.put('sl-sportsHit',[...h]);if(['NBA','NFL','MLB','NHL','Soccer'].every(x=>h.has(x)))award('all_sports')}
 function drawBadges(){const b=myBadges(),got=BADGES.filter(x=>b[x[0]]).length;$('msBadgeCount').textContent=`${got}/${BADGES.length}`;
  $('msBadges').innerHTML=BADGES.map(([id,n,d],i)=>`<div class="bdg${b[id]?' got':''}"><i>${b[id]?'&#10003;':i+1}</i><div><b>${n}</b><small>${d}</small></div></div>`).join('')}
+
+/* ---------- backup codes: every sl-* setting and progress key, packed into one copyable code ---------- */
+const BK_PREFIX='STATLINE1-';
+function backupCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
+ const json=JSON.stringify(o);let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
+ return BK_PREFIX+btoa(unescape(encodeURIComponent(json)))+'.'+(h>>>0).toString(36)}
+function readBackup(code){code=String(code||'').trim().replace(/\s+/g,'');if(!code.startsWith(BK_PREFIX))throw 'That is not a Statline backup code.';
+ const [b,sum]=code.slice(BK_PREFIX.length).split('.');let json;try{json=decodeURIComponent(escape(atob(b)))}catch(e){throw 'That code is incomplete. Copy the whole thing and try again.'}
+ let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;if((h>>>0).toString(36)!==sum)throw 'That code is incomplete or was changed. Copy the whole thing and try again.';
+ const o=JSON.parse(json);if(!o||typeof o!=='object'||Object.keys(o).some(k=>!/^sl[-:]/.test(k)))throw 'That code could not be read.';return o}
+const bkSay=(t,bad)=>{$('bkMsg').textContent=t;$('bkMsg').style.color=bad?'var(--bad)':'var(--good)'};
+$('bkCopy').addEventListener('click',async()=>{const c=backupCode();try{await navigator.clipboard.writeText(c);bkSay('Backup code copied. Paste it somewhere safe, like your notes app.')}catch(e){$('bkBox').classList.remove('hide');$('bkText').value=c;$('bkText').select();bkSay('Copy the code above and keep it somewhere safe.')}});
+$('bkOpen').addEventListener('click',()=>{$('bkBox').classList.remove('hide');$('bkText').value='';$('bkText').focus();bkSay('')});
+$('bkApply').addEventListener('click',()=>{try{const o=readBackup($('bkText').value);
+ try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))old.push(k)}old.forEach(k=>localStorage.removeItem(k));for(const k in o)localStorage.setItem(k,o[k])}catch(e){throw 'This browser is blocking saved data, so the code cannot be restored here.'}
+ league=ls.get('sl-league','Mixed');era=ls.get('sl-era','both');sound=ls.get('sl-sound','1')==='1';drawSound();drawHome();
+ $('bkBox').classList.add('hide');bkSay(`Progress restored: ${DS().played} dailies played, ${liveStreak()} day streak.`);$('bStats').click()}
+ catch(err){bkSay(typeof err==='string'?err:'That code could not be read.',true)}});
 
 /* ---------- yesterday's five ---------- */
 const SPORTC={NBA:'#ff6a1a',NFL:'#1fd17a',MLB:'#3d8bff',NHL:'#5ad1ff',Soccer:'#ffc53d'};
@@ -795,17 +614,18 @@ async function makeCard(n,r){
 async function saveImage(){
  const n=G&&G.type==='daily'?G.day:today(),r=G&&G.type==='daily'?{score:G.score,res:G.res}:dayRes(today());if(!r)return;
  const c=await makeCard(n,r);if(!c){toast('Your browser cannot make images.');return}
- c.toBlob(async b=>{if(!b)return;const name=`statline-daily-${n}.png`,file=new File([b],name,{type:'image/png'});award('sharer');
+ c.toBlob(async b=>{if(!b)return;const name=`statline-daily-${n}.png`,file=new File([b],name,{type:'image/png'});award('sharer');track('share-image');
   try{if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],text:siteLink()});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image saved.')}catch(e){toast('Your browser blocked the download.')}},'image/png');
 }
 $('saveImg').addEventListener('click',saveImage);
 async function share(text){
- award('sharer');
+ award('sharer');track('share-text');
  const url=siteLink(),full=url?`${text}\n${url}`:text;
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:full});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(full);toast('Result copied. Paste it anywhere.')}catch(e){$('copyText').value=full;openM('mCopy');$('copyText').select()}
 }
+const dotsLabel=res=>res.map((r,i)=>`Player ${i+1}: `+(r==='x'?'missed':r===0?'first clue':`${r+1} clues`)).join(', ');
 const dot=r=>r==='x'?'<i></i>':`<i class="g${Math.min(3,Math.ceil(r/2))}"></i>`;
 const dEmoji=r=>r==='x'?'🟥':r===0?'🟩':r<=2?'🟨':'🟧';
 function dailyText(n,r){const st=liveStreak();return`Statline #${n}  ${r.score}/500\n${r.res.map(dEmoji).join('')}${st>1?`\n🔥 ${st} day streak`:''}`}
@@ -814,6 +634,7 @@ function dailyText(n,r){const st=liveStreak();return`Statline #${n}  ${r.score}/
 function show(id){for(const s of['home','game','end'])$(s).classList.toggle('hide',s!==id)}
 
 function startGame(type){
+ if(!READY){toast('Loading players. One second...');return}
  cancelAnimationFrame(raf);
  const c=CFG[type];let deck;
  if(type==='daily'){const n=today();if(dayRes(n)){drawHome();return}deck=dailyDeck(n)}
@@ -828,6 +649,7 @@ function startGame(type){
   deck.forEach(x=>seen.add(id(x)));ls.put(sk,[...seen]);
  }
  deck=deck.slice(0,c.rounds);
+ track('start-'+type+(type==='daily'?'':'-'+league));
  G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today()};
  $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${league}${type!=='deep'&&era!=='both'?' · '+(era==='current'?'Current':'Legends'):''}`;
  show('game');scrollTo(0,0);round();
@@ -847,7 +669,7 @@ function round(){
  $('info').innerHTML='';
  if(deep)$('tierKey').innerHTML=TIERS.map(([n,pt],i)=>`<i class="c${i+1}">${n} ${pt}</i>`).join('');
  else if(daily)drawDaily(true);
- else{$('stats').innerHTML=p.st.map(([k,v],i)=>`<div class="tile" style="animation-delay:${i*60}ms"><small>${esc(k)}</small><b data-v="${esc(v)}"${longV(v)}>${esc(v)}</b></div>`).join('');countUp()}
+ else{$('stats').innerHTML=p.st.map(([k,v],i)=>`<div class="tile" role="listitem" style="animation-delay:${i*60}ms"><small>${esc(k)}</small><b data-v="${esc(v)}"${longV(v)}>${esc(v)}</b></div>`).join('');countUp()}
  $('hints').classList.toggle('hide',typing);$('opts').classList.toggle('hide',typing);$('typed').classList.toggle('hide',!typing);
  if(typing){SG=[];drawSugg();const g=$('guess');g.value='';g.disabled=false;g.placeholder=deep?'Type any player who fits':'Type the player\'s name';g.focus({preventScroll:true})}
  else{
@@ -870,8 +692,8 @@ const maxStage=p=>Math.max(0,p.st.length-startN(p))+2;
 const dPts=s=>Math.max(10,100-20*s);
 function drawDaily(first,newIdx=-1){
  const p=G.p,s=G.stage,vis=Math.min(p.st.length,startN(p)+s),extra=s-Math.max(0,p.st.length-startN(p));
- $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b${longV(v)}>${esc(v)}</b></div>`
-  :`<div class="tile lock"><small>${esc(k)}</small><b>${LOCKSVG}Locked</b></div>`).join('')+(vis<p.st.length?'<p class="lockhint">Locked stats open one at a time when you guess wrong or press Next clue.</p>':'');
+ $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div role="listitem" class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b${longV(v)}>${esc(v)}</b></div>`
+  :`<div role="listitem" class="tile lock"><small>${esc(k)}</small><b>${LOCKSVG}Locked</b></div>`).join('')+(vis<p.st.length?'<p class="lockhint">Locked stats open one at a time when you guess wrong or press Next clue.</p>':'');
  const info=[];if(extra>=1)info.push(['Position',p.p],['Era',p.e]);if(extra>=2)info.push(['Team',p.t]);
  $('info').innerHTML=info.map(([k,v])=>`<span><em>${k}</em>${esc(v)}</span>`).join('');
  const ms=maxStage(p);
@@ -1022,7 +844,7 @@ function after(){
  hud();$('next').focus({preventScroll:true});
 }
 
-function pop(t){crowdBurst();if(reduce)return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function pop(t){crowdBurst();if(reduce)return;const d=document.createElement('div');d.className='float';d.setAttribute('aria-hidden','true');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 function next(){
  if(!G||!G.locked||G.over)return;
@@ -1033,6 +855,7 @@ $('next').addEventListener('click',next);
 
 function end(){
  G.over=true;cancelAnimationFrame(raf);
+ track('finish-'+G.type+(G.type==='daily'?'-'+(G.score>=400?'400plus':G.score>=250?'250plus':'under250'):''));
  const t=G.type,deep=t==='deep',daily=t==='daily',out=t==='hard'&&G.lives<=0,ratio=G.correct/G.n;
  let prev=0,rec=false;
  if(daily){
@@ -1055,6 +878,7 @@ function end(){
  $('eBestL').textContent=daily?'Out of':'Your record';
  $('eBest').textContent=daily?'500':Math.max(prev,G.score).toLocaleString();
  $('eDots').innerHTML=daily?G.res.map(dot).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
+ $('eDots').setAttribute('aria-label',daily?dotsLabel(G.res):`${G.correct} of ${G.n} correct`);
  $('again').textContent=daily?'Play Sleeper':'Play again';$('saveImg').classList.toggle('hide',!daily);
  $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
  show('end');scrollTo(0,0);tickCd();
@@ -1085,7 +909,10 @@ let burstT=0;function crowdBurst(){if(reduce)return;const b=$('bgfx');b.classLis
 /* floating stat numbers for the background */
 {const nums=['30.1','762','2,857','.406','649','99','73','50.4','23','1,964','2,105','8','4,256','.366','894','52'],box=$('floaties');
  box.innerHTML=nums.map((n,i)=>`<span class="floaty" style="left:${(i*37+11)%92}%;--fs:${44+((i*29)%70)}px;--dur:${22+((i*13)%18)}s;--delay:-${(i*7)%30}s;--op:${(.035+((i*3)%4)*.009).toFixed(3)}">${n}</span>`).join('');}
-drawSound();drawHome();tickCd();
+drawSound();tickCd();
+/* start once the player data has arrived (data.js may load before or after this script) */
+function boot(){if(READY||!window.STATLINE_DATA)return;loadData(window.STATLINE_DATA);initNames();READY=true;document.documentElement.classList.add('ready');drawHome()}
+window.STATLINE_BOOT=boot;boot();
 }
 </script>
 </body>

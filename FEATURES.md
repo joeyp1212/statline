@@ -3,13 +3,14 @@
 The weekly feature run builds the **first unchecked item it can finish safely**, tests it, publishes it, and checks it off here with the date. Goal: bring people back every day and give them reasons to share.
 
 ## Rules for feature work
-- Keep the whole game in `index.html` (no build step, no new frameworks). Fonts only from Google Fonts; scripts only from cdnjs if truly needed.
-- Don't rename or restructure the `const D=[` and `const DC=[` arrays or the 9-field row format; the daily content run depends on them.
+- Keep the game code in `index.html` (no frameworks). The only build step is `tools/build.js`. Fonts only from Google Fonts; scripts only from cdnjs if truly needed.
+- Player and prompt data live in `data/players.json` and `data/prompts.json` and reach the page through `data.js` (built by `tools/build.js`). Don't change the row formats, the `<!--STATLINE_DATA-->` placeholder, or the boot/`loadData` flow; the nightly content run and the build depend on them.
+- After publishing, verify the live site exactly as described in MAINTAINING.md ("After you push"), and roll back with `git revert` if it's broken.
 - Keep existing saved data working. Never rename or clear existing `localStorage` keys (`sl-*`), so players keep their streaks and records.
 - Match the current look: dark arena theme, Barlow Condensed numbers, sport colors.
 - Phones first: everything must work at 360px wide with 44px tap targets.
 - Add a check for the new feature to `tools/smoke.js` when practical.
-- `npm install && npm run check` must pass before pushing. If the feature can't pass, don't publish it; note why under the item and move on.
+- `npm install && npm run check` must pass before pushing. Keep the accessibility standard: screen-reader labels, keyboard access, focus handling in pop-ups, and readable contrast. If the feature can't pass, don't publish it; note why under the item and move on.
 - Items marked **(needs owner)** require accounts, money or outside services. Skip them; the owner will decide.
 
 ## Backlog (top = next)
@@ -22,13 +23,14 @@ The weekly feature run builds the **first unchecked item it can finish safely**,
 - [ ] **Weekly challenge**: a fixed 10-player Hardcore set that changes every Monday (seeded by week number), with its own record and share text.
 - [ ] **Higher or Lower mode**: two players, one stat; guess who had more. Streak-based, from existing data.
 - [ ] **Team-color reveal graphic**: after each answer, a stylized silhouette in the sport's pose with the jersey number (no photos, no logos).
-- [ ] **Accessibility pass**: screen-reader labels on every tile and button, focus order, and contrast checks.
+- [x] **Accessibility pass**: screen-reader labels on every tile and button, focus order, and contrast checks.
 - [ ] **Spanish language toggle** for the interface (player data stays as is).
 - [ ] **Real rarity for Sleeper** using a shared database of submitted answers. **(needs owner)**
 - [ ] **Global leaderboards and friend groups.** **(needs owner)**
 - [ ] **Accounts that sync streaks across devices.** **(needs owner)**
 
 ## Done
+- 2026-11-28: Data moved to data/*.json with a build step (lighter page, answers scrambled in the source); backup codes; accessibility pass (axe: zero issues); privacy page; analytics ready to switch on; live-site check and rollback for automated runs.
 - 2026-11-28: Achievements (13 badges), streak shields, Yesterday's five, and a 1080x1080 share image (built in chat, tested before release).
 - 2026-11-28: Subtle UI sounds and stadium background.
 - 2026-11-28: Daily five-player puzzle with clue-by-clue reveal, streaks, stats window and share grid.

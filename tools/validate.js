@@ -1,48 +1,79 @@
-// Checks the game before publishing: script parses, no duplicate players,
-// every row has the right shape, and every Sleeper answer list is well formed.
-// Run: node tools/validate.js   (exit code 1 = do not publish)
-const fs=require('fs');
-const html=fs.readFileSync(__dirname+'/../index.html','utf8');
-const m=html.match(/<script>([\s\S]*?)<\/script>/);
-if(!m){console.error('FAIL: no inline script');process.exit(1)}
-const js=m[1];
-try{new Function(js)}catch(e){console.error('FAIL: script syntax:',e.message);process.exit(1)}
-const errs=[];
-const dStart=js.indexOf('const D=['),dEnd=js.indexOf('].map(([s,n,g,p,e,t,l,st,f])',dStart);
-const rows=eval(js.slice(dStart+'const D='.length,dEnd+1));
-const seen=new Set(),G={NBA:['G','F','C'],MLB:['H','P'],NFL:['QB','RB','WR','DEF'],NHL:['F','D','G'],Soccer:['FW','MF','DF','GK']};
-rows.forEach((r,i)=>{
- if(r.length!==9)errs.push(`player row ${i}: expected 9 fields, got ${r.length}`);
- const [s,n,g,p,e,t,l,st,f]=r;
- if(!G[s])errs.push(`${n}: bad sport ${s}`);else if(!G[s].includes(g))errs.push(`${n}: bad group ${g} for ${s}`);
- const key=n+'|'+l;if(seen.has(key))errs.push(`duplicate: ${key}`);seen.add(key);
- if([...rows].filter(x=>x[1]===n).length>1)errs.push(`player listed twice: ${n}`);
- const stats=String(st).split('|');
- if(stats.length<2||stats.length>6)errs.push(`${n}: needs 2-6 stats, has ${stats.length}`);
- stats.forEach(x=>{if(!/^[^:|]+:[^|]+$/.test(x))errs.push(`${n}: bad stat "${x}"`)});
- if(!/^\d{4}–(\d{4})?$|^\d{4}–\d{4}, \d{4}$/.test(e))errs.push(`${n}: bad era "${e}" (use 2009– or 1984–2003)`);
- if(!f||f.length>140)errs.push(`${n}: fact missing or too long`);
+// Checks the data before publishing (exit code 1 = do not publish):
+//  - data/players.json and data/prompts.json parse and every row has the right shape
+//  - no duplicate players or prompts; Sleeper answer lists are well formed
+//  - players are append-only (existing rows never removed or reordered, so past daily puzzles never change)
+//  - no fact gives away the player's own name; every sport keeps daily-puzzle runway
+//  - the game page still parses and still has the data placeholder
+// Also prints a NEEDS REPORT used by the nightly content run.
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+const root = path.join(__dirname, '..');
+const errs = [];
+const load = f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { console.error(`FAIL: ${f} is not valid JSON: ${e.message}`); process.exit(1); } };
+const rows = load('data/players.json');
+const prompts = load('data/prompts.json');
+
+// The game page: script parses, placeholder present.
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+if (!scripts.length) errs.push('index.html: no inline script');
+scripts.forEach((js, i) => { try { new Function(js); } catch (e) { errs.push(`index.html script ${i + 1}: ${e.message}`); } });
+if (!html.includes('<!--STATLINE_DATA-->')) errs.push('index.html: missing <!--STATLINE_DATA--> placeholder');
+
+const G = { NBA: ['G', 'F', 'C'], MLB: ['H', 'P'], NFL: ['QB', 'RB', 'WR', 'DEF'], NHL: ['F', 'D', 'G'], Soccer: ['FW', 'MF', 'DF', 'GK'] };
+const names = new Map();
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+rows.forEach((r, i) => {
+  if (!Array.isArray(r) || r.length !== 9) { errs.push(`players row ${i + 1}: expected 9 fields, got ${Array.isArray(r) ? r.length : typeof r}`); return; }
+  if (r.some(x => typeof x !== 'string' || !x.trim())) errs.push(`players row ${i + 1}: every field must be non-empty text`);
+  const [s, n, g, p, e, t, l, st, f] = r;
+  if (!G[s]) errs.push(`${n}: bad sport ${s}`); else if (!G[s].includes(g)) errs.push(`${n}: bad group ${g} for ${s}`);
+  if (names.has(n)) errs.push(`player listed twice: ${n} (rows ${names.get(n)} and ${i + 1})`); names.set(n, i + 1);
+  const stats = String(st).split('|');
+  if (stats.length < 2 || stats.length > 6) errs.push(`${n}: needs 2-6 stats, has ${stats.length}`);
+  stats.forEach(x => { if (!/^[^:|]+:[^|]+$/.test(x)) errs.push(`${n}: bad stat "${x}"`); });
+  if (!/^\d{4}–(\d{4})?$|^\d{4}–\d{4}, \d{4}$/.test(e)) errs.push(`${n}: bad era "${e}" (use 2009– or 1984–2003)`);
+  if (!f || f.length > 140) errs.push(`${n}: fact missing or too long`);
+  const last = norm(n.replace(/\b(Jr|Sr|II|III)\.?$/, '').trim()).split(' ').pop();
+  if (last.length > 3 && (norm(f).includes(last) || norm(st).includes(last))) errs.push(`${n}: the fact or stats mention the player's own name`);
 });
-const cStart=js.indexOf('const DC=['),cEnd=js.indexOf('].map(([s,q,sc,a])',cStart);
-const prompts=eval(js.slice(cStart+'const DC='.length,cEnd+1));
-const qs=new Set();
-prompts.forEach(([s,q,sc,a])=>{
- if(!G[s])errs.push(`prompt "${q}": bad sport`);
- if(qs.has(q))errs.push(`duplicate prompt: ${q}`);qs.add(q);
- const ans=a.split('|');if(ans.length<2)errs.push(`prompt "${q}": needs 2+ answers`);
- const names=new Set();
- ans.forEach(x=>{const i=x.lastIndexOf(':'),n=x.slice(0,i),t=+x.slice(i+1);
-  if(!(t>=1&&t<=6))errs.push(`prompt "${q}": bad tier for ${n}`);
-  if(names.has(n))errs.push(`prompt "${q}": ${n} twice`);names.add(n)});
+
+const qs = new Set();
+prompts.forEach((r, i) => {
+  if (!Array.isArray(r) || r.length !== 4) { errs.push(`prompts row ${i + 1}: expected 4 fields`); return; }
+  const [s, q, sc, a] = r;
+  if (!G[s]) errs.push(`prompt "${q}": bad sport`);
+  if (!sc) errs.push(`prompt "${q}": missing scope (what the list is complete through)`);
+  if (qs.has(q)) errs.push(`duplicate prompt: ${q}`); qs.add(q);
+  const ans = String(a).split('|'); if (ans.length < 2) errs.push(`prompt "${q}": needs 2+ answers`);
+  const seen = new Set();
+  ans.forEach(x => {
+    const j = x.lastIndexOf(':'), n = x.slice(0, j), t = +x.slice(j + 1);
+    if (!n) errs.push(`prompt "${q}": empty answer name`);
+    if (!(t >= 1 && t <= 6)) errs.push(`prompt "${q}": bad tier for ${n}`);
+    if (seen.has(n)) errs.push(`prompt "${q}": ${n} twice`); seen.add(n);
+  });
 });
-const daily={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};rows.forEach(r=>{if(String(r[7]).split('|').length>=4)daily[r[0]]++});
-const day=Math.floor((Date.now()-Date.UTC(2026,10,28))/864e5)+1,runway={};
-for(const s in daily){runway[s]=daily[s]-day;if(daily[s]<day)errs.push(`${s}: daily puzzle has used up its list (${daily[s]} players, day ${day}); add more ${s} players`)}
-const top=Math.max(...Object.values(daily)),behind=Object.entries(daily).filter(([s,c])=>top-c>10).map(([s,c])=>`${s} (${top-c} behind)`);
-if(errs.length){console.error('FAIL\n'+errs.join('\n'));process.exit(1)}
-if(behind.length)console.log('NOTE: sports more than 10 behind the leader, add these first: '+behind.join(', '));
-const pq={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};prompts.forEach(([s])=>pq[s]++);
-const cur={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};rows.forEach(r=>{if(/–$/.test(r[4]))cur[r[0]]++});
+
+// Append-only: compare with the last committed version.
+try {
+  const prev = JSON.parse(execSync('git show HEAD:data/players.json', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+  prev.forEach((r, i) => { if (!rows[i] || rows[i][1] !== r[1] || rows[i][0] !== r[0]) errs.push(`row ${i + 1} (${r[1]}) was removed, moved or renamed. Players are append-only: add new rows at the end and fix stats in place.`); });
+  prev.forEach((r, i) => { if (rows[i] && rows[i][1] === r[1] && String(r[7]).split('|').length >= 4 && String(rows[i][7]).split('|').length < 4) errs.push(`${r[1]}: was cut below 4 stats (would change past daily puzzles)`); });
+} catch (e) { /* no committed version yet */ }
+
+const sports = Object.keys(G);
+const daily = Object.fromEntries(sports.map(s => [s, 0])); rows.forEach(r => { if (String(r[7]).split('|').length >= 4) daily[r[0]]++; });
+const day = Math.floor((Date.now() - Date.UTC(2026, 10, 28)) / 864e5) + 1, runway = {};
+for (const s of sports) { runway[s] = daily[s] - day; if (daily[s] < day) errs.push(`${s}: daily puzzle has used up its list (${daily[s]} players, day ${day}); add more ${s} players`); }
+if (errs.length) { console.error('FAIL\n' + [...new Set(errs)].join('\n')); process.exit(1); }
+
+const top = Math.max(...Object.values(daily)), behind = Object.entries(daily).filter(([, c]) => top - c > 10).map(([s, c]) => `${s} (${top - c} behind)`);
+if (behind.length) console.log('NOTE: sports more than 10 behind the leader, add these first: ' + behind.join(', '));
+const low = sports.filter(s => runway[s] < 14); if (low.length) console.log('NOTE: under two weeks of daily puzzles left for: ' + low.join(', '));
+const pq = Object.fromEntries(sports.map(s => [s, 0])); prompts.forEach(([s]) => pq[s]++);
+const cur = Object.fromEntries(sports.map(s => [s, 0])); rows.forEach(r => { if (/–$/.test(r[4])) cur[r[0]]++; });
 console.log('NEEDS REPORT');
-for(const s of Object.keys(daily))console.log(`  ${s.padEnd(7)} daily-eligible ${String(daily[s]).padStart(4)} | days of runway ${String(runway[s]).padStart(4)} | current-era players ${String(cur[s]).padStart(3)} | Sleeper prompts ${String(pq[s]).padStart(3)}`);
+for (const s of sports) console.log(`  ${s.padEnd(7)} daily-eligible ${String(daily[s]).padStart(4)} | days of runway ${String(runway[s]).padStart(4)} | current-era players ${String(cur[s]).padStart(3)} | Sleeper prompts ${String(pq[s]).padStart(3)}`);
 console.log(`OK: ${rows.length} players (daily-eligible ${JSON.stringify(daily)}), ${prompts.length} Sleeper prompts. Days of daily puzzles left before repeats: ${JSON.stringify(runway)}`);

@@ -1,4 +1,15 @@
-# Plain HTML site: nothing to build. Netlify serves the repository root as-is.
+# Netlify runs the build on every push to main and publishes dist/.
+# If the build fails, Netlify keeps the previous live version.
 [build]
-  publish = "."
-  command = ""
+  command = "node tools/build.js"
+  publish = "dist"
+
+[[headers]]
+  for = "/data.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
