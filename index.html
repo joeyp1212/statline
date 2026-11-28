@@ -204,6 +204,24 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
 @keyframes roll{to{background-position:0 70px,0 0}}
 @keyframes floatUp{0%{transform:translateY(0);opacity:0}12%{opacity:var(--op,.07)}80%{opacity:var(--op,.07)}100%{transform:translateY(-125vh);opacity:0}}
 @media(prefers-reduced-motion:reduce){.floaty{display:none}}
+/* retention features */
+.streak .shield{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:var(--t3)}
+.streak .shield svg{width:18px;height:18px}
+.yday{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 18px}
+.yday summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font:700 21px 'Barlow Condensed',sans-serif;list-style:none}
+.yday summary::-webkit-details-marker{display:none}
+.yday summary::after{content:"Show";margin-left:auto;font:600 14px Barlow,sans-serif;color:var(--mut)}
+.yday[open] summary::after{content:"Hide"}
+.ylist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:0 0 16px}
+.ylist div{background:var(--panel2);border-radius:12px;padding:10px 12px;border-left:3px solid var(--c,#888)}
+.ylist small{display:block;color:var(--mut);font-size:13px}.ylist b{font:700 19px/1.2 'Barlow Condensed',sans-serif}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.bdg{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px;opacity:.45}
+.bdg.got{opacity:1;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t5) 55%,transparent)}
+.bdg i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0a0d12;color:var(--mut);font:800 15px 'Barlow Condensed',sans-serif;font-style:normal}
+.bdg.got i{background:var(--t5);color:#0c0f14}
+.bdg b{display:block;font:700 17px/1.1 'Barlow Condensed',sans-serif}.bdg small{color:var(--mut);font-size:12.5px;line-height:1.3;display:block}
+.toast.ach{background:var(--t5)}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
 @keyframes flip{from{opacity:0;transform:rotateX(80deg)}}
 @keyframes fade{from{opacity:0}}
@@ -255,6 +273,8 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
    </div>
   </div>
 
+  <details class="yday hide" id="yday"><summary>Yesterday's five</summary><div class="ylist" id="ylist"></div></details>
+
   <section class="practice">
    <h2>Unlimited play</h2>
    <p>No waiting for tomorrow. Pick your league, your era and your mode.</p>
@@ -297,7 +317,7 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
    <div><small id="eBestL">Your record</small><b id="eBest">0</b></div>
   </div>
   <div class="dots" id="eDots"></div>
-  <div class="acts"><button class="big" id="share">Share result</button><button class="ghost" id="again">Play again</button><button class="ghost" id="endHome">Home</button></div>
+  <div class="acts"><button class="big" id="share">Share result</button><button class="ghost" id="saveImg">Save image</button><button class="ghost" id="again">Play again</button><button class="ghost" id="endHome">Home</button></div>
   <div class="nextup" id="eNext"></div>
  </section>
  </main>
@@ -310,6 +330,7 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
  <h3>Classic</h3><p>Ten stat lines, four choices each, 20 seconds. Fast answers and streaks multiply your score. Hints cost 25 points.</p>
  <h3>Hardcore</h3><p>Type the name, no choices or hints, 15 seconds, three lives, double points.</p>
  <h3>Sleeper</h3><p>Open prompts like "Name a member of the 500 home run club." Any right answer scores, but obvious picks earn 10 and the rarest earn 100.</p>
+ <h3>Streaks, shields and achievements</h3><p>Play the daily on back-to-back days to build a streak. Every 7 days in a row earns a streak shield (hold up to 2): miss a day and a shield saves your streak. Unlock achievements in the Stats window, and use Save image after the daily to post your result.</p>
  <h3>Typing names</h3><p>Start typing and suggestions appear for that sport. Press Enter to take the highlighted one, or use the arrow keys to pick another.</p>
  <div class="acts" style="margin-top:14px"><button class="big" data-close>Got it</button></div>
 </div></div>
@@ -318,6 +339,8 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
  <h2 id="sT">Your stats</h2>
  <div class="mstats" id="msGrid"></div>
  <p id="msNote"></p>
+ <h3>Achievements <span class="muted" id="msBadgeCount"></span></h3>
+ <div class="badges" id="msBadges"></div>
  <div class="acts" style="margin-top:10px"><button class="big" data-close>Close</button></div>
 </div></div>
 
@@ -598,8 +621,10 @@ function dailyDeck(n){
  return shuf(['NBA','MLB','NFL','NHL','Soccer'],r).map(s=>dailyPick(s,n)).filter(Boolean);
 }
 const dayRes=n=>ls.json('sl-day-'+n,null);
-const DS=()=>ls.json('sl-dstats',{played:0,streak:0,max:0,last:0,found:0,total:0,sum:0});
-function liveStreak(){const s=DS(),t=today();return s.last>=t-1?s.streak:0}
+const DS=()=>Object.assign({played:0,streak:0,max:0,last:0,found:0,total:0,sum:0,shields:0},ls.json('sl-dstats',{}));
+/* a streak survives missed days if there are enough shields to cover them (used when the next daily is finished) */
+function liveStreak(){const s=DS(),gap=today()-1-s.last;return s.last&&gap<=s.shields?s.streak:0}
+const SHIELD='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>';
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -675,7 +700,8 @@ function drawHome(){
  const n=today(),res=dayRes(n),st=liveStreak();
  $('dKick').textContent=`Daily #${n}`;
  $('dTodo').classList.toggle('hide',!!res);$('dDone').classList.toggle('hide',!res);
- $('hStreakTxt').innerHTML=st?`${FLAME}${st} day streak`:'';
+ {const sh=DS().shields;$('hStreakTxt').innerHTML=(st?`${FLAME}${st} day streak`:'')+(sh?`<span class="shield" title="Streak shields: a missed day uses one instead of ending your streak">${SHIELD}${sh}</span>`:'');}
+ drawYday();
  if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('')}
  const chips=(id,lab,list,cur,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
  chips('gLeague','League',[['Mixed','Mixed'],['NBA','NBA'],['NFL','NFL'],['MLB','MLB'],['NHL','NHL'],['Soccer','Soccer']],league,'league');
@@ -703,13 +729,59 @@ $('bStats').addEventListener('click',()=>{
  $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%']].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
  const recs=['classic','hard','deep'].map(t=>[CFG[t].name,+ls.get(recKey(t),0)]).filter(x=>x[1]);
  $('msNote').textContent=recs.length?`Records (${league}${era!=='both'?', '+era:''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
- openM('mStats');
+ drawBadges();openM('mStats');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.add('hide'))});
 
 /* ---------- share ---------- */
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+const TQ=[];let tBusy=false;
+function toast(t,cls){TQ.push([t,cls]);if(!tBusy)nextToast()}
+function nextToast(){const it=TQ.shift();if(!it){tBusy=false;return}tBusy=true;const d=document.createElement('div');d.className='toast'+(it[1]?' '+it[1]:'');d.textContent=it[0];document.body.appendChild(d);setTimeout(()=>{d.remove();nextToast()},2200)}
+
+/* ---------- achievements (saved in this browser) ---------- */
+const BADGES=[['first_daily','Opening day','Finish your first daily puzzle'],['daily_400','All-Star','Score 400+ on a daily'],['daily_500','Perfect game','Score 500 on a daily'],
+ ['streak_3','Hot streak','Play the daily 3 days in a row'],['streak_7','Iron man','Play the daily 7 days in a row'],['streak_30','Franchise player','Play the daily 30 days in a row'],
+ ['classic_10','Clean sweep','Go 10 for 10 in Classic'],['hard_10','Hardcore legend','Go 10 for 10 in Hardcore'],['sleeper_6','One in a million','Name the rarest answer in Sleeper'],
+ ['sleeper_400','Scout of the year','Score 400+ in a Sleeper game'],['all_sports','Five-tool fan','Name a player from all five sports'],['shield','Saved by the shield','Have a shield save your streak'],['sharer','Talk of the town','Share a result']];
+const myBadges=()=>ls.json('sl-badges',{});
+function award(id){const b=myBadges();if(b[id])return;const def=BADGES.find(x=>x[0]===id);if(!def)return;b[id]=Date.now();ls.put('sl-badges',b);toast('Achievement unlocked: '+def[1],'ach');sfx.win()}
+function hitSport(s){const h=new Set(ls.json('sl-sportsHit',[]));h.add(s);ls.put('sl-sportsHit',[...h]);if(['NBA','NFL','MLB','NHL','Soccer'].every(x=>h.has(x)))award('all_sports')}
+function drawBadges(){const b=myBadges(),got=BADGES.filter(x=>b[x[0]]).length;$('msBadgeCount').textContent=`${got}/${BADGES.length}`;
+ $('msBadges').innerHTML=BADGES.map(([id,n,d],i)=>`<div class="bdg${b[id]?' got':''}"><i>${b[id]?'&#10003;':i+1}</i><div><b>${n}</b><small>${d}</small></div></div>`).join('')}
+
+/* ---------- yesterday's five ---------- */
+const SPORTC={NBA:'#ff6a1a',NFL:'#1fd17a',MLB:'#3d8bff',NHL:'#5ad1ff',Soccer:'#ffc53d'};
+function drawYday(){const n=today()-1,el=$('yday');if(n<1){el.classList.add('hide');return}el.classList.remove('hide');
+ const mine=dayRes(n);$('yday').querySelector('summary').textContent=`Yesterday's five (Daily #${n})`+(mine?` · you scored ${mine.score}`:'');
+ $('ylist').innerHTML=dailyDeck(n).map(p=>`<div style="--c:${SPORTC[p.s]}"><small>${esc(p.s)} · ${esc(p.l)}</small><b>${esc(p.n)}</b></div>`).join('')}
+
+/* ---------- share image (1080x1080) ---------- */
+async function makeCard(n,r){
+ try{await document.fonts.load("800 100px 'Barlow Condensed'")}catch(e){}
+ const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');if(!x)return null;
+ const g=x.createRadialGradient(540,0,50,540,0,900);g.addColorStop(0,'#3a1a08');g.addColorStop(1,'#0c0f14');x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ x.fillStyle='#ffffff10';for(let i=0;i<1080;i+=18)for(let j=0;j<1080;j+=18)x.fillRect(i,j,2,2);
+ const F=(w,s)=>`${w} ${s}px 'Barlow Condensed', 'Arial Narrow', sans-serif`;
+ x.textAlign='center';x.fillStyle='#f3f5f8';x.font=F(800,72);x.fillText('GUESS THAT STATLINE',540,150);
+ x.fillStyle='#ff6a1a';x.font=F(700,48);x.fillText(`Daily #${n}`,540,225);
+ x.fillStyle='#f3f5f8';x.font=F(800,260);x.shadowColor='#ff6a1a88';x.shadowBlur=60;x.fillText(String(r.score),540,520);x.shadowBlur=0;
+ x.fillStyle='#93a0b3';x.font=F(700,56);x.fillText('out of 500',540,595);
+ const col={x:'#ff4d5e',0:'#22d38a',1:'#c9d93a',2:'#ffb020',3:'#ff8a3a'},sz=130,gap=24,w=r.res.length*sz+(r.res.length-1)*gap;
+ r.res.forEach((v,i)=>{const k=v==='x'?'x':Math.min(3,Math.ceil(v/2));x.fillStyle=col[k];const px=540-w/2+i*(sz+gap);x.beginPath();x.roundRect?x.roundRect(px,660,sz,sz,22):x.rect(px,660,sz,sz);x.fill()});
+ const st=liveStreak();x.fillStyle='#ffb020';x.font=F(700,52);if(st>1)x.fillText(`${st} day streak`,540,900);
+ x.fillStyle='#93a0b3';x.font=F(700,44);x.fillText('guessthatstatline.com',540,1010);
+ return c;
+}
+async function saveImage(){
+ const n=G&&G.type==='daily'?G.day:today(),r=G&&G.type==='daily'?{score:G.score,res:G.res}:dayRes(today());if(!r)return;
+ const c=await makeCard(n,r);if(!c){toast('Your browser cannot make images.');return}
+ c.toBlob(async b=>{if(!b)return;const name=`statline-daily-${n}.png`,file=new File([b],name,{type:'image/png'});award('sharer');
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],text:siteLink()});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image saved.')}catch(e){toast('Your browser blocked the download.')}},'image/png');
+}
+$('saveImg').addEventListener('click',saveImage);
 async function share(text){
+ award('sharer');
  const url=siteLink(),full=url?`${text}\n${url}`:text;
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:full});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(full);toast('Result copied. Paste it anywhere.')}catch(e){$('copyText').value=full;openM('mCopy');$('copyText').select()}
@@ -798,7 +870,7 @@ function nextClue(msg,bad){
 $('skip').addEventListener('click',()=>{if(!G||G.locked||G.type!=='daily')return;nextClue('New clue unlocked.',false)});
 function finishDaily(ok){
  lock();const p=G.p;
- if(ok){const pts=dPts(G.stage);G.score+=pts;G.correct++;G.res.push(G.stage);sfx.ok();pop('+'+pts)}else{G.res.push('x');sfx.bad()}
+ if(ok){hitSport(p.s);const pts=dPts(G.stage);G.score+=pts;G.correct++;G.res.push(G.stage);sfx.ok();pop('+'+pts)}else{G.res.push('x');sfx.bad()}
  G.stage=99;drawDaily(false);$('dMsg').className='dmsg';$('dMsg').textContent='';
  $('reveal').className='reveal on'+(ok?'':' miss');
  $('rTitle').innerHTML=`<span>${ok?(G.res.at(-1)===0?'First clue!':'Got him'):'Revealed'}</span> · ${esc(p.n)}`;
@@ -898,7 +970,7 @@ function settle(ok,isTimeout,typed,name){
  if(ok){
   const hard=G.type==='hard',base=hard?200:100,bonus=hard?100:50;
   const pts=Math.round((Math.max(25,base-25*G.hints)+Math.round(G.left/G.T*bonus))*mult());
-  G.score+=pts;G.streak++;G.correct++;G.best=Math.max(G.best,G.streak);pop('+'+pts);sfx.ok();
+  hitSport(G.p.s);G.score+=pts;G.streak++;G.correct++;G.best=Math.max(G.best,G.streak);pop('+'+pts);sfx.ok();
  }else{G.streak=0;if(G.type==='hard')G.lives--;sfx.bad()}
  G.res.push(ok?'y':'');
  $('reveal').className='reveal on'+(ok?'':' miss');
@@ -911,7 +983,7 @@ function settle(ok,isTimeout,typed,name){
 
 function settleDeep(hit,typed,name,isTimeout){
  const q=G.p;
- if(hit){const [n,t]=hit,pts=TIERS[t-1][1];G.score+=pts;G.correct++;G.streak++;G.best=Math.max(G.best,G.streak);G.top=Math.max(G.top,t);G.res.push('c'+t);pop(`${TIERS[t-1][0]} +${pts}`);t>=5?sfx.win():sfx.ok()}
+ if(hit){const [n,t]=hit,pts=TIERS[t-1][1];hitSport(q.s);if(t===6)award('sleeper_6');G.score+=pts;G.correct++;G.streak++;G.best=Math.max(G.best,G.streak);G.top=Math.max(G.top,t);G.res.push('c'+t);pop(`${TIERS[t-1][0]} +${pts}`);t>=5?sfx.win():sfx.ok()}
  else{G.streak=0;G.res.push('');sfx.bad()}
  $('reveal').className='reveal on'+(hit?'':' miss');
  $('rTitle').innerHTML=hit?`<span class="c${hit[1]}" style="color:currentColor">${TIERS[hit[1]-1][0]} +${TIERS[hit[1]-1][1]}</span> · ${esc(hit[0])}`
@@ -944,8 +1016,14 @@ function end(){
  let prev=0,rec=false;
  if(daily){
   const n=G.day,r={score:G.score,res:G.res};
-  if(!dayRes(n)){ls.put('sl-day-'+n,r);const s=DS();s.streak=s.last===n-1?s.streak+1:1;s.last=n;s.max=Math.max(s.max,s.streak);s.played++;s.found+=G.correct;s.total+=G.n;s.sum+=G.score;ls.put('sl-dstats',s)}
- }else{const k=recKey(t);prev=+ls.get(k,0);rec=G.score>prev;if(rec)ls.set(k,G.score)}
+  if(!dayRes(n)){ls.put('sl-day-'+n,r);const s=DS(),gap=n-1-s.last;
+   if(!s.last)s.streak=1;else if(gap<=0)s.streak++;else if(gap<=s.shields){s.shields-=gap;s.streak++;toast(gap>1?`${gap} streak shields used. Streak saved!`:'Streak shield used. Streak saved!');award('shield')}else s.streak=1;
+   if(s.streak%7===0&&s.shields<2){s.shields++;setTimeout(()=>toast('You earned a streak shield! A missed day won\'t end your streak.'),900)}
+   s.last=n;s.max=Math.max(s.max,s.streak);s.played++;s.found+=G.correct;s.total+=G.n;s.sum+=G.score;ls.put('sl-dstats',s);
+   award('first_daily');if(G.score>=400)award('daily_400');if(G.score>=500)award('daily_500');
+   if(s.streak>=3)award('streak_3');if(s.streak>=7)award('streak_7');if(s.streak>=30)award('streak_30')}
+ }else{const k=recKey(t);prev=+ls.get(k,0);rec=G.score>prev;if(rec)ls.set(k,G.score);
+  if(t==='classic'&&G.n>=10&&G.correct===G.n)award('classic_10');if(t==='hard'&&G.n>=10&&G.correct===G.n)award('hard_10');if(deep&&G.score>=400)award('sleeper_400')}
  if(rec&&prev||daily&&G.score>=400)sfx.win();
  document.body.dataset.s=deep?'DEEP':'NBA';
  $('eTitle').textContent=daily?(G.score>=400?'Front-office genius':G.score>=250?'Certified ball knower':G.score>0?'Rough day at the office':'Back to the film room')
@@ -956,7 +1034,7 @@ function end(){
  $('eBestL').textContent=daily?'Out of':'Your record';
  $('eBest').textContent=daily?'500':Math.max(prev,G.score).toLocaleString();
  $('eDots').innerHTML=daily?G.res.map(dot).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
- $('again').textContent=daily?'Play Sleeper':'Play again';
+ $('again').textContent=daily?'Play Sleeper':'Play again';$('saveImg').classList.toggle('hide',!daily);
  $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
  show('end');scrollTo(0,0);tickCd();
 }

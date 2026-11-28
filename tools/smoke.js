@@ -74,6 +74,13 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     must(d.querySelectorAll('#sugg [data-n]').length >= 1, 'name suggestions did not appear');
     await home();
 
+    // Achievements list renders in the Stats window; the first daily badge was earned above.
+    click($('bStats'));
+    must(d.querySelectorAll('#msBadges .bdg').length >= 10, 'achievements missing from Stats');
+    must(d.querySelector('#msBadges .bdg.got'), 'finishing the daily did not award an achievement');
+    click($('mStats').querySelector('[data-close]'));
+    must($('yday'), "yesterday's five section missing");
+
     // Modals open and close.
     for (const [btn, m] of [['bHelp', 'mHelp'], ['bStats', 'mStats']]) {
       click($(btn)); must(visible(m), m + ' did not open');
