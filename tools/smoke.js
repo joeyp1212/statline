@@ -7,14 +7,14 @@ let JSDOM, VirtualConsole;
 try { ({ JSDOM, VirtualConsole } = require('jsdom')); }
 catch (e) { console.error('FAIL: jsdom is not installed. Run "npm install" first.'); process.exit(1); }
 
-// Tests the BUILT site (run tools/build.js first): dist/index.html with dist/data.js.
+// Tests the site exactly as Netlify publishes it: index.html + data.js at the repository root (run tools/build.js first).
 // DATA_LATE=1 loads the data after the game script, to test the slow-network start-up path.
-const dist = path.join(__dirname, '..', 'dist');
-if (!fs.existsSync(path.join(dist, 'data.js'))) { console.error('FAIL: dist/ not built. Run "node tools/build.js" first.'); process.exit(1); }
-const dataJs = fs.readFileSync(path.join(dist, 'data.js'), 'utf8');
-let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+const root = path.join(__dirname, '..');
+if (!fs.existsSync(path.join(root, 'data.js'))) { console.error('FAIL: data.js not built. Run "node tools/build.js" first.'); process.exit(1); }
+const dataJs = fs.readFileSync(path.join(root, 'data.js'), 'utf8');
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const tag = /<script src="data\.js\?v=[^"]+" async><\/script>/;
-if (!tag.test(html)) { console.error('FAIL: built page does not load data.js'); process.exit(1); }
+if (!tag.test(html)) { console.error('FAIL: page does not load data.js'); process.exit(1); }
 html = process.env.DATA_LATE ? html.replace(tag, '').replace('</body>', `<script>${dataJs}</script></body>`) : html.replace(tag, `<script>${dataJs}</script>`);
 const errors = [];
 const vc = new VirtualConsole();
