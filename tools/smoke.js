@@ -91,6 +91,17 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     click($('mStats').querySelector('[data-close]'));
     must($('yday'), "yesterday's five section missing");
 
+    // Security: a crafted backup code must not be able to inject HTML or script.
+    {
+      const evil = { 'sl-dstats': JSON.stringify({ played: '<img src=x onerror=alert(1)>', streak: '<img src=x>', shields: '<b>2</b>', last: 1 }), 'sl-league': '"><img src=x>' };
+      const json = JSON.stringify(evil); let h = 0; for (const ch of json) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
+      const code = 'STATLINE1-' + w.btoa(unescape(encodeURIComponent(json))) + '.' + (h >>> 0).toString(36);
+      click($('bStats')); click($('bkOpen')); $('bkText').value = code; click($('bkApply')); await wait(30);
+      must(!d.querySelector('#hStreakTxt img, #msGrid img, #msGrid b b'), 'a crafted backup code injected HTML');
+      must(!/<img/i.test(w.localStorage.getItem('sl-dstats') || '') && w.localStorage.getItem('sl-league') !== '"><img src=x>', 'a crafted backup code was stored unsanitized');
+      click($('mStats').querySelector('[data-close]'));
+    }
+
     // Modals open and close.
     for (const [btn, m] of [['bHelp', 'mHelp'], ['bStats', 'mStats']]) {
       click($(btn)); must(visible(m), m + ' did not open');

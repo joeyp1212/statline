@@ -11,7 +11,7 @@ The weekly feature run builds the **first unchecked item it can finish safely**,
 - Match the current look: dark arena theme, Barlow Condensed numbers, sport colors.
 - Phones first: everything must work at 360px wide with 44px tap targets.
 - Add a check for the new feature to `tools/smoke.js` when practical.
-- `npm run setup && npm run check` must pass before pushing. Keep the accessibility standard: screen-reader labels, keyboard access, focus handling in pop-ups, and readable contrast. If the feature can't pass, don't publish it; note why under the item and move on.
+- `npm run setup && npm run check` must pass before pushing. Keep the security standard: anything read from storage or typed by players is cleaned or escaped before it touches innerHTML, and the Content-Security-Policy in netlify.toml/_headers must keep working (test with the headers on). Keep the accessibility standard: screen-reader labels, keyboard access, focus handling in pop-ups, and readable contrast. If the feature can't pass, don't publish it; note why under the item and move on.
 - Items marked **(needs owner)** require accounts, money or outside services. Skip them; the owner will decide.
 
 ## Backlog (top = next)
