@@ -1,8 +1,9 @@
 {
   "name": "statline",
   "private": true,
-  "description": "Statline daily sports trivia. index.html is the whole site; these tools check it before publishing.",
+  "description": "Guess That Statline. Netlify runs only 'node tools/build.js' and skips devDependencies. Testing: npm install (or npm run setup), then npm run check.",
   "scripts": {
+    "setup": "npm install",
     "build": "node tools/build.js",
     "check": "node tools/validate.js && node tools/build.js && node tools/smoke.js && DATA_LATE=1 node tools/smoke.js"
   },

@@ -10,7 +10,7 @@ This is the rulebook for the automated updates. Content lives in two data files;
 Netlify builds and publishes `main` automatically (`node tools/build.js` → `dist/`), so **pushing to main is publishing**. If the build fails, Netlify keeps the previous live version.
 
 ## Before you push: always
-1. `npm install` (once per run; installs the test tool).
+1. `npm install` (once per run; installs the test tool. Netlify skips it, so it never affects the live build).
 2. `npm run check`. It runs `tools/validate.js` (data format, duplicates, append-only order, giveaway facts, runway), builds the site, and plays every mode in a simulated browser twice (fast and slow data loading). Everything must print `OK`.
 3. If anything fails, fix it or undo your change and run it again. **Never push a failing site.**
 

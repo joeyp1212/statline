@@ -1,5 +1,5 @@
 // Plays the real game in a simulated browser (jsdom) and fails if anything breaks.
-// Setup once: npm install   (installs jsdom from package.json)
+// Setup once: npm install   (installs jsdom; Netlify skips it)
 // Run:        node tools/smoke.js        (exit code 1 = do not publish)
 const fs = require('fs');
 const path = require('path');

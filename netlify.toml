@@ -1,8 +1,15 @@
 # Netlify runs the build on every push to main and publishes dist/.
-# If the build fails, Netlify keeps the previous live version.
+# The build is plain Node with no dependencies; the test library (jsdom) is a devDependency that
+# Netlify is told to skip, so installing can't fail the deploy. If the build fails, Netlify keeps
+# the previous live version.
 [build]
   command = "node tools/build.js"
   publish = "dist"
+
+[build.environment]
+  NODE_ENV = "production"
+  NPM_FLAGS = "--omit=dev --no-audit --no-fund"
+  NODE_VERSION = "20"
 
 [[headers]]
   for = "/data.js"
