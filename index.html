@@ -590,6 +590,11 @@ function tone(fs,dur=.12,type='sine',vol=.08){
 let lastKey=0,lastSport='';
 const softKey=()=>{const t=performance.now();if(t-lastKey<45)return;lastKey=t;tone([1700+Math.random()*400],.016,'sine',.008)};
 const softSport=()=>tone([440,660],.075,'sine',.018);
+const softTap=()=>tone([880],.03,'triangle',.014);
+/* soft tap on every button press (mouse, touch or keyboard). League buttons use the sport chime instead,
+   and the sound switch makes its own sound, so neither double-plays. */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.k==='league'||b.id==='bSound')return;softTap()},true);
 const sfx={ok:()=>tone([660,880,1320],.11,'triangle'),bad:()=>tone([180,140],.16,'sawtooth',.05),clue:()=>tone([520],.08,'square',.04),win:()=>tone([523,659,784,1047],.13,'triangle')};
 function drawSound(){$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)}
 $('bSound').addEventListener('click',()=>{sound=!sound;ls.set('sl-sound',sound?'1':'0');drawSound();sfx.clue()});
