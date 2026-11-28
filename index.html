@@ -111,6 +111,7 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .tile{background:#0a0d12cc;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;animation:pop .45s backwards}
 .tile small{display:block;color:var(--mut);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile b{display:block;font:800 clamp(30px,4.4vw,42px)/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+.tile b.long{font-size:clamp(20px,2.3vw,26px);line-height:1.15;white-space:normal;overflow-wrap:anywhere;hyphens:auto;padding-top:6px}
 .tile.lock{border-style:dashed;background:#0a0d1266}
 .tile.lock b{display:flex;align-items:center;gap:8px;color:#5b6778;text-shadow:none;font:700 20px/1.6 'Barlow Condensed',sans-serif;padding-top:6px}
 .lockhint{position:relative;grid-column:1/-1;color:var(--mut);font-size:14px;margin:4px 0 0}
@@ -199,11 +200,24 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
  mask:linear-gradient(0deg,#000 10%,transparent 85%);animation:roll 9s linear infinite}
 .floaty{position:absolute;bottom:-12vh;font:800 var(--fs,64px)/1 'Barlow Condensed',sans-serif;color:var(--acc);opacity:0;
  animation:floatUp var(--dur,26s) linear var(--delay,0s) infinite;white-space:nowrap;transition:color .6s}
+/* sport field markings: one faint outline per sport, shown for the current sport */
+.marks{position:absolute;left:50%;top:52%;width:min(96vw,980px);aspect-ratio:1;translate:-50% -50%;opacity:.1;color:var(--acc);transition:color .6s}
+.marks g{display:none;fill:none;stroke:currentColor;stroke-width:2.2}
+.marks text{fill:currentColor;stroke:none;font:800 22px 'Barlow Condensed',sans-serif}
+body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] .marks .m-NFL,body[data-s=MLB] .marks .m-MLB,body[data-s=NHL] .marks .m-NHL,body[data-s=Soccer] .marks .m-Soccer{display:inline;animation:markIn .8s ease-out}
+/* crowd in the stands with camera flashes */
+.crowd{position:absolute;left:0;right:0;bottom:0;height:16vh;min-height:90px}
+.crowd svg{position:absolute;inset:0;width:100%;height:100%}
+.flash{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ffffffcc;opacity:0;animation:flash var(--fd,5s) var(--fdl,0s) infinite}
+.bg.burst .flash{animation:flashBurst .9s var(--bdl,0s) 1}
+@keyframes flash{0%,93%,100%{opacity:0}95%{opacity:.85}}
+@keyframes flashBurst{0%,100%{opacity:0}20%,60%{opacity:1}40%{opacity:.2}}
+@keyframes markIn{from{opacity:0;transform:scale(.97)}}
 @keyframes swayL{from{transform:rotate(-32deg)}to{transform:rotate(-12deg)}}
 @keyframes swayR{from{transform:rotate(32deg)}to{transform:rotate(12deg)}}
 @keyframes roll{to{background-position:0 70px,0 0}}
 @keyframes floatUp{0%{transform:translateY(0);opacity:0}12%{opacity:var(--op,.07)}80%{opacity:var(--op,.07)}100%{transform:translateY(-125vh);opacity:0}}
-@media(prefers-reduced-motion:reduce){.floaty{display:none}}
+@media(prefers-reduced-motion:reduce){.floaty,.flash{display:none}}
 /* retention features */
 .streak .shield{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:var(--t3)}
 .streak .shield svg{width:18px;height:18px}
@@ -234,7 +248,13 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
 </style>
 </head>
 <body data-s="NBA">
-<div class="bg" aria-hidden="true"><div class="beam l"></div><div class="beam r"></div><div class="field"></div><div id="floaties"></div></div>
+<div class="bg" id="bgfx" aria-hidden="true"><div class="beam l"></div><div class="beam r"></div><svg class="marks" viewBox="0 0 400 400" aria-hidden="true">
+<g class="m-NBA"><rect x="20" y="20" width="360" height="360" rx="4"/><rect x="140" y="20" width="120" height="150"/><circle cx="200" cy="170" r="60"/><path d="M50 20 V95 A160 160 0 0 0 350 95 V20"/><circle cx="200" cy="58" r="10"/><line x1="176" y1="44" x2="224" y2="44"/><path d="M160 380 A40 40 0 0 1 240 380"/></g>
+<g class="m-NFL"><rect x="20" y="40" width="360" height="320"/><g><line x1="60" y1="40" x2="60" y2="360"/><line x1="100" y1="40" x2="100" y2="360"/><line x1="140" y1="40" x2="140" y2="360"/><line x1="180" y1="40" x2="180" y2="360"/><line x1="220" y1="40" x2="220" y2="360"/><line x1="260" y1="40" x2="260" y2="360"/><line x1="300" y1="40" x2="300" y2="360"/><line x1="340" y1="40" x2="340" y2="360"/></g><g stroke-width="1.6"><line x1="48" y1="150" x2="48" y2="158"/><line x1="48" y1="242" x2="48" y2="250"/><line x1="56" y1="150" x2="56" y2="158"/><line x1="56" y1="242" x2="56" y2="250"/><line x1="64" y1="150" x2="64" y2="158"/><line x1="64" y1="242" x2="64" y2="250"/><line x1="72" y1="150" x2="72" y2="158"/><line x1="72" y1="242" x2="72" y2="250"/><line x1="88" y1="150" x2="88" y2="158"/><line x1="88" y1="242" x2="88" y2="250"/><line x1="96" y1="150" x2="96" y2="158"/><line x1="96" y1="242" x2="96" y2="250"/><line x1="104" y1="150" x2="104" y2="158"/><line x1="104" y1="242" x2="104" y2="250"/><line x1="112" y1="150" x2="112" y2="158"/><line x1="112" y1="242" x2="112" y2="250"/><line x1="128" y1="150" x2="128" y2="158"/><line x1="128" y1="242" x2="128" y2="250"/><line x1="136" y1="150" x2="136" y2="158"/><line x1="136" y1="242" x2="136" y2="250"/><line x1="144" y1="150" x2="144" y2="158"/><line x1="144" y1="242" x2="144" y2="250"/><line x1="152" y1="150" x2="152" y2="158"/><line x1="152" y1="242" x2="152" y2="250"/><line x1="168" y1="150" x2="168" y2="158"/><line x1="168" y1="242" x2="168" y2="250"/><line x1="176" y1="150" x2="176" y2="158"/><line x1="176" y1="242" x2="176" y2="250"/><line x1="184" y1="150" x2="184" y2="158"/><line x1="184" y1="242" x2="184" y2="250"/><line x1="192" y1="150" x2="192" y2="158"/><line x1="192" y1="242" x2="192" y2="250"/><line x1="208" y1="150" x2="208" y2="158"/><line x1="208" y1="242" x2="208" y2="250"/><line x1="216" y1="150" x2="216" y2="158"/><line x1="216" y1="242" x2="216" y2="250"/><line x1="224" y1="150" x2="224" y2="158"/><line x1="224" y1="242" x2="224" y2="250"/><line x1="232" y1="150" x2="232" y2="158"/><line x1="232" y1="242" x2="232" y2="250"/><line x1="248" y1="150" x2="248" y2="158"/><line x1="248" y1="242" x2="248" y2="250"/><line x1="256" y1="150" x2="256" y2="158"/><line x1="256" y1="242" x2="256" y2="250"/><line x1="264" y1="150" x2="264" y2="158"/><line x1="264" y1="242" x2="264" y2="250"/><line x1="272" y1="150" x2="272" y2="158"/><line x1="272" y1="242" x2="272" y2="250"/><line x1="288" y1="150" x2="288" y2="158"/><line x1="288" y1="242" x2="288" y2="250"/><line x1="296" y1="150" x2="296" y2="158"/><line x1="296" y1="242" x2="296" y2="250"/><line x1="304" y1="150" x2="304" y2="158"/><line x1="304" y1="242" x2="304" y2="250"/><line x1="312" y1="150" x2="312" y2="158"/><line x1="312" y1="242" x2="312" y2="250"/><line x1="328" y1="150" x2="328" y2="158"/><line x1="328" y1="242" x2="328" y2="250"/><line x1="336" y1="150" x2="336" y2="158"/><line x1="336" y1="242" x2="336" y2="250"/><line x1="344" y1="150" x2="344" y2="158"/><line x1="344" y1="242" x2="344" y2="250"/><line x1="352" y1="150" x2="352" y2="158"/><line x1="352" y1="242" x2="352" y2="250"/><line x1="368" y1="150" x2="368" y2="158"/><line x1="368" y1="242" x2="368" y2="250"/><line x1="376" y1="150" x2="376" y2="158"/><line x1="376" y1="242" x2="376" y2="250"/></g><text x="88" y="90">10</text><text x="168" y="90">30</text><text x="248" y="90">30</text><text x="328" y="90">10</text><text x="208" y="330" text-anchor="middle">50</text></g>
+<g class="m-MLB"><path d="M200 330 L80 210 L200 90 L320 210 Z"/><path d="M40 170 A230 230 0 0 1 360 170"/><path d="M200 330 L20 150 M200 330 L380 150"/><circle cx="200" cy="210" r="16"/><rect x="194" y="322" width="12" height="12" transform="rotate(45 200 328)"/><rect x="74" y="204" width="12" height="12"/><rect x="194" y="84" width="12" height="12"/><rect x="314" y="204" width="12" height="12"/></g>
+<g class="m-NHL"><rect x="20" y="40" width="360" height="320" rx="80"/><line x1="200" y1="40" x2="200" y2="360" stroke-width="5"/><line x1="140" y1="40" x2="140" y2="360" stroke-width="4"/><line x1="260" y1="40" x2="260" y2="360" stroke-width="4"/><circle cx="200" cy="200" r="50"/><circle cx="200" cy="200" r="4" fill="currentColor"/><circle cx="80" cy="120" r="32"/><circle cx="80" cy="280" r="32"/><circle cx="320" cy="120" r="32"/><circle cx="320" cy="280" r="32"/></g>
+<g class="m-Soccer"><rect x="40" y="20" width="320" height="360"/><line x1="40" y1="200" x2="360" y2="200"/><circle cx="200" cy="200" r="52"/><circle cx="200" cy="200" r="3.5" fill="currentColor"/><rect x="110" y="20" width="180" height="70"/><rect x="160" y="20" width="80" height="26"/><rect x="110" y="310" width="180" height="70"/><rect x="160" y="354" width="80" height="26"/><path d="M170 90 A36 36 0 0 0 230 90 M170 310 A36 36 0 0 1 230 310"/></g>
+</svg><div class="field"></div><div id="floaties"></div><div class="crowd" id="crowd"></div></div>
 <div class="wrap">
  <header>
   <button class="logo" id="logo" aria-label="Statline home"><svg width="512" height="512" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -827,7 +847,7 @@ function round(){
  $('info').innerHTML='';
  if(deep)$('tierKey').innerHTML=TIERS.map(([n,pt],i)=>`<i class="c${i+1}">${n} ${pt}</i>`).join('');
  else if(daily)drawDaily(true);
- else{$('stats').innerHTML=p.st.map(([k,v],i)=>`<div class="tile" style="animation-delay:${i*60}ms"><small>${esc(k)}</small><b data-v="${esc(v)}">${esc(v)}</b></div>`).join('');countUp()}
+ else{$('stats').innerHTML=p.st.map(([k,v],i)=>`<div class="tile" style="animation-delay:${i*60}ms"><small>${esc(k)}</small><b data-v="${esc(v)}"${longV(v)}>${esc(v)}</b></div>`).join('');countUp()}
  $('hints').classList.toggle('hide',typing);$('opts').classList.toggle('hide',typing);$('typed').classList.toggle('hide',!typing);
  if(typing){SG=[];drawSugg();const g=$('guess');g.value='';g.disabled=false;g.placeholder=deep?'Type any player who fits':'Type the player\'s name';g.focus({preventScroll:true})}
  else{
@@ -844,12 +864,13 @@ function round(){
 
 /* daily: clue-by-clue */
 const LOCKSVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+const longV=v=>String(v).length>5&&!/^[\d.,–%+:\/ ]+$/.test(v)?' class="long"':'';
 const startN=p=>p.st.length>=5?2:1;
 const maxStage=p=>Math.max(0,p.st.length-startN(p))+2;
 const dPts=s=>Math.max(10,100-20*s);
 function drawDaily(first,newIdx=-1){
  const p=G.p,s=G.stage,vis=Math.min(p.st.length,startN(p)+s),extra=s-Math.max(0,p.st.length-startN(p));
- $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b>${esc(v)}</b></div>`
+ $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b${longV(v)}>${esc(v)}</b></div>`
   :`<div class="tile lock"><small>${esc(k)}</small><b>${LOCKSVG}Locked</b></div>`).join('')+(vis<p.st.length?'<p class="lockhint">Locked stats open one at a time when you guess wrong or press Next clue.</p>':'');
  const info=[];if(extra>=1)info.push(['Position',p.p],['Era',p.e]);if(extra>=2)info.push(['Team',p.t]);
  $('info').innerHTML=info.map(([k,v])=>`<span><em>${k}</em>${esc(v)}</span>`).join('');
@@ -1001,7 +1022,7 @@ function after(){
  hud();$('next').focus({preventScroll:true});
 }
 
-function pop(t){if(reduce)return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function pop(t){crowdBurst();if(reduce)return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 function next(){
  if(!G||!G.locked||G.over)return;
@@ -1052,6 +1073,15 @@ document.addEventListener('keydown',e=>{
  else if(G.locked&&(e.key==='Enter'||e.key===' ')){next();e.preventDefault()}
 });
 
+/* camera flashes in the crowd; a burst after every correct answer */
+{/* fan silhouettes: three uneven rows of heads and shoulders, darkest in front */
+ const r=rng(42),rows=[[38,'#0b0f15',.62],[62,'#080b10',.78],[92,'#05070a',1]];let svg='';
+ rows.forEach(([y,c,sc],ri)=>{for(let x=-10+ri*9;x<1610;x+=(24+r()*14)*sc){const h=(8+r()*3.5)*sc,yy=y+(r()*6-3);
+  svg+=`<g fill="${c}"><circle cx="${x.toFixed(1)}" cy="${(yy-h*1.6).toFixed(1)}" r="${h.toFixed(1)}"/><path d="M${(x-h*1.9).toFixed(1)} ${(yy+h*2).toFixed(1)} Q${(x-h*1.8).toFixed(1)} ${(yy-h*.3).toFixed(1)} ${x.toFixed(1)} ${(yy-h*.4).toFixed(1)} Q${(x+h*1.8).toFixed(1)} ${(yy-h*.3).toFixed(1)} ${(x+h*1.9).toFixed(1)} ${(yy+h*2).toFixed(1)}Z"/></g>`;
+  if(r()<.07)svg+=`<rect x="${(x-1.5).toFixed(1)}" y="${(yy-h*5.2).toFixed(1)}" width="3" height="${(h*3.4).toFixed(1)}" fill="${c}" transform="rotate(${(r()*30-15).toFixed(0)} ${x.toFixed(1)} ${(yy-h*1.6).toFixed(1)})"/>`}});
+ $('crowd').innerHTML=`<svg viewBox="0 0 1600 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="96" width="1600" height="14" fill="#05070a"/>${svg}</svg>`;}
+{$('crowd').insertAdjacentHTML('beforeend',Array.from({length:18},(_,i)=>`<span class="flash" style="left:${(i*53+7)%97}%;bottom:${12+((i*17)%58)}%;--fd:${4+((i*7)%9)}s;--fdl:-${(i*11)%13}s;--bdl:${((i*37)%40)/100}s"></span>`).join(''));}
+let burstT=0;function crowdBurst(){if(reduce)return;const b=$('bgfx');b.classList.remove('burst');void b.offsetWidth;b.classList.add('burst');clearTimeout(burstT);burstT=setTimeout(()=>b.classList.remove('burst'),1500)}
 /* floating stat numbers for the background */
 {const nums=['30.1','762','2,857','.406','649','99','73','50.4','23','1,964','2,105','8','4,256','.366','894','52'],box=$('floaties');
  box.innerHTML=nums.map((n,i)=>`<span class="floaty" style="left:${(i*37+11)%92}%;--fs:${44+((i*29)%70)}px;--dur:${22+((i*13)%18)}s;--delay:-${(i*7)%30}s;--op:${(.035+((i*3)%4)*.009).toFixed(3)}">${n}</span>`).join('');}
