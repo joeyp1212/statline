@@ -185,6 +185,25 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#0c0f14;font-weight:700;padding:10px 18px;border-radius:12px;z-index:30;animation:pop .25s}
 textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.4 Barlow,sans-serif;margin:10px 0}
 .hide{display:none!important}
+
+/* stadium background (test): swaying floodlights, a drifting field grid and floating stat numbers, all in the sport's color */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.beam{position:absolute;top:-8vh;width:18vw;min-width:130px;height:140vh;transform-origin:50% 0;will-change:transform;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 60%,transparent),color-mix(in srgb,var(--acc) 18%,transparent) 50%,transparent 85%);
+ mask:linear-gradient(90deg,transparent,#000 40%,#000 60%,transparent);opacity:.5;filter:blur(6px);transition:background .6s}
+.beam.l{left:2vw;animation:swayL 16s ease-in-out infinite alternate}
+.beam.r{right:2vw;animation:swayR 19s ease-in-out infinite alternate}
+.field{position:absolute;left:-50%;right:-50%;bottom:-6vh;height:48vh;opacity:.32;
+ background-image:linear-gradient(color-mix(in srgb,var(--acc) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,transparent) 1px,transparent 1px);
+ background-size:70px 70px;transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%;
+ mask:linear-gradient(0deg,#000 10%,transparent 85%);animation:roll 9s linear infinite}
+.floaty{position:absolute;bottom:-12vh;font:800 var(--fs,64px)/1 'Barlow Condensed',sans-serif;color:var(--acc);opacity:0;
+ animation:floatUp var(--dur,26s) linear var(--delay,0s) infinite;white-space:nowrap;transition:color .6s}
+@keyframes swayL{from{transform:rotate(-32deg)}to{transform:rotate(-12deg)}}
+@keyframes swayR{from{transform:rotate(32deg)}to{transform:rotate(12deg)}}
+@keyframes roll{to{background-position:0 70px,0 0}}
+@keyframes floatUp{0%{transform:translateY(0);opacity:0}12%{opacity:var(--op,.07)}80%{opacity:var(--op,.07)}100%{transform:translateY(-125vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.floaty{display:none}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
 @keyframes flip{from{opacity:0;transform:rotateX(80deg)}}
 @keyframes fade{from{opacity:0}}
@@ -197,6 +216,7 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
 </style>
 </head>
 <body data-s="NBA">
+<div class="bg" aria-hidden="true"><div class="beam l"></div><div class="beam r"></div><div class="field"></div><div id="floaties"></div></div>
 <div class="wrap">
  <header>
   <button class="logo" id="logo" aria-label="Statline home"><svg width="512" height="512" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -953,6 +973,10 @@ document.addEventListener('keydown',e=>{
  if(!G.locked&&G.type==='classic'&&e.key>='1'&&e.key<='4'){pickOpt(+e.key-1);e.preventDefault()}
  else if(G.locked&&(e.key==='Enter'||e.key===' ')){next();e.preventDefault()}
 });
+
+/* floating stat numbers for the background */
+{const nums=['30.1','762','2,857','.406','649','99','73','50.4','23','1,964','2,105','8','4,256','.366','894','52'],box=$('floaties');
+ box.innerHTML=nums.map((n,i)=>`<span class="floaty" style="left:${(i*37+11)%92}%;--fs:${44+((i*29)%70)}px;--dur:${22+((i*13)%18)}s;--delay:-${(i*7)%30}s;--op:${(.035+((i*3)%4)*.009).toFixed(3)}">${n}</span>`).join('');}
 drawSound();drawHome();tickCd();
 }
 </script>
