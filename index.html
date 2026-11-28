@@ -473,7 +473,17 @@ const D=[
 ["Soccer","Luis Suárez","FW","Striker","2005–","Barcelona · Liverpool · Ajax +4","2015–16 season","La Liga goals:40|La Liga assists:16|Golden Shoe:Yes|Pichichi:Yes","Broke Messi and Ronaldo's six-year hold on Spain's scoring title."],
 ["Soccer","Karim Benzema","FW","Striker","2004–","Real Madrid · Lyon · Al Ittihad","2021–22 season","La Liga goals:27|Champions League goals:15|La Liga title:Yes|Ballon d'Or 2022:Won","Scored hat-tricks against PSG and Chelsea in the Champions League knockouts."],
 ["Soccer","Luka Modrić","MF","Midfielder","2003–","Real Madrid · Tottenham · Dinamo Zagreb +1","2018","Ballon d'Or:Won|World Cup Golden Ball:Won|Champions League:Won|World Cup:Runner-up","Ended Messi and Ronaldo's ten-year hold on the Ballon d'Or."],
-["Soccer","Virgil van Dijk","DF","Center back","2010–","Liverpool · Southampton · Celtic +1","2018–19 season","PFA Player of the Year:Yes|UEFA Player of the Year:Yes|Champions League:Won|Ballon d'Or rank:2nd","Joined Liverpool for a then-world-record fee for a defender."]
+["Soccer","Virgil van Dijk","DF","Center back","2010–","Liverpool · Southampton · Celtic +1","2018–19 season","PFA Player of the Year:Yes|UEFA Player of the Year:Yes|Champions League:Won|Ballon d'Or rank:2nd","Joined Liverpool for a then-world-record fee for a defender."],
+["Soccer","Sergio Agüero","FW","Striker","2003–2021","Man City · Atlético Madrid · Independiente +1","Career","PL goals:184|PL apps:275|PL titles:5|PL hat-tricks:12","Scored the 93rd-minute winner that clinched the 2011–12 league title."],
+["Soccer","Cole Palmer","MF","Attacking midfielder","2020–","Chelsea · Man City","2023–24 season","PL goals:22|PL assists:11|Penalties scored:9|Goals (all comps):25","Named Premier League Young Player of the Season."],
+["NHL","Maurice Richard","F","Right wing","1942–1960","Canadiens","Career","Goals:544|Games:978|Stanley Cups:8|1944–45 goals:50","The first player in NHL history to reach 500 career goals."],
+["NHL","Mike Bossy","F","Right wing","1977–1987","Islanders","Career","Goals:573|Games:752|Points:1,126|50-goal seasons:9|Stanley Cups:4","Scored 50 goals in his first 50 games of the 1980–81 season."],
+["NHL","Steve Yzerman","F","Center","1983–2006","Red Wings","Career","Goals:692|Assists:1,063|Points:1,755|Stanley Cups:3|Conn Smythe:1998","Served as his team's captain for 19 seasons."],
+["NFL","Aaron Donald","DEF","Defensive tackle","2014–2023","Rams","Career","Sacks:111|Pro Bowls:10|First-team All-Pro:8|DPOY awards:3|Super Bowls:1","Retired at 32 after playing all 10 seasons for one franchise."],
+["NFL","Tony Gonzalez","WR","Tight end","1997–2013","Chiefs · Falcons","Career","Receptions:1,325|Rec yds:15,127|Rec TD:111|Pro Bowls:14","Holds the career receptions record for a tight end."],
+["NFL","Larry Fitzgerald","WR","Wide receiver","2004–2020","Cardinals","Career","Receptions:1,432|Rec yds:17,492|Rec TD:121|Seasons:17","Set the single-postseason record with 546 receiving yards in the 2008 playoffs."],
+["NHL","Ray Bourque","D","Defenseman","1979–2001","Bruins · Avalanche","Career","Points:1,579|Goals:410|Assists:1,169|Games:1,612|Norris Trophies:5|Stanley Cups:1","Won his only Stanley Cup in the final game of his career, in 2001."],
+["NHL","Teemu Selänne","F","Right wing","1992–2014","Ducks · Jets · Sharks · Avalanche","Career","Goals:684|Points:1,457|Rookie goals:76|Rookie points:132|Stanley Cups:1","His 76 goals in 1992–93 are still the NHL record for a rookie."]
 ].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
 
 /* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
