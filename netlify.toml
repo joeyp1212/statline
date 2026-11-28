@@ -1,0 +1,4 @@
+# Plain HTML site: nothing to build. Netlify serves the repository root as-is.
+[build]
+  publish = "."
+  command = ""

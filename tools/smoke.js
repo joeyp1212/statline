@@ -1,0 +1,86 @@
+// Plays the real game in a simulated browser (jsdom) and fails if anything breaks.
+// Setup once: npm install   (installs jsdom from package.json)
+// Run:        node tools/smoke.js        (exit code 1 = do not publish)
+const fs = require('fs');
+const path = require('path');
+let JSDOM, VirtualConsole;
+try { ({ JSDOM, VirtualConsole } = require('jsdom')); }
+catch (e) { console.error('FAIL: jsdom is not installed. Run "npm install" first.'); process.exit(1); }
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const errors = [];
+const vc = new VirtualConsole();
+vc.on('jsdomError', e => { if (!/Not implemented|Could not load/.test(String(e.message))) errors.push('jsdom: ' + e.message); });
+vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
+
+const dom = new JSDOM(html, {
+  url: 'https://statline.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+  beforeParse(w) {
+    w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    w.scrollTo = () => {};
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.addEventListener('error', e => errors.push('page error: ' + (e.error && e.error.stack || e.message)));
+  }
+});
+const w = dom.window, d = w.document;
+const $ = id => d.getElementById(id);
+const visible = id => !$(id).classList.contains('hide');
+const click = el => { if (!el) throw new Error('missing element to click'); el.click(); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const must = (cond, msg) => { if (!cond) throw new Error(msg); };
+const type = async v => { const g = $('guess'); g.value = v; g.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20); };
+const submit = () => $('typed').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+const home = async () => { click($('bHome')); await wait(30); must(visible('home'), 'Home button did not return home'); };
+
+(async () => {
+  try {
+    await wait(100);
+    must(visible('home'), 'home screen not visible on load');
+    must(d.querySelectorAll('#cards [data-mode]').length === 3, 'mode cards missing');
+    const leagues = [...d.querySelectorAll('#gLeague [data-v]')].map(b => b.dataset.v);
+    must(leagues.length >= 4, 'league buttons missing');
+
+    // Daily: skip through every clue of every player until the end screen.
+    click($('playDaily')); await wait(50);
+    must(visible('game'), 'daily did not start');
+    for (let r = 0; r < 5; r++) {
+      for (let k = 0; k < 15 && !$('reveal').classList.contains('on'); k++) { click($('skip')); await wait(10); }
+      must($('reveal').classList.contains('on'), `daily round ${r + 1} never revealed`);
+      click($('next')); await wait(30);
+    }
+    must(visible('end'), 'daily did not reach the end screen');
+    must(/\d/.test($('eScore').textContent), 'daily score missing');
+    click($('endHome')); await wait(30);
+    must(!$('dDone').classList.contains('hide'), 'home does not show today\'s finished daily');
+
+    // Every league x every unlimited mode: play one round.
+    for (const lg of leagues) {
+      click(d.querySelector(`#gLeague [data-v="${lg}"]`)); await wait(20);
+      for (const mode of ['classic', 'hard', 'deep']) {
+        click(d.querySelector(`[data-mode="${mode}"]`)); await wait(50);
+        must(visible('game'), `${lg}/${mode} did not start`);
+        if (mode === 'classic') click(d.querySelector('.opt'));
+        else { await type('zzzz'); submit(); }
+        await wait(30);
+        must($('reveal').classList.contains('on'), `${lg}/${mode} round did not resolve`);
+        if (mode !== 'deep') must($('rTitle').textContent.length > 3, `${lg}/${mode} reveal empty`);
+        await home();
+      }
+    }
+
+    // Suggestions appear for a common last name.
+    click(d.querySelector('#gLeague [data-v="NBA"]')); click(d.querySelector('[data-mode="hard"]')); await wait(50);
+    await type('johnson');
+    must(d.querySelectorAll('#sugg [data-n]').length >= 1, 'name suggestions did not appear');
+    await home();
+
+    // Modals open and close.
+    for (const [btn, m] of [['bHelp', 'mHelp'], ['bStats', 'mStats']]) {
+      click($(btn)); must(visible(m), m + ' did not open');
+      click($(m).querySelector('[data-close]')); must(!visible(m), m + ' did not close');
+    }
+  } catch (e) { errors.push(e.message); }
+  if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
+  console.log('OK: smoke test passed (daily, all leagues x all modes, suggestions, modals)');
+  process.exit(0);
+})();

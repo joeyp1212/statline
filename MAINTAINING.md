@@ -1,37 +1,45 @@
-# Statline: daily content update rules
+# Statline: content rules
 
-This file is the instruction sheet for the automated daily update. Each run adds new content to `index.html`, checks it, and pushes to `main`. Netlify publishes `main` automatically.
+This is the rulebook for the automated updates. Every run edits `index.html`, checks it, and pushes to `main`. Netlify publishes `main` automatically, so **pushing to main is publishing**.
 
-## What to add each run
-- **5 new players** in the `const D=[ ... ]` array, spread across NBA, MLB and NFL (at least one of each sport). Mix legends and current players.
-- **1 new Sleeper prompt** in the `const DC=[ ... ]` array, rotating sport each day.
-- Never change existing entries unless a source shows they are wrong. If a run finds a wrong number, fix it and note it in the commit message.
+## Before you push: always
+1. `npm install` (once per run; installs the test tool).
+2. `npm run check`. It runs `tools/validate.js` (data format, duplicates) and `tools/smoke.js` (plays every mode in a simulated browser). Both must print `OK`.
+3. If either fails, fix it or undo your change and run it again. **Never push a failing site.**
+
+## Sports
+Five sports, each with its own color and suggestion list: `NBA`, `NFL`, `MLB`, `NHL`, `Soccer`. The daily puzzle uses one player from each sport every day, from players with 4+ stats.
+
+## Daily content run: what to add
+- **6 to 8 new players** across all five sports (at least one per sport). Favor the sport with the fewest daily-eligible players (`npm run check` prints the counts). Mix all-time legends and current stars. Pick players real fans could name, from the stars down to the cult heroes.
+- **1 or 2 new Sleeper prompts**, rotating sports so every sport keeps gaining prompts.
+- Never add someone already in the list. Never change existing entries unless a source shows they are wrong; if so, fix it and say so in the commit message.
 
 ## Player row format (9 fields)
 ```
-["NBA","Full Name","G","Position","1996–2016","Team · Team","Career","Points:33,643|PPG:25.0|Titles:5","One short true fact, under 140 characters."],
+["NBA","Full Name","G","Position","1996–2016","Team · Team","Career","Points:33,643|PPG:25.0|Titles:5|MVPs:1","One short true fact, under 140 characters."],
 ```
-- Sport: `NBA`, `MLB` or `NFL`.
-- Group: NBA `G`/`F`/`C`; MLB `H` (hitter) or `P` (pitcher); NFL `QB`/`RB`/`WR` (receivers and tight ends)/`DEF`.
-- Era: `1984–2003` for retired players, `2018–` for active players (the trailing dash marks them as Current).
-- Label: `Career` or one season, like `2015–16 season` or `2022 season`.
-- Stats: 4 to 6 `Label:Value` pairs separated by `|`. Players with 4+ stats can appear in the daily puzzle. Use regular-season numbers. Never put the player's name, team or nickname in a stat.
-- One player appears once. Do not add a second season of someone already in the list.
-- Add new rows directly before the line that starts with `["NFL","Tom Brady"` so the array stays valid.
+- Groups: NBA `G`/`F`/`C` · MLB `H` (hitter) / `P` (pitcher) · NFL `QB`/`RB`/`WR` (receivers and tight ends)/`DEF` · NHL `F`/`D`/`G` · Soccer `FW`/`MF`/`DF`/`GK`.
+- Era: `1984–2003` for retired players, `2018–` for active players (the trailing dash marks them Current).
+- Label: `Career`, one season (`2015–16 season`, `2022 season`) or one tournament (`Euro 2024`).
+- Stats: **4 to 6** `Label:Value` pairs separated by `|`, so the player can appear in the daily puzzle. Never put the player's name, team, nickname or nationality in a stat or the fact.
+- Each player appears once.
+- **Where:** add rows at the end of the `const D=[` array, just above the line that starts with `].map(([s,n,g,p,e,t,l,st,f])`. Put a comma after the row that was previously last.
 
 ## Sleeper prompt format
 ```
 ["MLB","Name a ...","Through the 2025 season","Player One:1|Player Two:3|Player Three:6"],
 ```
-- The answer list must be **complete**: every player who fits must be listed, or players will be marked wrong for correct answers. Only choose prompts with a closed, well-documented list (about 2 to 30 answers).
+- The answer list must be **complete and closed** (every player who fits, about 2 to 30 answers). If you can't confirm the full list, pick another prompt.
+- The scope (third field) must say what the list is complete through.
 - Tiers 1 (obvious) to 6 (rarest) estimate how often fans would name each player.
-- Add new prompts directly before the line that starts with `["NFL","Name a running back with a 2,000-yard`.
+- **Where:** at the end of the `const DC=[` array, just above the line that starts with `].map(([s,q,sc,a])`.
 
 ## Accuracy rules (most important)
-- Every number and every fact must be confirmed with a web search against a reliable source (league sites, ESPN, AP, Baseball/Basketball/Pro Football Reference pages viewed through search results, team sites). If a number cannot be confirmed, leave that stat or player out.
-- Prefer stats that will not change: career totals for retired players, or one completed season for current players.
+- Confirm every number and fact with web searches against reliable sources (league and team sites, ESPN, AP, UEFA/FIFA, reference sites as shown in search results). If you can't confirm a stat, leave it out. If you can't confirm a player's line, pick a different player.
+- Prefer stats that won't change: career totals for retired players, or one completed season or tournament for active players.
+- Soccer: avoid World Cup totals and international caps/goals for active players (they changed at the 2026 World Cup and keep changing). Use completed club seasons instead.
+- Adding fewer entries is fine. Adding a wrong one is not.
 
-## Checks before pushing
-1. `node tools/validate.js` must print `OK`. If it fails, fix the problem or remove the new entries and try again. Never push a failing file.
-2. Commit with a message listing what was added, e.g. `Daily content: +5 players (names), +1 Sleeper prompt (topic)`.
-3. Push to `main`.
+## Commit
+`Daily content: +N players (names), +N Sleeper prompts (topics)` and push to `main`.

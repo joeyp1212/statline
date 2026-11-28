@@ -1,0 +1,34 @@
+# Statline: feature roadmap
+
+The weekly feature run builds the **first unchecked item it can finish safely**, tests it, publishes it, and checks it off here with the date. Goal: bring people back every day and give them reasons to share.
+
+## Rules for feature work
+- Keep the whole game in `index.html` (no build step, no new frameworks). Fonts only from Google Fonts; scripts only from cdnjs if truly needed.
+- Don't rename or restructure the `const D=[` and `const DC=[` arrays or the 9-field row format; the daily content run depends on them.
+- Keep existing saved data working. Never rename or clear existing `localStorage` keys (`sl-*`), so players keep their streaks and records.
+- Match the current look: dark arena theme, Barlow Condensed numbers, sport colors.
+- Phones first: everything must work at 360px wide with 44px tap targets.
+- Add a check for the new feature to `tools/smoke.js` when practical.
+- `npm install && npm run check` must pass before pushing. If the feature can't pass, don't publish it; note why under the item and move on.
+- Items marked **(needs owner)** require accounts, money or outside services. Skip them; the owner will decide.
+
+## Backlog (top = next)
+- [ ] **Achievements**: badges saved per browser, such as "First 500 daily", "7-day streak", "Named a One in a million", "Hardcore perfect 10", shown in the Stats window, with a toast when earned.
+- [ ] **Streak shield**: earn one shield per 7-day streak (max 2); a missed day uses a shield instead of resetting the streak. Show shields beside the streak.
+- [ ] **Yesterday's answers**: on the home page after midnight, a small "Yesterday's five" reveal so returning players see what they missed.
+- [ ] **Sport pick for unlimited Classic/Hardcore**: let players choose several leagues at once (e.g. NBA + NHL) instead of one or Mixed.
+- [ ] **Era filter by decade** for unlimited modes (80s, 90s, 2000s, 2010s, 2020s), derived from each player's era field.
+- [ ] **Share card image**: generate a 1080x1080 PNG of today's result with a canvas (logo, score, colored grid) for Instagram and TikTok, with a Download button that works on phones.
+- [ ] **Weekly challenge**: a fixed 10-player Hardcore set that changes every Monday (seeded by week number), with its own record and share text.
+- [ ] **Higher or Lower mode**: two players, one stat; guess who had more. Streak-based, from existing data.
+- [ ] **Team-color reveal graphic**: after each answer, a stylized silhouette in the sport's pose with the jersey number (no photos, no logos).
+- [ ] **Accessibility pass**: screen-reader labels on every tile and button, focus order, and contrast checks.
+- [ ] **Spanish language toggle** for the interface (player data stays as is).
+- [ ] **Real rarity for Sleeper** using a shared database of submitted answers. **(needs owner)**
+- [ ] **Global leaderboards and friend groups.** **(needs owner)**
+- [ ] **Accounts that sync streaks across devices.** **(needs owner)**
+
+## Done
+- 2026-11-28: Daily five-player puzzle with clue-by-clue reveal, streaks, stats window and share grid.
+- 2026-11-28: Classic, Hardcore and Sleeper modes; sport-aware autocorrect and name suggestions.
+- 2026-11-28: NHL and soccer added; daily uses one player from each of the five sports.

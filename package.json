@@ -1,0 +1,11 @@
+{
+  "name": "statline",
+  "private": true,
+  "description": "Statline daily sports trivia. index.html is the whole site; these tools check it before publishing.",
+  "scripts": {
+    "check": "node tools/validate.js && node tools/smoke.js"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}
