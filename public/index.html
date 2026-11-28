@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess That Statline: Name the Player From Their Stats | Daily Sports Trivia</title>
+<meta name="description" content="A free daily sports trivia game. Name NBA, NFL, MLB, NHL and soccer players from their stat lines, keep your streak alive, and share your score. New puzzle every day.">
+<meta name="theme-color" content="#0c0f14">
+<meta name="google-site-verification" content="DMTfQi--ukNKQpylrSfCAaag89hT0f0kdvCsVdSsZDA" />
+<!-- If you add a custom domain, replace https://guessthatstatline.com everywhere in this file with it -->
+<link rel="canonical" href="https://guessthatstatline.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guessthatstatline.com/">
+<meta property="og:title" content="Guess That Statline: Name the Player From Their Stats">
+<meta property="og:description" content="Five mystery stat lines every day. Fewer clues, more points. How many can you name?">
+<meta property="og:image" content="https://guessthatstatline.com/statline-share-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guess That Statline: Name the Player From Their Stats">
+<meta name="twitter:description" content="Five mystery stat lines every day. Fewer clues, more points.">
+<meta name="twitter:image" content="https://guessthatstatline.com/statline-share-1200x630.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="application-name" content="Guess That Statline">
+<meta property="og:site_name" content="Guess That Statline">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Guess That Statline","alternateName":["Statline","Statline Daily Sports Trivia"],"url":"https://guessthatstatline.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Guess That Statline","url":"https://guessthatstatline.com/","logo":"https://guessthatstatline.com/favicon-192.png"}</script>
+<script src="/data.js?v=8e89099cfe0a" async></script>
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* fonts are hosted on this site (no third-party font requests) */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* VOICE: arena-night broadcast, fast, punchy, a little cocky
+   IDEA: the jumbotron stat graphic a network flashes before naming the player
+   PICTURE: an LED scoreboard panel holding the mystery stat line, clues unlocking one tile at a time
+   COLOUR and TYPE: arena dark in both themes; chalk white; per-sport glow (court orange, diamond blue, turf green); Barlow Condensed for numbers
+   LAYOUT: daily puzzle hero first, unlimited modes below; game = HUD, scoreboard, entry, reveal */
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141921;--panel2:#1b212b;--line:#262e3a;--ink:#f3f5f8;--mut:#93a0b3;--acc:#ff6a1a;--good:#22d38a;--bad:#ff4d5e;--r:14px;
+ --t1:#7d8899;--t2:#a9c1d9;--t3:#3d8bff;--t4:#22d38a;--t5:#ffb020;--t6:#ff4d8d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(#ffffff0d 1px,transparent 1.4px);background-size:100% 100%,14px 14px;transition:background .4s}
+body[data-s=NBA]{--acc:#ff6a1a}body[data-s=MLB]{--acc:#3d8bff}body[data-s=NFL]{--acc:#1fd17a}body[data-s=DEEP]{--acc:#ff4d8d}body[data-s=NHL]{--acc:#5ad1ff}body[data-s=Soccer]{--acc:#ffc53d}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:14px max(4vw,14px) 48px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font:800 30px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;min-height:44px}
+.logo svg{width:34px;height:34px;flex:none}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap}
+.hb{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:14px}
+.hb:hover{color:var(--ink)}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:#0c0f14;border-color:var(--ink)}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp>span{color:var(--mut);font-size:13px;margin-right:2px}
+
+/* home */
+.daily{position:relative;border-radius:24px;padding:clamp(22px,4vw,40px);background:linear-gradient(180deg,#171d27,#0f131a);border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px -30px #ff6a1a66}
+.daily::before{content:"";position:absolute;inset:0;background:radial-gradient(#ff6a1a2e 1px,transparent 1.5px);background-size:8px 8px;pointer-events:none;mask:linear-gradient(180deg,#000,transparent 80%)}
+.daily>*{position:relative}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--acc);font:700 18px/1 'Barlow Condensed',sans-serif;margin-bottom:12px}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blink 1.4s infinite}
+.daily h1{font:800 clamp(38px,6vw,58px)/1 'Barlow Condensed',sans-serif;margin:0 0 12px;text-wrap:balance}
+.daily p{color:var(--mut);margin:0 0 22px;font-size:17px;max-width:46ch}
+.drow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.streak{display:inline-flex;align-items:center;gap:6px;font:700 20px 'Barlow Condensed',sans-serif;color:var(--t5)}
+.streak svg{width:20px;height:20px}
+.muted{color:var(--mut);font-size:15px}
+.cdbox{font:700 20px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.done{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.done .final{font-size:clamp(56px,10vw,84px)}
+.practice{margin-top:30px}
+.practice h2{font:800 30px/1.1 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.practice>p{color:var(--mut);margin:0 0 14px}
+.filters{display:flex;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,border-color .15s}
+.mcard:hover{transform:translateY(-3px);border-color:var(--mc)}
+.mcard b{font:800 26px/1 'Barlow Condensed',sans-serif;color:var(--mc)}
+.mcard span{color:var(--mut);font-size:15px;flex:1}
+.mcard small{color:var(--mut);font-size:13px}
+.mcard i{font-style:normal;align-self:flex-start;margin-top:4px;padding:8px 14px;border-radius:10px;background:var(--mc);color:#0c0f14;font:800 17px/1 'Barlow Condensed',sans-serif}
+
+/* game */
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud small{display:block;color:var(--mut);font-size:13px}
+.hud b{font:700 26px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud .mult{color:var(--acc)}.lives{color:var(--bad);letter-spacing:3px}
+.timer{height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-bottom:14px}
+.timer span{display:block;height:100%;width:100%;background:var(--acc);box-shadow:0 0 14px var(--acc);transform-origin:left}
+.timer.low span{background:var(--bad);box-shadow:0 0 14px var(--bad)}
+.board{position:relative;border-radius:22px;padding:clamp(18px,3vw,30px);background:linear-gradient(180deg,#171d27,#0f131a);border:1px solid var(--line);box-shadow:0 0 0 1px #00000060 inset,0 30px 80px -30px color-mix(in srgb,var(--acc) 55%,transparent);overflow:hidden}
+.board::before{content:"";position:absolute;inset:0;background:radial-gradient(color-mix(in srgb,var(--acc) 18%,transparent) 1px,transparent 1.5px);background-size:8px 8px;opacity:.5;pointer-events:none;mask:linear-gradient(180deg,#000,transparent 75%)}
+.bhead{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:700 18px/1 'Barlow Condensed',sans-serif;padding:8px 12px;border-radius:9px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blink 1.4s infinite}
+.lbl{color:var(--mut);font-weight:600}
+.q{position:relative;font:700 clamp(22px,3.4vw,32px)/1.1 'Barlow Condensed',sans-serif;margin:0 0 16px;text-wrap:balance}
+.q.deep{font-size:clamp(30px,5vw,46px);margin:6px 0 10px}
+.dsub{position:relative;color:var(--mut);margin:0}
+.tiers{position:relative;display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.tiers i{font-style:normal;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+.stats{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:#0a0d12cc;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;animation:pop .45s backwards}
+.tile small{display:block;color:var(--mut);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{display:block;font:800 clamp(30px,4.4vw,42px)/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+.tile b.long{font-size:clamp(20px,2.3vw,26px);line-height:1.15;white-space:normal;overflow-wrap:anywhere;hyphens:auto;padding-top:6px}
+.tile.lock{border-style:dashed;background:#0a0d1266}
+.tile.lock b{display:flex;align-items:center;gap:8px;color:#5b6778;text-shadow:none;font:700 20px/1.6 'Barlow Condensed',sans-serif;padding-top:6px}
+.lockhint{position:relative;grid-column:1/-1;color:var(--mut);font-size:14px;margin:4px 0 0}
+.tile.new{animation:flip .5s}
+.info{position:relative;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.info span{padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,#0a0d12);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);font-weight:600;font-size:15px}
+.info span em{font-style:normal;color:var(--mut);margin-right:6px}
+.dmsg{min-height:24px;margin:10px 2px 0;color:var(--mut);font-weight:600}
+.dmsg.bad{color:var(--bad)}
+.hints{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.hints>span{color:var(--mut);font-size:14px;margin-right:2px}
+.hint{min-height:44px;padding:0 14px;border-radius:11px;background:var(--panel);border:1px dashed #3a4554;font-weight:600;font-size:15px;text-align:left}
+.hint:disabled{cursor:default;border-style:solid;border-color:color-mix(in srgb,var(--acc) 50%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
+.hint em{font-style:normal;color:var(--mut);font-size:13px;margin-left:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{position:relative;min-height:64px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:10px 14px 10px 52px;text-align:left;font:700 clamp(20px,2.6vw,24px)/1.1 'Barlow Condensed',sans-serif;transition:transform .12s,border-color .12s,background .12s}
+.opt kbd{position:absolute;left:12px;top:50%;translate:0 -50%;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);color:var(--mut);font:600 14px Barlow,sans-serif}
+.opt:not(:disabled):hover{border-color:var(--acc);transform:translateY(-2px)}
+.opt:disabled{cursor:default;opacity:.45}
+.opt.ok{opacity:1;background:color-mix(in srgb,var(--good) 22%,var(--panel));border-color:var(--good)}
+.opt.no{opacity:1;background:color-mix(in srgb,var(--bad) 20%,var(--panel));border-color:var(--bad);animation:shake .35s}
+.typed{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.typed input{flex:1 1 240px;min-height:56px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font:700 22px 'Barlow Condensed',sans-serif}
+.typed input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.typed input:disabled{opacity:.5}
+.typed input.shake{animation:shake .35s;border-color:var(--bad)}
+.typed .big,.typed .ghost{min-height:56px}
+.sugg{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.sugg:empty{display:none}
+.sugg button{min-height:44px;padding:0 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font:700 19px 'Barlow Condensed',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.sugg button[aria-selected=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--panel));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent)}
+.sugg kbd{font:600 12px Barlow,sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.sugg .tip{flex-basis:100%;color:var(--mut);font-size:13px}
+.reveal{margin-top:14px;border-radius:var(--r);padding:16px 18px;background:var(--panel);border:1px solid var(--line);display:none;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;animation:pop .35s}
+.reveal.on{display:flex}
+.reveal>div{flex:1 1 320px}
+.reveal h3{margin:0;font:800 26px/1.1 'Barlow Condensed',sans-serif}
+.reveal h3 span{color:var(--good)}.reveal.miss h3 span{color:var(--bad)}
+.reveal p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+.reveal p.ac{color:var(--t5);font-weight:600}
+.alist{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.alist i{font-style:normal;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid currentColor}
+.alist i b{font-weight:600;color:var(--ink)}
+.alist i.me{background:currentColor}.alist i.me b{color:#0c0f14}
+.c1{color:var(--t1)}.c2{color:var(--t2)}.c3{color:var(--t3)}.c4{color:var(--t4)}.c5{color:var(--t5)}.c6{color:var(--t6)}
+.big{min-height:48px;padding:0 22px;border-radius:12px;background:var(--acc);color:#0c0f14;font:800 20px/1 'Barlow Condensed',sans-serif;box-shadow:0 0 24px color-mix(in srgb,var(--acc) 50%,transparent);white-space:nowrap}
+.big.xl{min-height:58px;padding:0 30px;font-size:24px}
+.ghost{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;white-space:nowrap}
+.float{position:fixed;left:50%;top:38%;translate:-50% 0;font:800 54px/1 'Barlow Condensed',sans-serif;color:var(--good);text-shadow:0 0 30px var(--good);pointer-events:none;animation:rise 1s forwards;z-index:9;white-space:nowrap}
+.screen{text-align:center;padding:clamp(20px,4vw,40px) 10px}
+.screen h1{font:800 clamp(40px,7vw,64px)/1 'Barlow Condensed',sans-serif;margin:0 0 12px;text-wrap:balance}
+.final{font:800 clamp(72px,14vw,120px)/1 'Barlow Condensed',sans-serif;color:var(--acc);text-shadow:0 0 40px color-mix(in srgb,var(--acc) 60%,transparent);font-variant-numeric:tabular-nums}
+.sumrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 22px}
+.sumrow div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}
+.sumrow small{display:block;color:var(--mut);font-size:13px}.sumrow b{font:700 26px 'Barlow Condensed',sans-serif}
+.dots{display:flex;justify-content:center;gap:6px;margin:0 0 20px;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:4px;background:var(--bad)}.dots i.y,.dots i.g0{background:var(--good)}.dots i.e{background:var(--panel2)}
+.dots i.g1{background:#c9d93a}.dots i.g2{background:var(--t5)}.dots i.g3{background:#ff8a3a}
+.dots i[class^=c]{background:currentColor}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.nextup{margin-top:22px;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;text-align:center;margin-top:34px;max-width:70ch;margin-inline:auto}
+.modal{position:fixed;inset:0;background:#05070acc;display:grid;place-items:center;padding:16px;z-index:20;animation:fade .2s}
+.modal>div{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px}
+.modal h2{font:800 32px/1 'Barlow Condensed',sans-serif;margin:0 0 12px}
+.modal h3{font:700 21px 'Barlow Condensed',sans-serif;margin:16px 0 4px}
+.modal p{margin:0 0 6px;color:var(--mut)}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 14px}
+.mstats div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.mstats b{display:block;font:800 30px/1 'Barlow Condensed',sans-serif}
+.mstats small{color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#0c0f14;font-weight:700;padding:10px 18px;border-radius:12px;z-index:30;animation:pop .25s}
+textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.4 Barlow,sans-serif;margin:10px 0}
+.hide{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* stadium background (test): swaying floodlights, a drifting field grid and floating stat numbers, all in the sport's color */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.beam{position:absolute;top:-8vh;width:18vw;min-width:130px;height:140vh;transform-origin:50% 0;will-change:transform;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 60%,transparent),color-mix(in srgb,var(--acc) 18%,transparent) 50%,transparent 85%);
+ mask:linear-gradient(90deg,transparent,#000 40%,#000 60%,transparent);opacity:.5;filter:blur(6px);transition:background .6s}
+.beam.l{left:2vw;animation:swayL 16s ease-in-out infinite alternate}
+.beam.r{right:2vw;animation:swayR 19s ease-in-out infinite alternate}
+.field{position:absolute;left:-50%;right:-50%;bottom:-6vh;height:48vh;opacity:.32;
+ background-image:linear-gradient(color-mix(in srgb,var(--acc) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,transparent) 1px,transparent 1px);
+ background-size:70px 70px;transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%;
+ mask:linear-gradient(0deg,#000 10%,transparent 85%);animation:roll 9s linear infinite}
+.floaty{position:absolute;bottom:-12vh;font:800 var(--fs,64px)/1 'Barlow Condensed',sans-serif;color:var(--acc);opacity:0;
+ animation:floatUp var(--dur,26s) linear var(--delay,0s) infinite;white-space:nowrap;transition:color .6s}
+/* sport field markings: one faint outline per sport, shown for the current sport */
+.marks{position:absolute;left:50%;top:52%;width:min(96vw,980px);aspect-ratio:1;translate:-50% -50%;opacity:.1;color:var(--acc);transition:color .6s}
+.marks g{display:none;fill:none;stroke:currentColor;stroke-width:2.2}
+.marks text{fill:currentColor;stroke:none;font:800 22px 'Barlow Condensed',sans-serif}
+body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] .marks .m-NFL,body[data-s=MLB] .marks .m-MLB,body[data-s=NHL] .marks .m-NHL,body[data-s=Soccer] .marks .m-Soccer{display:inline;animation:markIn .8s ease-out}
+/* crowd in the stands with camera flashes */
+.crowd{position:absolute;left:0;right:0;bottom:0;height:16vh;min-height:90px}
+.crowd svg{position:absolute;inset:0;width:100%;height:100%}
+.flash{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ffffffcc;opacity:0;animation:flash var(--fd,5s) var(--fdl,0s) infinite}
+.bg.burst .flash{animation:flashBurst .9s var(--bdl,0s) 1}
+@keyframes flash{0%,93%,100%{opacity:0}95%{opacity:.85}}
+@keyframes flashBurst{0%,100%{opacity:0}20%,60%{opacity:1}40%{opacity:.2}}
+@keyframes markIn{from{opacity:0;transform:scale(.97)}}
+@keyframes swayL{from{transform:rotate(-32deg)}to{transform:rotate(-12deg)}}
+@keyframes swayR{from{transform:rotate(32deg)}to{transform:rotate(12deg)}}
+@keyframes roll{to{background-position:0 70px,0 0}}
+@keyframes floatUp{0%{transform:translateY(0);opacity:0}12%{opacity:var(--op,.07)}80%{opacity:var(--op,.07)}100%{transform:translateY(-125vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.floaty,.flash{display:none}}
+/* retention features */
+.streak .shield{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:var(--t3)}
+.streak .shield svg{width:18px;height:18px}
+.yday{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 18px}
+.yday summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font:700 21px 'Barlow Condensed',sans-serif;list-style:none}
+.yday summary::-webkit-details-marker{display:none}
+.yday summary::after{content:"Show";margin-left:auto;font:600 14px Barlow,sans-serif;color:var(--mut)}
+.yday[open] summary::after{content:"Hide"}
+.ylist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:0 0 16px}
+.ylist div{background:var(--panel2);border-radius:12px;padding:10px 12px;border-left:3px solid var(--c,#888)}
+.ylist small{display:block;color:var(--mut);font-size:13px}.ylist b{font:700 19px/1.2 'Barlow Condensed',sans-serif}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.bdg{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px;border:1px dashed #3a4554;color:var(--mut)}
+.bdg b{color:#c3ccd8}
+.bdg.got{border:1px solid color-mix(in srgb,var(--t5) 60%,transparent);color:var(--ink)}
+.bdg.got b{color:var(--ink)}
+.bdg i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0a0d12;color:var(--mut);font:800 15px 'Barlow Condensed',sans-serif;font-style:normal}
+.bdg.got i{background:var(--t5);color:#0c0f14}
+.bdg b{display:block;font:700 17px/1.1 'Barlow Condensed',sans-serif}.bdg small{color:var(--mut);font-size:12.5px;line-height:1.3;display:block}
+.toast.ach{background:var(--t5)}
+.backup{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.backup .acts{justify-content:flex-start;margin-top:8px}
+.backup textarea{width:100%;min-height:84px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:14px/1.4 ui-monospace,monospace;margin-top:10px;word-break:break-all}
+.backup .msg{margin-top:8px;font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes flip{from{opacity:0;transform:rotateX(80deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}20%{opacity:1}to{opacity:0;transform:translateY(-60px)}}
+@keyframes blink{50%{opacity:.3}}
+@media(max-width:700px){.dgrid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grp>span{width:100%}.hb{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="NBA">
+<div class="bg" id="bgfx" aria-hidden="true"><div class="beam l"></div><div class="beam r"></div><svg class="marks" viewBox="0 0 400 400" aria-hidden="true">
+<g class="m-NBA"><rect x="20" y="20" width="360" height="360" rx="4"/><rect x="140" y="20" width="120" height="150"/><circle cx="200" cy="170" r="60"/><path d="M50 20 V95 A160 160 0 0 0 350 95 V20"/><circle cx="200" cy="58" r="10"/><line x1="176" y1="44" x2="224" y2="44"/><path d="M160 380 A40 40 0 0 1 240 380"/></g>
+<g class="m-NFL"><rect x="20" y="40" width="360" height="320"/><g><line x1="60" y1="40" x2="60" y2="360"/><line x1="100" y1="40" x2="100" y2="360"/><line x1="140" y1="40" x2="140" y2="360"/><line x1="180" y1="40" x2="180" y2="360"/><line x1="220" y1="40" x2="220" y2="360"/><line x1="260" y1="40" x2="260" y2="360"/><line x1="300" y1="40" x2="300" y2="360"/><line x1="340" y1="40" x2="340" y2="360"/></g><g stroke-width="1.6"><line x1="48" y1="150" x2="48" y2="158"/><line x1="48" y1="242" x2="48" y2="250"/><line x1="56" y1="150" x2="56" y2="158"/><line x1="56" y1="242" x2="56" y2="250"/><line x1="64" y1="150" x2="64" y2="158"/><line x1="64" y1="242" x2="64" y2="250"/><line x1="72" y1="150" x2="72" y2="158"/><line x1="72" y1="242" x2="72" y2="250"/><line x1="88" y1="150" x2="88" y2="158"/><line x1="88" y1="242" x2="88" y2="250"/><line x1="96" y1="150" x2="96" y2="158"/><line x1="96" y1="242" x2="96" y2="250"/><line x1="104" y1="150" x2="104" y2="158"/><line x1="104" y1="242" x2="104" y2="250"/><line x1="112" y1="150" x2="112" y2="158"/><line x1="112" y1="242" x2="112" y2="250"/><line x1="128" y1="150" x2="128" y2="158"/><line x1="128" y1="242" x2="128" y2="250"/><line x1="136" y1="150" x2="136" y2="158"/><line x1="136" y1="242" x2="136" y2="250"/><line x1="144" y1="150" x2="144" y2="158"/><line x1="144" y1="242" x2="144" y2="250"/><line x1="152" y1="150" x2="152" y2="158"/><line x1="152" y1="242" x2="152" y2="250"/><line x1="168" y1="150" x2="168" y2="158"/><line x1="168" y1="242" x2="168" y2="250"/><line x1="176" y1="150" x2="176" y2="158"/><line x1="176" y1="242" x2="176" y2="250"/><line x1="184" y1="150" x2="184" y2="158"/><line x1="184" y1="242" x2="184" y2="250"/><line x1="192" y1="150" x2="192" y2="158"/><line x1="192" y1="242" x2="192" y2="250"/><line x1="208" y1="150" x2="208" y2="158"/><line x1="208" y1="242" x2="208" y2="250"/><line x1="216" y1="150" x2="216" y2="158"/><line x1="216" y1="242" x2="216" y2="250"/><line x1="224" y1="150" x2="224" y2="158"/><line x1="224" y1="242" x2="224" y2="250"/><line x1="232" y1="150" x2="232" y2="158"/><line x1="232" y1="242" x2="232" y2="250"/><line x1="248" y1="150" x2="248" y2="158"/><line x1="248" y1="242" x2="248" y2="250"/><line x1="256" y1="150" x2="256" y2="158"/><line x1="256" y1="242" x2="256" y2="250"/><line x1="264" y1="150" x2="264" y2="158"/><line x1="264" y1="242" x2="264" y2="250"/><line x1="272" y1="150" x2="272" y2="158"/><line x1="272" y1="242" x2="272" y2="250"/><line x1="288" y1="150" x2="288" y2="158"/><line x1="288" y1="242" x2="288" y2="250"/><line x1="296" y1="150" x2="296" y2="158"/><line x1="296" y1="242" x2="296" y2="250"/><line x1="304" y1="150" x2="304" y2="158"/><line x1="304" y1="242" x2="304" y2="250"/><line x1="312" y1="150" x2="312" y2="158"/><line x1="312" y1="242" x2="312" y2="250"/><line x1="328" y1="150" x2="328" y2="158"/><line x1="328" y1="242" x2="328" y2="250"/><line x1="336" y1="150" x2="336" y2="158"/><line x1="336" y1="242" x2="336" y2="250"/><line x1="344" y1="150" x2="344" y2="158"/><line x1="344" y1="242" x2="344" y2="250"/><line x1="352" y1="150" x2="352" y2="158"/><line x1="352" y1="242" x2="352" y2="250"/><line x1="368" y1="150" x2="368" y2="158"/><line x1="368" y1="242" x2="368" y2="250"/><line x1="376" y1="150" x2="376" y2="158"/><line x1="376" y1="242" x2="376" y2="250"/></g><text x="88" y="90">10</text><text x="168" y="90">30</text><text x="248" y="90">30</text><text x="328" y="90">10</text><text x="208" y="330" text-anchor="middle">50</text></g>
+<g class="m-MLB"><path d="M200 330 L80 210 L200 90 L320 210 Z"/><path d="M40 170 A230 230 0 0 1 360 170"/><path d="M200 330 L20 150 M200 330 L380 150"/><circle cx="200" cy="210" r="16"/><rect x="194" y="322" width="12" height="12" transform="rotate(45 200 328)"/><rect x="74" y="204" width="12" height="12"/><rect x="194" y="84" width="12" height="12"/><rect x="314" y="204" width="12" height="12"/></g>
+<g class="m-NHL"><rect x="20" y="40" width="360" height="320" rx="80"/><line x1="200" y1="40" x2="200" y2="360" stroke-width="5"/><line x1="140" y1="40" x2="140" y2="360" stroke-width="4"/><line x1="260" y1="40" x2="260" y2="360" stroke-width="4"/><circle cx="200" cy="200" r="50"/><circle cx="200" cy="200" r="4" fill="currentColor"/><circle cx="80" cy="120" r="32"/><circle cx="80" cy="280" r="32"/><circle cx="320" cy="120" r="32"/><circle cx="320" cy="280" r="32"/></g>
+<g class="m-Soccer"><rect x="40" y="20" width="320" height="360"/><line x1="40" y1="200" x2="360" y2="200"/><circle cx="200" cy="200" r="52"/><circle cx="200" cy="200" r="3.5" fill="currentColor"/><rect x="110" y="20" width="180" height="70"/><rect x="160" y="20" width="80" height="26"/><rect x="110" y="310" width="180" height="70"/><rect x="160" y="354" width="80" height="26"/><path d="M170 90 A36 36 0 0 0 230 90 M170 310 A36 36 0 0 1 230 310"/></g>
+</svg><div class="field"></div><div id="floaties"></div><div class="crowd" id="crowd"></div></div>
+<div class="wrap">
+ <header>
+  <button class="logo" id="logo" aria-label="Statline home"><svg width="512" height="512" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="d" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".55" fill="#ffffff" opacity=".09"/></pattern>
+<linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2029"/><stop offset="1" stop-color="#0c0f14"/></linearGradient></defs>
+<rect x="2" y="2" width="96" height="96" rx="22" fill="url(#bgr)"/><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#d)"/><rect x="2.5" y="2.5" width="95" height="95" rx="21.5" fill="none" stroke="#2c3544"/>
+<g filter="url(#g)">
+<rect x="20" y="56" width="16" height="26" rx="4" fill="#ff6a1a"/>
+<rect x="42" y="42" width="16" height="40" rx="4" fill="#3d8bff"/>
+<rect x="64" y="28" width="16" height="54" rx="4" fill="#1fd17a"/>
+<polyline points="16,48 28,44 50,30 72,16 84,12" fill="none" stroke="#f3f5f8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="84" cy="12" r="5" fill="#f3f5f8"/></g></svg>STATLINE</button>
+  <div class="hbtns"><button class="hb" id="bHelp">How to play</button><button class="hb" id="bStats">Stats</button><button class="hb" id="bSound" aria-pressed="true">Sound on</button></div>
+ </header>
+
+ <main>
+ <section id="home">
+  <div class="daily">
+   <div class="dgrid">
+    <div>
+     <div class="kicker" id="dKick">Daily #1</div>
+     <h1>Name today's five mystery players</h1>
+     <p>One mystery player from each of the NBA, NFL, MLB, NHL and world soccer. Every wrong guess unlocks another clue, and fewer clues means more points. A new puzzle drops at midnight.</p>
+     <div id="dTodo" class="drow"><button class="big xl" id="playDaily">Play today's puzzle</button><span class="streak" id="hStreakTxt"></span></div>
+     <div id="dDone" class="done hide">
+      <div class="muted">Today's score</div><div class="final" id="dScore">0</div>
+      <div class="dots" id="dDots" role="img" style="justify-content:flex-start;margin:0"></div>
+      <div class="drow"><button class="big" id="dShare">Share result</button><span class="muted">Next puzzle in <span class="cdbox cd">--:--:--</span></span></div>
+     </div>
+    </div>
+    <div class="preview" aria-hidden="true">
+     <div class="tile"><small>PPG</small><b>30.1</b></div><div class="tile"><small>Titles</small><b>6</b></div>
+     <div class="tile lock"><small>MVPs</small><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>Locked</b></div><div class="tile lock"><small>Team</small><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>Locked</b></div>
+    </div>
+   </div>
+  </div>
+
+  <details class="yday hide" id="yday"><summary>Yesterday's five</summary><div class="ylist" id="ylist"></div></details>
+
+  <section class="practice">
+   <h2>Unlimited play</h2>
+   <p>No waiting for tomorrow. Pick your league, your era and your mode.</p>
+   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="League"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div></div>
+   <div class="cards" id="cards"></div>
+  </section>
+ </section>
+
+ <section id="game" class="hide">
+  <h1 class="sr-only">Guess That Statline game</h1>
+  <div class="gtop"><button class="ghost" id="bHome">← Home</button><span class="muted" id="gMode"></span></div>
+  <div class="hud">
+   <div><small>Round</small><b id="hRound">1/10</b></div>
+   <div><small>Score</small><b id="hScore">0</b></div>
+   <div id="hStreakBox"><small>Streak</small><b id="hStreak">0</b></div>
+   <div><small id="hMultL">Multiplier</small><b class="mult" id="hMult">1×</b></div>
+   <div id="hLivesBox" class="hide"><small>Lives</small><b class="lives" id="hLives">●●●</b></div>
+  </div>
+  <div class="timer" id="timer" aria-hidden="true"><span id="tbar"></span></div>
+  <div class="board">
+   <div class="bhead"><span class="badge" id="sport">NBA</span><span class="lbl" id="label">Career</span></div>
+   <h2 class="q" id="qText">Who put up these numbers?</h2>
+   <p class="dsub hide" id="dSub">Any correct answer scores. The rarer your pick, the more it's worth.</p>
+   <div class="stats" id="stats" role="list" aria-label="Stat line"></div>
+   <div class="info" id="info"></div>
+   <div class="tiers hide" id="tierKey"></div>
+  </div>
+  <div class="dmsg hide" id="dMsg" role="status" aria-live="polite"></div>
+  <div class="hints" id="hints"></div>
+  <div class="opts" id="opts"></div>
+  <form class="typed hide" id="typed"><input id="guess" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a player's name" aria-label="Player name"><button class="big" type="submit">Lock it in</button><button class="ghost hide" type="button" id="skip">Next clue</button><div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div></form>
+  <div class="reveal" id="reveal"><div aria-live="polite" aria-atomic="true"><h3 id="rTitle"></h3><p class="ac hide" id="rAc"></p><p id="rFact"></p><div class="alist" id="rList"></div></div><button class="big" id="next">Next</button></div>
+ </section>
+
+ <section id="end" class="screen hide">
+  <h1 id="eTitle">Final score</h1>
+  <div class="final" id="eScore">0</div>
+  <div class="sumrow">
+   <div><small>Correct</small><b id="eCorrect">0/10</b></div>
+   <div><small id="eStreakL">Best streak</small><b id="eStreak">0</b></div>
+   <div><small id="eBestL">Your record</small><b id="eBest">0</b></div>
+  </div>
+  <div class="dots" id="eDots" role="img"></div>
+  <div class="acts"><button class="big" id="share">Share result</button><button class="ghost" id="saveImg">Save image</button><button class="ghost" id="again">Play again</button><button class="ghost" id="endHome">Home</button></div>
+  <div class="nextup" id="eNext"></div>
+ </section>
+ </main>
+ <footer><div class="note" id="foot">Stats are regular-season or league figures, either career totals or one signature season or tournament, as labelled. "Current" means players active in the 2025 seasons. Sleeper rarity tiers are our own estimates.</div><div class="note"><a href="/privacy.html" style="color:var(--mut)">Privacy</a></div></footer>
+</div>
+
+<div class="modal hide" id="mHelp" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
+ <h2 id="hT">How to play</h2>
+ <h3>Daily</h3><p>Five mystery players, the same for everyone. You start with two stats. Each wrong guess or "Next clue" unlocks another stat, then the position, era and team. Name him with fewer clues for more points (100 down to 10). Come back tomorrow to keep your streak.</p>
+ <h3>Classic</h3><p>Ten stat lines, four choices each, 20 seconds. Fast answers and streaks multiply your score. Hints cost 25 points.</p>
+ <h3>Hardcore</h3><p>Type the name, no choices or hints, 15 seconds, three lives, double points.</p>
+ <h3>Sleeper</h3><p>Open prompts like "Name a member of the 500 home run club." Any right answer scores, but obvious picks earn 10 and the rarest earn 100.</p>
+ <h3>Streaks, shields and achievements</h3><p>Play the daily on back-to-back days to build a streak. Every 7 days in a row earns a streak shield (hold up to 2): miss a day and a shield saves your streak. Unlock achievements in the Stats window, and use Save image after the daily to post your result.</p>
+ <h3>Typing names</h3><p>Start typing and suggestions appear for that sport. Press Enter to take the highlighted one, or use the arrow keys to pick another.</p>
+ <div class="acts" style="margin-top:14px"><button class="big" data-close>Got it</button></div>
+</div></div>
+
+<div class="modal hide" id="mStats" role="dialog" aria-modal="true" aria-labelledby="sT"><div>
+ <h2 id="sT">Your stats</h2>
+ <div class="mstats" id="msGrid"></div>
+ <p id="msNote"></p>
+ <h3>Achievements <span class="muted" id="msBadgeCount"></span></h3>
+ <div class="badges" id="msBadges"></div>
+ <div class="backup">
+  <h3 style="margin-top:0">Keep your streak on any device</h3>
+  <p>Your progress is saved in this browser. Copy your backup code to move it to another phone or computer, or to restore it after clearing your browser.</p>
+  <div class="acts"><button class="ghost" id="bkCopy">Copy backup code</button><button class="ghost" id="bkOpen">Restore from a code</button></div>
+  <div id="bkBox" class="hide"><label for="bkText" class="muted">Paste your backup code. This replaces the progress on this device.</label><textarea id="bkText" spellcheck="false" autocomplete="off"></textarea>
+   <div class="acts"><button class="big" id="bkApply">Restore progress</button></div></div>
+  <p class="msg" id="bkMsg" role="status"></p>
+ </div>
+ <div class="acts" style="margin-top:10px"><button class="big" data-close>Close</button></div>
+</div></div>
+
+<div class="modal hide" id="mCopy" role="dialog" aria-modal="true"><div>
+ <h2>Copy your result</h2><p>Your browser blocked automatic copying. Select the text below and copy it.</p>
+ <textarea class="copybox" id="copyText" readonly></textarea>
+ <div class="acts"><button class="big" data-close>Done</button></div>
+</div></div>
+
+<script src="/app.js?v=c2f2090b8b32" defer></script>
+</body>
+</html>

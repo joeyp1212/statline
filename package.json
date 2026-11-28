@@ -1,11 +1,12 @@
 {
   "name": "statline",
   "private": true,
-  "description": "Guess That Statline. Netlify publishes the repository as-is; npm run check rebuilds data.js and tests everything before each commit.",
+  "description": "Guess That Statline. Netlify publishes public/ as committed. npm run check rebuilds public/, validates data, runs the security scanner and three simulated play-throughs (normal, slow data, poisoned data).",
   "scripts": {
     "setup": "npm install",
     "build": "node tools/build.js",
-    "check": "node tools/build.js && node tools/validate.js && node tools/smoke.js && DATA_LATE=1 node tools/smoke.js"
+    "security": "node tools/build.js && node tools/security.js",
+    "check": "node tools/build.js && node tools/validate.js && node tools/security.js && node tools/smoke.js && DATA_LATE=1 node tools/smoke.js && POISON=1 node tools/smoke.js"
   },
   "devDependencies": {
     "jsdom": "24.1.3"

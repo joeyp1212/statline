@@ -20,7 +20,7 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1
 if (!scripts.length) errs.push('index.html: no inline script');
 scripts.forEach((js, i) => { try { new Function(js); } catch (e) { errs.push(`index.html script ${i + 1}: ${e.message}`); } });
 if (!/<!--STATLINE_DATA--><script src="data\.js\?v=[a-z0-9]+" async><\/script>/.test(html)) errs.push('index.html: missing the <!--STATLINE_DATA--><script src="data.js?v=..."> tag');
-if (!fs.existsSync(path.join(root, 'data.js'))) errs.push('data.js missing: run node tools/build.js');
+if (!fs.existsSync(path.join(root, 'public', 'data.js'))) errs.push('public/ not built: run node tools/build.js');
 
 const G = { NBA: ['G', 'F', 'C'], MLB: ['H', 'P'], NFL: ['QB', 'RB', 'WR', 'DEF'], NHL: ['F', 'D', 'G'], Soccer: ['FW', 'MF', 'DF', 'GK'] };
 const names = new Map();

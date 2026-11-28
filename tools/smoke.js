@@ -7,15 +7,36 @@ let JSDOM, VirtualConsole;
 try { ({ JSDOM, VirtualConsole } = require('jsdom')); }
 catch (e) { console.error('FAIL: jsdom is not installed. Run "npm install" first.'); process.exit(1); }
 
-// Tests the site exactly as Netlify publishes it: index.html + data.js at the repository root (run tools/build.js first).
-// DATA_LATE=1 loads the data after the game script, to test the slow-network start-up path.
-const root = path.join(__dirname, '..');
-if (!fs.existsSync(path.join(root, 'data.js'))) { console.error('FAIL: data.js not built. Run "node tools/build.js" first.'); process.exit(1); }
-const dataJs = fs.readFileSync(path.join(root, 'data.js'), 'utf8');
-let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const tag = /<script src="data\.js\?v=[^"]+" async><\/script>/;
-if (!tag.test(html)) { console.error('FAIL: page does not load data.js'); process.exit(1); }
-html = process.env.DATA_LATE ? html.replace(tag, '').replace('</body>', `<script>${dataJs}</script></body>`) : html.replace(tag, `<script>${dataJs}</script>`);
+// Tests the site exactly as Netlify publishes it: public/index.html + public/app.js + public/data.js
+// (run tools/build.js first).
+// DATA_LATE=1 loads the data after the game script (slow-network start-up path).
+// POISON=1 fills every name, stat, label, fact and Sleeper answer with HTML markup and checks that none
+// of it is ever turned into page elements (catches any unescaped output anywhere in the game).
+const pub = path.join(__dirname, '..', 'public');
+if (!fs.existsSync(path.join(pub, 'app.js'))) { console.error('FAIL: public/ not built. Run "node tools/build.js" first.'); process.exit(1); }
+const appJs = fs.readFileSync(path.join(pub, 'app.js'), 'utf8');
+let dataJs = fs.readFileSync(path.join(pub, 'data.js'), 'utf8');
+if (process.env.POISON) {
+  const { makeDataJs } = require('./build.js');
+  const P = '<i class="pwned"></i><img src=x class="pwned">';
+  const players = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'players.json'), 'utf8')).map(r => {
+    const o = r.slice(); o[1] = P + ' ' + o[1]; o[3] += P; o[5] += P; o[6] += P; o[8] += P;
+    o[7] = o[7].split('|').map(x => { const i = x.indexOf(':'); return x.slice(0, i) + P + ':' + x.slice(i + 1) + P; }).join('|');
+    return o;
+  });
+  const prompts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'prompts.json'), 'utf8')).map(r => {
+    const o = r.slice(); o[1] += P; o[2] += P;
+    o[3] = o[3].split('|').map(x => { const i = x.lastIndexOf(':'); return P + ' ' + x; }).join('|');
+    return o;
+  });
+  dataJs = makeDataJs(players, prompts);
+}
+let html = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
+const appTag = /<script src="\/app\.js\?v=[^"]+" defer><\/script>/, dataTag = /<script src="\/data\.js\?v=[^"]+" async><\/script>/;
+if (!appTag.test(html) || !dataTag.test(html)) { console.error('FAIL: built page does not load /app.js and /data.js'); process.exit(1); }
+if ((html.match(/<script>/g) || []).length) { console.error('FAIL: built page still contains an inline script'); process.exit(1); }
+html = html.replace(appTag, () => `<script>${appJs}</script>`);
+html = process.env.DATA_LATE ? html.replace(dataTag, '').replace('</body>', () => `<script>${dataJs}</script></body>`) : html.replace(dataTag, () => `<script>${dataJs}</script>`);
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/Not implemented|Could not load/.test(String(e.message))) errors.push('jsdom: ' + e.message); });
@@ -45,7 +66,7 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     await wait(100);
     must(visible('home'), 'home screen not visible on load');
     must(d.documentElement.classList.contains('ready'), 'player data did not load');
-    must(/[A-Za-z]/.test(html.match(/STATLINE_DATA=(.{0,400})/)[1]) && !html.includes('"Michael Jordan"'), 'answers are readable in the page source');
+    if (!process.env.POISON) must(!dataJs.includes('"Michael Jordan"'), 'answers are readable in the page source');
     must(d.querySelectorAll('#cards [data-mode]').length === 3, 'mode cards missing');
     const leagues = [...d.querySelectorAll('#gLeague [data-v]')].map(b => b.dataset.v);
     must(leagues.length >= 4, 'league buttons missing');
@@ -107,8 +128,20 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       click($(btn)); must(visible(m), m + ' did not open');
       click($(m).querySelector('[data-close]')); must(!visible(m), m + ' did not close');
     }
+    if (process.env.POISON) {
+      // Walk every view once more so all rendering paths have shown poisoned text.
+      click($('bHome')); await wait(20); click(d.querySelector('#gLeague [data-v="Mixed"]'));
+      for (const mode of ['classic', 'hard', 'deep']) {
+        click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
+        if (mode === 'classic') { for (const k of ['e', 'p', 't']) click(d.querySelector(`[data-h="${k}"]`)); click(d.querySelector('.opt')); }
+        else { await type('mic'); await type('a'); submit(); }
+        await wait(30); click($('bHome')); await wait(20);
+      }
+      const bad = d.querySelectorAll('.pwned');
+      must(bad.length === 0, `poisoned data became page elements in ${bad.length} place(s): ${[...bad].slice(0, 3).map(x => x.parentElement && (x.parentElement.id || x.parentElement.className)).join(', ')}`);
+    }
   } catch (e) { errors.push(e.message); }
   if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-  console.log('OK: smoke test passed (daily, all leagues x all modes, suggestions, modals)');
+  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, suggestions, modals, security)`);
   process.exit(0);
 })();
