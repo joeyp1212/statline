@@ -102,9 +102,10 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .stats{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .tile{background:#0a0d12cc;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;animation:pop .45s backwards}
 .tile small{display:block;color:var(--mut);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b{display:block;font:800 clamp(32px,5vw,46px)/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+.tile b{display:block;font:800 clamp(30px,4.4vw,42px)/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 40%,transparent)}
 .tile.lock{border-style:dashed;background:#0a0d1266}
-.tile.lock b{color:#3a4554;text-shadow:none}
+.tile.lock b{display:flex;align-items:center;gap:8px;color:#5b6778;text-shadow:none;font:700 20px/1.6 'Barlow Condensed',sans-serif;padding-top:6px}
+.lockhint{position:relative;grid-column:1/-1;color:var(--mut);font-size:14px;margin:4px 0 0}
 .tile.new{animation:flip .5s}
 .info{position:relative;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .info span{padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,#0a0d12);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);font-weight:600;font-size:15px}
@@ -221,7 +222,7 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
     </div>
     <div class="preview" aria-hidden="true">
      <div class="tile"><small>PPG</small><b>30.1</b></div><div class="tile"><small>Titles</small><b>6</b></div>
-     <div class="tile lock"><small>MVPs</small><b>?</b></div><div class="tile lock"><small>Team</small><b>?</b></div>
+     <div class="tile lock"><small>MVPs</small><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>Locked</b></div><div class="tile lock"><small>Team</small><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>Locked</b></div>
     </div>
    </div>
   </div>
@@ -612,13 +613,14 @@ function round(){
 }
 
 /* daily: clue-by-clue */
+const LOCKSVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 const startN=p=>p.st.length>=5?2:1;
 const maxStage=p=>Math.max(0,p.st.length-startN(p))+2;
 const dPts=s=>Math.max(10,100-20*s);
 function drawDaily(first,newIdx=-1){
  const p=G.p,s=G.stage,vis=Math.min(p.st.length,startN(p)+s),extra=s-Math.max(0,p.st.length-startN(p));
  $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b>${esc(v)}</b></div>`
-  :`<div class="tile lock"><small>${esc(k)}</small><b>?</b></div>`).join('');
+  :`<div class="tile lock"><small>${esc(k)}</small><b>${LOCKSVG}Locked</b></div>`).join('')+(vis<p.st.length?'<p class="lockhint">Locked stats open one at a time when you guess wrong or press Next clue.</p>':'');
  const info=[];if(extra>=1)info.push(['Position',p.p],['Era',p.e]);if(extra>=2)info.push(['Team',p.t]);
  $('info').innerHTML=info.map(([k,v])=>`<span><em>${k}</em>${esc(v)}</span>`).join('');
  const ms=maxStage(p);
