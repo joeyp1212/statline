@@ -10,7 +10,7 @@ try{new Function(js)}catch(e){console.error('FAIL: script syntax:',e.message);pr
 const errs=[];
 const dStart=js.indexOf('const D=['),dEnd=js.indexOf('].map(([s,n,g,p,e,t,l,st,f])',dStart);
 const rows=eval(js.slice(dStart+'const D='.length,dEnd+1));
-const seen=new Set(),G={NBA:['G','F','C'],MLB:['H','P'],NFL:['QB','RB','WR','DEF']};
+const seen=new Set(),G={NBA:['G','F','C'],MLB:['H','P'],NFL:['QB','RB','WR','DEF'],NHL:['F','D','G'],Soccer:['FW','MF','DF','GK']};
 rows.forEach((r,i)=>{
  if(r.length!==9)errs.push(`player row ${i}: expected 9 fields, got ${r.length}`);
  const [s,n,g,p,e,t,l,st,f]=r;
@@ -35,6 +35,6 @@ prompts.forEach(([s,q,sc,a])=>{
   if(!(t>=1&&t<=6))errs.push(`prompt "${q}": bad tier for ${n}`);
   if(names.has(n))errs.push(`prompt "${q}": ${n} twice`);names.add(n)});
 });
-const daily={NBA:0,MLB:0,NFL:0};rows.forEach(r=>{if(String(r[7]).split('|').length>=4)daily[r[0]]++});
+const daily={NBA:0,MLB:0,NFL:0,NHL:0,Soccer:0};rows.forEach(r=>{if(String(r[7]).split('|').length>=4)daily[r[0]]++});
 if(errs.length){console.error('FAIL\n'+errs.join('\n'));process.exit(1)}
 console.log(`OK: ${rows.length} players (daily-eligible ${JSON.stringify(daily)}), ${prompts.length} Sleeper prompts`);

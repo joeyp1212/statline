@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statline: Guess the Player From Their Stats | Daily Sports Trivia</title>
-<meta name="description" content="A free daily sports trivia game. Name NBA, MLB and NFL players from their stat lines, keep your streak alive, and share your score. New puzzle every day.">
+<meta name="description" content="A free daily sports trivia game. Name NBA, NFL, MLB, NHL and soccer players from their stat lines, keep your streak alive, and share your score. New puzzle every day.">
 <meta name="theme-color" content="#0c0f14">
 <!-- If you add a custom domain, replace https://statline-yjk7.netlify.app with it (5 places) -->
 <link rel="canonical" href="https://statline-yjk7.netlify.app/">
@@ -34,7 +34,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(#ffffff0d 1px,transparent 1.4px);background-size:100% 100%,14px 14px;transition:background .4s}
-body[data-s=NBA]{--acc:#ff6a1a}body[data-s=MLB]{--acc:#3d8bff}body[data-s=NFL]{--acc:#1fd17a}body[data-s=DEEP]{--acc:#ff4d8d}
+body[data-s=NBA]{--acc:#ff6a1a}body[data-s=MLB]{--acc:#3d8bff}body[data-s=NFL]{--acc:#1fd17a}body[data-s=DEEP]{--acc:#ff4d8d}body[data-s=NHL]{--acc:#5ad1ff}body[data-s=Soccer]{--acc:#ffc53d}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:920px;margin:0 auto;padding:14px max(4vw,14px) 48px}
@@ -212,7 +212,7 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
     <div>
      <div class="kicker" id="dKick">Daily #1</div>
      <h1>Name today's five mystery players</h1>
-     <p>Five stat lines from NBA, MLB and NFL stars. Every wrong guess unlocks another clue, and fewer clues means more points. A new puzzle drops at midnight.</p>
+     <p>One mystery player from each of the NBA, NFL, MLB, NHL and world soccer. Every wrong guess unlocks another clue, and fewer clues means more points. A new puzzle drops at midnight.</p>
      <div id="dTodo" class="drow"><button class="big xl" id="playDaily">Play today's puzzle</button><span class="streak" id="hStreakTxt"></span></div>
      <div id="dDone" class="done hide">
       <div class="muted">Today's score</div><div class="final" id="dScore">0</div>
@@ -273,7 +273,7 @@ textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(
   <div class="nextup" id="eNext"></div>
  </section>
  </main>
- <div class="note" id="foot">Stats are regular-season figures, either career totals or one signature season, as labelled. "Current" means players active in the 2025 seasons. Sleeper rarity tiers are our own estimates.</div>
+ <div class="note" id="foot">Stats are regular-season or league figures, either career totals or one signature season or tournament, as labelled. "Current" means players active in the 2025 seasons. Sleeper rarity tiers are our own estimates.</div>
 </div>
 
 <div class="modal hide" id="mHelp" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
@@ -399,7 +399,48 @@ const D=[
 ["NFL","Reggie White","DEF","Defensive end","1985–2000","Eagles · Packers · Panthers","Career","Sacks:198|DPOY:2|Pro Bowls:13|Super Bowls:1","Known as 'The Minister of Defense.'"],
 ["NFL","Bruce Smith","DEF","Defensive end","1985–2003","Bills · Washington","Career","Sacks:200|DPOY:2|Pro Bowls:11","The NFL's official career sacks leader."],
 ["NFL","Lawrence Taylor","DEF","Linebacker","1981–1993","Giants","1986 season","Sacks:20.5|MVP:Yes|Super Bowl:Won","The last defensive player to win NFL MVP."],
-["NFL","Michael Strahan","DEF","Defensive end","1993–2007","Giants","2001 season","Sacks:22.5|DPOY:Yes","Set the single-season sack record that year."]
+["NFL","Michael Strahan","DEF","Defensive end","1993–2007","Giants","2001 season","Sacks:22.5|DPOY:Yes","Set the single-season sack record that year."],
+["NHL","Wayne Gretzky","F","Center","1979–1999","Oilers · Kings · Blues · Rangers","Career","Goals:894|Assists:1,963|Points:2,857|Hart Trophies:9|Stanley Cups:4","Has more career assists than any other player has total points."],
+["NHL","Mario Lemieux","F","Center","1984–2006","Penguins","Career","Goals:690|Points:1,723|Points/game:1.88|Hart Trophies:3|Stanley Cups:2","Came back from cancer treatment and won the scoring title the same season."],
+["NHL","Gordie Howe","F","Right wing","1946–1980","Red Wings · Whalers","Career","Goals:801|Points:1,850|Games:1,767|Hart Trophies:6|Stanley Cups:4","Played NHL games in five different decades."],
+["NHL","Bobby Orr","D","Defenseman","1966–1979","Bruins · Blackhawks","Career","Points:915|Norris Trophies:8|Hart Trophies:3|Stanley Cups:2|Games:657","The only defenseman to win the scoring title, and he did it twice."],
+["NHL","Jaromír Jágr","F","Right wing","1990–2018","Penguins · Rangers +7","Career","Points:1,921|Goals:766|Games:1,733|Stanley Cups:2","Second on the NHL's all-time points list."],
+["NHL","Mark Messier","F","Center","1979–2004","Oilers · Rangers · Canucks","Career","Points:1,887|Goals:694|Hart Trophies:2|Stanley Cups:6","Captained two different franchises to the Stanley Cup."],
+["NHL","Patrick Roy","G","Goaltender","1985–2003","Canadiens · Avalanche","Career","Wins:551|Save %:.910|Stanley Cups:4|Conn Smythes:3","The only player to win the Conn Smythe Trophy three times."],
+["NHL","Martin Brodeur","G","Goaltender","1991–2015","Devils · Blues","Career","Wins:691|Shutouts:125|Games:1,266|Stanley Cups:3","The NHL's all-time leader in wins and shutouts."],
+["NHL","Dominik Hašek","G","Goaltender","1990–2008","Blackhawks · Sabres · Red Wings · Senators","Career","Save %:.922|Vezina Trophies:6|Hart Trophies:2|Stanley Cups:2","The only goaltender to win the Hart Trophy twice."],
+["NHL","Nicklas Lidström","D","Defenseman","1991–2012","Red Wings","Career","Points:1,142|Norris Trophies:7|Games:1,564|Stanley Cups:4","The first European-born captain to win the Stanley Cup."],
+["NHL","Joe Sakic","F","Center","1988–2009","Nordiques · Avalanche","Career","Points:1,641|Goals:625|Hart Trophies:1|Stanley Cups:2","Spent his entire 20-season career with one franchise."],
+["NHL","Sidney Crosby","F","Center","2005–","Penguins","2006–07 season","Points:120|Goals:36|Assists:84|Art Ross:Yes|Hart Trophy:Yes","Won the scoring title at 19, the youngest ever in a major North American league."],
+["NHL","Alex Ovechkin","F","Left wing","2005–","Capitals","2007–08 season","Goals:65|Points:112|Hart Trophy:Yes|Rocket Richard:Yes","Passed Wayne Gretzky for the most goals in NHL history in April 2025."],
+["NHL","Connor McDavid","F","Center","2015–","Oilers","2022–23 season","Goals:64|Assists:89|Points:153|Hart Trophy:Yes","His 153 points were the most in a season since 1995–96."],
+["NHL","Nathan MacKinnon","F","Center","2013–","Avalanche","2023–24 season","Goals:51|Assists:89|Points:140|Hart Trophy:Yes","Won his first Hart Trophy that season."],
+["NHL","Nikita Kucherov","F","Right wing","2013–","Lightning","2023–24 season","Goals:44|Assists:100|Points:144|Art Ross:Yes","Led the NHL with 144 points."],
+["NHL","Auston Matthews","F","Center","2016–","Maple Leafs","2023–24 season","Goals:69|Points:107|Games:81|Rocket Richard:Yes","Scored the most goals in a season since 1995–96."],
+["NHL","Cale Makar","D","Defenseman","2019–","Avalanche","2021–22 season","Goals:28|Points:86|Norris Trophy:Yes|Conn Smythe:Yes","Won the Norris, the Conn Smythe and the Stanley Cup in one season."],
+["NHL","Leon Draisaitl","F","Center","2014–","Oilers","2019–20 season","Goals:43|Assists:67|Points:110|Hart Trophy:Yes","Won the Hart and Art Ross in a season cut short by the pandemic."],
+["NHL","Connor Bedard","F","Center","2023–","Blackhawks","2023–24 season","Goals:22|Assists:39|Points:61|Calder Trophy:Yes","The first overall pick in 2023 and Rookie of the Year at 18."],
+["Soccer","Pelé","FW","Forward","1956–1977","Santos · New York Cosmos","Career","World Cups:3|World Cup goals:12|Brazil goals:77|Brazil caps:92","The only player to win three World Cups."],
+["Soccer","Diego Maradona","MF","Attacking midfielder","1976–1997","Boca Juniors · Barcelona · Napoli +3","Career","Argentina caps:91|Argentina goals:34|Serie A titles:2|World Cups:1","Scored the 'Goal of the Century' at the 1986 World Cup."],
+["Soccer","Johan Cruyff","FW","Forward","1964–1984","Ajax · Barcelona · Feyenoord +3","Career","Ballon d'Or:3|European Cups:3|Netherlands goals:33|1974 WC Golden Ball:Yes","Gave his name to the 'Cruyff Turn'."],
+["Soccer","Zinedine Zidane","MF","Attacking midfielder","1989–2006","Juventus · Real Madrid","Career","Ballon d'Or:1|World Cups:1|WC final goals:3|Champions League:1","Scored twice in the 1998 World Cup final."],
+["Soccer","Ronaldo Nazário","FW","Striker","1993–2011","Inter · Real Madrid · Barcelona +4","Career","World Cups:2|World Cup goals:15|Brazil goals:62|Ballon d'Or:2","Scored both goals in the 2002 World Cup final."],
+["Soccer","Thierry Henry","FW","Striker","1994–2014","Arsenal · Barcelona · Juventus +3","Career","PL goals:175|PL Golden Boots:4|Arsenal goals:228|World Cups:1","Arsenal's all-time leading scorer."],
+["Soccer","Alan Shearer","FW","Striker","1988–2006","Newcastle · Blackburn · Southampton","Career","PL goals:260|PL Golden Boots:3|Newcastle goals:206|England goals:30","The Premier League's all-time leading scorer."],
+["Soccer","Miroslav Klose","FW","Striker","1998–2016","Bayern · Lazio · Werder Bremen +1","Career","World Cup goals:16|World Cup games:24|Germany goals:71|World Cups:1","Germany's all-time leading scorer."],
+["Soccer","Paolo Maldini","DF","Defender","1985–2009","AC Milan","Career","Serie A apps:647|European Cups:5|Serie A titles:7|Italy caps:126","Played his entire 25-season career for AC Milan."],
+["Soccer","Gianluigi Buffon","GK","Goalkeeper","1995–2023","Juventus · Parma · PSG","Career","Italy caps:176|Serie A titles:10|World Cups:1","Italy's most-capped player."],
+["Soccer","Ronaldinho","MF","Attacking midfielder","1998–2015","Barcelona · PSG · AC Milan +3","Career","Ballon d'Or:1|World Cups:1|Champions League:1|La Liga titles:2","Got a standing ovation from Real Madrid fans at the Bernabéu in 2005."],
+["Soccer","Lionel Messi","FW","Forward","2004–","Barcelona · PSG · Inter Miami","2011–12 season","Goals (all comps):73|La Liga goals:50|Champions League goals:14|Ballon d'Or 2012:Won","The most goals by one player in a European club season."],
+["Soccer","Cristiano Ronaldo","FW","Forward","2002–","Man United · Real Madrid · Juventus · Al Nassr","2014–15 season","La Liga goals:48|Goals (all comps):61|Golden Shoe:Yes|Ballon d'Or 2014:Won","Won the European Golden Shoe that season."],
+["Soccer","Erling Haaland","FW","Striker","2016–","Man City · Dortmund · Salzburg","2022–23 season","PL goals:36|Goals (all comps):52|Champions League goals:12|Treble:Yes","Set the Premier League record for goals in a season."],
+["Soccer","Mohamed Salah","FW","Forward","2010–","Liverpool · Roma · Chelsea +2","2024–25 season","PL goals:29|PL assists:18|PL title:Yes|PFA Player of the Year:Yes","Led the Premier League in both goals and assists."],
+["Soccer","Kylian Mbappé","FW","Forward","2015–","Real Madrid · PSG · Monaco","2024–25 season","La Liga goals:31|Golden Shoe:Yes|Pichichi:Yes","Won the European Golden Shoe in his first season in Spain."],
+["Soccer","Harry Kane","FW","Striker","2010–","Bayern · Tottenham","2023–24 season","Bundesliga goals:36|Goals (all comps):44|Golden Shoe:Yes","Set a Bundesliga record for goals by a debut-season player."],
+["Soccer","Kevin De Bruyne","MF","Midfielder","2008–","Man City · Wolfsburg · Chelsea","2019–20 season","PL assists:20|PL goals:13|Player of the Season:Yes","Tied the Premier League record for assists in a season."],
+["Soccer","Robert Lewandowski","FW","Striker","2006–","Bayern · Barcelona · Dortmund","2020–21 season","Bundesliga goals:41|Games:29|Golden Shoe:Yes|Bundesliga title:Yes","Broke Gerd Müller's 49-year-old Bundesliga record of 40 goals."],
+["Soccer","Jude Bellingham","MF","Midfielder","2019–","Real Madrid · Dortmund · Birmingham","2023–24 season","La Liga goals:19|La Liga title:Yes|Champions League:Won","Won La Liga and the Champions League in his first season in Spain."],
+["Soccer","Lamine Yamal","FW","Winger","2023–","Barcelona","Euro 2024","Goals:1|Assists:4|Euro title:Won|Young Player award:Yes","Won the Euros one day after his 17th birthday."]
 ].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
 
 /* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
@@ -430,7 +471,12 @@ const DC=[
 ["NFL","Name a player with 3+ Super Bowl MVP awards","Through Super Bowl LIX","Tom Brady:1|Joe Montana:2|Patrick Mahomes:2"],
 ["NFL","Name a defensive player who won AP NFL MVP","All-time","Lawrence Taylor:2|Alan Page:6"],
 ["NFL","Name a running back who won AP NFL MVP since 2000","Through the 2024 season","Adrian Peterson:2|LaDainian Tomlinson:2|Marshall Faulk:4|Shaun Alexander:4"],
-["NFL","Name a receiver with 22+ receiving TDs in a season","Through the 2024 season","Randy Moss:1|Jerry Rice:3"]
+["NFL","Name a receiver with 22+ receiving TDs in a season","Through the 2024 season","Randy Moss:1|Jerry Rice:3"],
+["NHL","Name a player with 3 or more Hart Trophies","Through the 2024–25 season","Wayne Gretzky:1|Alex Ovechkin:2|Connor McDavid:2|Mario Lemieux:2|Gordie Howe:3|Bobby Orr:3|Bobby Clarke:5|Eddie Shore:6|Howie Morenz:6"],
+["NHL","Name a goalie with 500+ career wins","Through the 2024–25 season","Martin Brodeur:1|Patrick Roy:2|Marc-André Fleury:3"],
+["NHL","Name a player with 10 or more Stanley Cups","All-time","Henri Richard:3|Jean Béliveau:4|Yvan Cournoyer:6"],
+["Soccer","Name a player who won the Ballon d'Or 3 or more times","Through the 2025 award","Lionel Messi:1|Cristiano Ronaldo:1|Johan Cruyff:3|Michel Platini:4|Marco van Basten:4"],
+["Soccer","Name a player with 200+ Premier League goals","Through the 2024–25 season","Alan Shearer:1|Harry Kane:1|Wayne Rooney:2"]
 ].map(([s,q,sc,a])=>({s,q,sc,a:a.split('|').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}));
 const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Scout pick',80],['One in a million',100]];
 
@@ -454,7 +500,7 @@ function today(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),
 function msToMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return m-d}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dailyDeck(n){
- const r=rng(n*7919+13),sp=shuf(['NBA','MLB','NFL',['NBA','MLB','NFL'][r()*3|0],['NBA','MLB','NFL'][r()*3|0]],r),used=new Set();
+ const r=rng(n*7919+13),sp=shuf(['NBA','MLB','NFL','NHL','Soccer'],r),used=new Set();
  return sp.map(s=>{const pool=D.filter(p=>p.s===s&&!used.has(p.n)&&p.st.length>=4);const p=pool[r()*pool.length|0];used.add(p.n);return p});
 }
 const dayRes=n=>ls.json('sl-day-'+n,null);
@@ -529,7 +575,7 @@ function drawHome(){
  $('hStreakTxt').innerHTML=st?`${FLAME}${st} day streak`:'';
  if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('')}
  const chips=(id,lab,list,cur,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
- chips('gLeague','League',[['Mixed','Mixed'],['NBA','NBA'],['MLB','MLB'],['NFL','NFL']],league,'league');
+ chips('gLeague','League',[['Mixed','Mixed'],['NBA','NBA'],['NFL','NFL'],['MLB','MLB'],['NHL','NHL'],['Soccer','Soccer']],league,'league');
  chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],era,'era');
  $('cards').innerHTML=MODES.map(([t,n,d,c])=>{const rec=+ls.get(recKey(t),0);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${n}</b><span>${d}</span><small>${rec?'Your record: '+rec.toLocaleString():'No record yet'}${t==='deep'?' · all eras':''}</small><i>Play</i></button>`}).join('');
  document.body.dataset.s='NBA';
