@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statline: Guess the Player From Their Stats | Daily Sports Trivia</title>
+<meta name="description" content="A free daily sports trivia game. Name NBA, MLB and NFL players from their stat lines, keep your streak alive, and share your score. New puzzle every day.">
+<meta name="theme-color" content="#0c0f14">
+<!-- After you buy a domain, replace https://YOUR-DOMAIN.com below with your real address -->
+<link rel="canonical" href="https://YOUR-DOMAIN.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://YOUR-DOMAIN.com/">
+<meta property="og:title" content="Statline: Guess the Player From Their Stats">
+<meta property="og:description" content="Five mystery stat lines every day. Fewer clues, more points. How many can you name?">
+<meta property="og:image" content="https://YOUR-DOMAIN.com/statline-share-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Statline: Guess the Player From Their Stats">
+<meta name="twitter:description" content="Five mystery stat lines every day. Fewer clues, more points.">
+<meta name="twitter:image" content="https://YOUR-DOMAIN.com/statline-share-1200x630.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%0A%3Cdefs%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.2%22%20result%3D%22b%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%0A%3Cpattern%20id%3D%22d%22%20width%3D%225%22%20height%3D%225%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Ccircle%20cx%3D%222.5%22%20cy%3D%222.5%22%20r%3D%22.55%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.09%22/%3E%3C/pattern%3E%0A%3ClinearGradient%20id%3D%22bgr%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231a2029%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230c0f14%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgr%29%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22url%28%23d%29%22/%3E%3Crect%20x%3D%222.5%22%20y%3D%222.5%22%20width%3D%2295%22%20height%3D%2295%22%20rx%3D%2221.5%22%20fill%3D%22none%22%20stroke%3D%22%232c3544%22/%3E%0A%3Cg%20filter%3D%22url%28%23g%29%22%3E%0A%3Crect%20x%3D%2220%22%20y%3D%2256%22%20width%3D%2216%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22%23ff6a1a%22/%3E%0A%3Crect%20x%3D%2242%22%20y%3D%2242%22%20width%3D%2216%22%20height%3D%2240%22%20rx%3D%224%22%20fill%3D%22%233d8bff%22/%3E%0A%3Crect%20x%3D%2264%22%20y%3D%2228%22%20width%3D%2216%22%20height%3D%2254%22%20rx%3D%224%22%20fill%3D%22%231fd17a%22/%3E%0A%3Cpolyline%20points%3D%2216%2C48%2028%2C44%2050%2C30%2072%2C16%2084%2C12%22%20fill%3D%22none%22%20stroke%3D%22%23f3f5f8%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2284%22%20cy%3D%2212%22%20r%3D%225%22%20fill%3D%22%23f3f5f8%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="statline-icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arena-night broadcast, fast, punchy, a little cocky
+   IDEA: the jumbotron stat graphic a network flashes before naming the player
+   PICTURE: an LED scoreboard panel holding the mystery stat line, clues unlocking one tile at a time
+   COLOUR and TYPE: arena dark in both themes; chalk white; per-sport glow (court orange, diamond blue, turf green); Barlow Condensed for numbers
+   LAYOUT: daily puzzle hero first, unlimited modes below; game = HUD, scoreboard, entry, reveal */
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141921;--panel2:#1b212b;--line:#262e3a;--ink:#f3f5f8;--mut:#93a0b3;--acc:#ff6a1a;--good:#22d38a;--bad:#ff4d5e;--r:14px;
+ --t1:#7d8899;--t2:#a9c1d9;--t3:#3d8bff;--t4:#22d38a;--t5:#ffb020;--t6:#ff4d8d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(#ffffff0d 1px,transparent 1.4px);background-size:100% 100%,14px 14px;transition:background .4s}
+body[data-s=NBA]{--acc:#ff6a1a}body[data-s=MLB]{--acc:#3d8bff}body[data-s=NFL]{--acc:#1fd17a}body[data-s=DEEP]{--acc:#ff4d8d}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:14px max(4vw,14px) 48px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font:800 30px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;min-height:44px}
+.logo svg{width:34px;height:34px;flex:none}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap}
+.hb{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:14px}
+.hb:hover{color:var(--ink)}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:#0c0f14;border-color:var(--ink)}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp>span{color:var(--mut);font-size:13px;margin-right:2px}
+
+/* home */
+.daily{position:relative;border-radius:24px;padding:clamp(22px,4vw,40px);background:linear-gradient(180deg,#171d27,#0f131a);border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px -30px #ff6a1a66}
+.daily::before{content:"";position:absolute;inset:0;background:radial-gradient(#ff6a1a2e 1px,transparent 1.5px);background-size:8px 8px;pointer-events:none;mask:linear-gradient(180deg,#000,transparent 80%)}
+.daily>*{position:relative}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--acc);font:700 18px/1 'Barlow Condensed',sans-serif;margin-bottom:12px}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blink 1.4s infinite}
+.daily h1{font:800 clamp(38px,6vw,58px)/1 'Barlow Condensed',sans-serif;margin:0 0 12px;text-wrap:balance}
+.daily p{color:var(--mut);margin:0 0 22px;font-size:17px;max-width:46ch}
+.drow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.streak{display:inline-flex;align-items:center;gap:6px;font:700 20px 'Barlow Condensed',sans-serif;color:var(--t5)}
+.streak svg{width:20px;height:20px}
+.muted{color:var(--mut);font-size:15px}
+.cdbox{font:700 20px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.done{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.done .final{font-size:clamp(56px,10vw,84px)}
+.practice{margin-top:30px}
+.practice h2{font:800 30px/1.1 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.practice>p{color:var(--mut);margin:0 0 14px}
+.filters{display:flex;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,border-color .15s}
+.mcard:hover{transform:translateY(-3px);border-color:var(--mc)}
+.mcard b{font:800 26px/1 'Barlow Condensed',sans-serif;color:var(--mc)}
+.mcard span{color:var(--mut);font-size:15px;flex:1}
+.mcard small{color:var(--mut);font-size:13px}
+.mcard i{font-style:normal;align-self:flex-start;margin-top:4px;padding:8px 14px;border-radius:10px;background:var(--mc);color:#0c0f14;font:800 17px/1 'Barlow Condensed',sans-serif}
+
+/* game */
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud small{display:block;color:var(--mut);font-size:13px}
+.hud b{font:700 26px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud .mult{color:var(--acc)}.lives{color:var(--bad);letter-spacing:3px}
+.timer{height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-bottom:14px}
+.timer span{display:block;height:100%;width:100%;background:var(--acc);box-shadow:0 0 14px var(--acc);transform-origin:left}
+.timer.low span{background:var(--bad);box-shadow:0 0 14px var(--bad)}
+.board{position:relative;border-radius:22px;padding:clamp(18px,3vw,30px);background:linear-gradient(180deg,#171d27,#0f131a);border:1px solid var(--line);box-shadow:0 0 0 1px #00000060 inset,0 30px 80px -30px color-mix(in srgb,var(--acc) 55%,transparent);overflow:hidden}
+.board::before{content:"";position:absolute;inset:0;background:radial-gradient(color-mix(in srgb,var(--acc) 18%,transparent) 1px,transparent 1.5px);background-size:8px 8px;opacity:.5;pointer-events:none;mask:linear-gradient(180deg,#000,transparent 75%)}
+.bhead{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:700 18px/1 'Barlow Condensed',sans-serif;padding:8px 12px;border-radius:9px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blink 1.4s infinite}
+.lbl{color:var(--mut);font-weight:600}
+.q{position:relative;font:700 clamp(22px,3.4vw,32px)/1.1 'Barlow Condensed',sans-serif;margin:0 0 16px;text-wrap:balance}
+.q.deep{font-size:clamp(30px,5vw,46px);margin:6px 0 10px}
+.dsub{position:relative;color:var(--mut);margin:0}
+.tiers{position:relative;display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.tiers i{font-style:normal;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+.stats{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:#0a0d12cc;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;animation:pop .45s backwards}
+.tile small{display:block;color:var(--mut);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{display:block;font:800 clamp(32px,5vw,46px)/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+.tile.lock{border-style:dashed;background:#0a0d1266}
+.tile.lock b{color:#3a4554;text-shadow:none}
+.tile.new{animation:flip .5s}
+.info{position:relative;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.info span{padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,#0a0d12);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);font-weight:600;font-size:15px}
+.info span em{font-style:normal;color:var(--mut);margin-right:6px}
+.dmsg{min-height:24px;margin:10px 2px 0;color:var(--mut);font-weight:600}
+.dmsg.bad{color:var(--bad)}
+.hints{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.hints>span{color:var(--mut);font-size:14px;margin-right:2px}
+.hint{min-height:44px;padding:0 14px;border-radius:11px;background:var(--panel);border:1px dashed #3a4554;font-weight:600;font-size:15px;text-align:left}
+.hint:disabled{cursor:default;border-style:solid;border-color:color-mix(in srgb,var(--acc) 50%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
+.hint em{font-style:normal;color:var(--mut);font-size:13px;margin-left:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{position:relative;min-height:64px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:10px 14px 10px 52px;text-align:left;font:700 clamp(20px,2.6vw,24px)/1.1 'Barlow Condensed',sans-serif;transition:transform .12s,border-color .12s,background .12s}
+.opt kbd{position:absolute;left:12px;top:50%;translate:0 -50%;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);color:var(--mut);font:600 14px Barlow,sans-serif}
+.opt:not(:disabled):hover{border-color:var(--acc);transform:translateY(-2px)}
+.opt:disabled{cursor:default;opacity:.45}
+.opt.ok{opacity:1;background:color-mix(in srgb,var(--good) 22%,var(--panel));border-color:var(--good)}
+.opt.no{opacity:1;background:color-mix(in srgb,var(--bad) 20%,var(--panel));border-color:var(--bad);animation:shake .35s}
+.typed{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.typed input{flex:1 1 240px;min-height:56px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font:700 22px 'Barlow Condensed',sans-serif}
+.typed input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.typed input:disabled{opacity:.5}
+.typed input.shake{animation:shake .35s;border-color:var(--bad)}
+.typed .big,.typed .ghost{min-height:56px}
+.sugg{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.sugg:empty{display:none}
+.sugg button{min-height:44px;padding:0 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font:700 19px 'Barlow Condensed',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.sugg button[aria-selected=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--panel));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent)}
+.sugg kbd{font:600 12px Barlow,sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.sugg .tip{flex-basis:100%;color:var(--mut);font-size:13px}
+.reveal{margin-top:14px;border-radius:var(--r);padding:16px 18px;background:var(--panel);border:1px solid var(--line);display:none;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;animation:pop .35s}
+.reveal.on{display:flex}
+.reveal>div{flex:1 1 320px}
+.reveal h3{margin:0;font:800 26px/1.1 'Barlow Condensed',sans-serif}
+.reveal h3 span{color:var(--good)}.reveal.miss h3 span{color:var(--bad)}
+.reveal p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+.reveal p.ac{color:var(--t5);font-weight:600}
+.alist{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.alist i{font-style:normal;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid currentColor}
+.alist i b{font-weight:600;color:var(--ink)}
+.alist i.me{background:currentColor}.alist i.me b{color:#0c0f14}
+.c1{color:var(--t1)}.c2{color:var(--t2)}.c3{color:var(--t3)}.c4{color:var(--t4)}.c5{color:var(--t5)}.c6{color:var(--t6)}
+.big{min-height:48px;padding:0 22px;border-radius:12px;background:var(--acc);color:#0c0f14;font:800 20px/1 'Barlow Condensed',sans-serif;box-shadow:0 0 24px color-mix(in srgb,var(--acc) 50%,transparent);white-space:nowrap}
+.big.xl{min-height:58px;padding:0 30px;font-size:24px}
+.ghost{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;white-space:nowrap}
+.float{position:fixed;left:50%;top:38%;translate:-50% 0;font:800 54px/1 'Barlow Condensed',sans-serif;color:var(--good);text-shadow:0 0 30px var(--good);pointer-events:none;animation:rise 1s forwards;z-index:9;white-space:nowrap}
+.screen{text-align:center;padding:clamp(20px,4vw,40px) 10px}
+.screen h1{font:800 clamp(40px,7vw,64px)/1 'Barlow Condensed',sans-serif;margin:0 0 12px;text-wrap:balance}
+.final{font:800 clamp(72px,14vw,120px)/1 'Barlow Condensed',sans-serif;color:var(--acc);text-shadow:0 0 40px color-mix(in srgb,var(--acc) 60%,transparent);font-variant-numeric:tabular-nums}
+.sumrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 22px}
+.sumrow div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}
+.sumrow small{display:block;color:var(--mut);font-size:13px}.sumrow b{font:700 26px 'Barlow Condensed',sans-serif}
+.dots{display:flex;justify-content:center;gap:6px;margin:0 0 20px;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:4px;background:var(--bad)}.dots i.y,.dots i.g0{background:var(--good)}.dots i.e{background:var(--panel2)}
+.dots i.g1{background:#c9d93a}.dots i.g2{background:var(--t5)}.dots i.g3{background:#ff8a3a}
+.dots i[class^=c]{background:currentColor}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.nextup{margin-top:22px;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;text-align:center;margin-top:34px;max-width:70ch;margin-inline:auto}
+.modal{position:fixed;inset:0;background:#05070acc;display:grid;place-items:center;padding:16px;z-index:20;animation:fade .2s}
+.modal>div{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px}
+.modal h2{font:800 32px/1 'Barlow Condensed',sans-serif;margin:0 0 12px}
+.modal h3{font:700 21px 'Barlow Condensed',sans-serif;margin:16px 0 4px}
+.modal p{margin:0 0 6px;color:var(--mut)}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 14px}
+.mstats div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.mstats b{display:block;font:800 30px/1 'Barlow Condensed',sans-serif}
+.mstats small{color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#0c0f14;font-weight:700;padding:10px 18px;border-radius:12px;z-index:30;animation:pop .25s}
+textarea.copybox{width:100%;min-height:110px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.4 Barlow,sans-serif;margin:10px 0}
+.hide{display:none!important}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes flip{from{opacity:0;transform:rotateX(80deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}20%{opacity:1}to{opacity:0;transform:translateY(-60px)}}
+@keyframes blink{50%{opacity:.3}}
+@media(max-width:700px){.dgrid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grp>span{width:100%}.hb{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="NBA">
+<div class="wrap">
+ <header>
+  <button class="logo" id="logo" aria-label="Statline home"><svg width="512" height="512" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="d" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".55" fill="#ffffff" opacity=".09"/></pattern>
+<linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2029"/><stop offset="1" stop-color="#0c0f14"/></linearGradient></defs>
+<rect x="2" y="2" width="96" height="96" rx="22" fill="url(#bgr)"/><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#d)"/><rect x="2.5" y="2.5" width="95" height="95" rx="21.5" fill="none" stroke="#2c3544"/>
+<g filter="url(#g)">
+<rect x="20" y="56" width="16" height="26" rx="4" fill="#ff6a1a"/>
+<rect x="42" y="42" width="16" height="40" rx="4" fill="#3d8bff"/>
+<rect x="64" y="28" width="16" height="54" rx="4" fill="#1fd17a"/>
+<polyline points="16,48 28,44 50,30 72,16 84,12" fill="none" stroke="#f3f5f8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="84" cy="12" r="5" fill="#f3f5f8"/></g></svg>STATLINE</button>
+  <div class="hbtns"><button class="hb" id="bHelp">How to play</button><button class="hb" id="bStats">Stats</button><button class="hb" id="bSound" aria-pressed="true">Sound on</button></div>
+ </header>
+
+ <main>
+ <section id="home">
+  <div class="daily">
+   <div class="dgrid">
+    <div>
+     <div class="kicker" id="dKick">Daily #1</div>
+     <h1>Name today's five mystery players</h1>
+     <p>Five stat lines from NBA, MLB and NFL stars. Every wrong guess unlocks another clue, and fewer clues means more points. A new puzzle drops at midnight.</p>
+     <div id="dTodo" class="drow"><button class="big xl" id="playDaily">Play today's puzzle</button><span class="streak" id="hStreakTxt"></span></div>
+     <div id="dDone" class="done hide">
+      <div class="muted">Today's score</div><div class="final" id="dScore">0</div>
+      <div class="dots" id="dDots" style="justify-content:flex-start;margin:0"></div>
+      <div class="drow"><button class="big" id="dShare">Share result</button><span class="muted">Next puzzle in <span class="cdbox cd">--:--:--</span></span></div>
+     </div>
+    </div>
+    <div class="preview" aria-hidden="true">
+     <div class="tile"><small>PPG</small><b>30.1</b></div><div class="tile"><small>Titles</small><b>6</b></div>
+     <div class="tile lock"><small>MVPs</small><b>?</b></div><div class="tile lock"><small>Team</small><b>?</b></div>
+    </div>
+   </div>
+  </div>
+
+  <section class="practice">
+   <h2>Unlimited play</h2>
+   <p>No waiting for tomorrow. Pick your league, your era and your mode.</p>
+   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="League"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div></div>
+   <div class="cards" id="cards"></div>
+  </section>
+ </section>
+
+ <section id="game" class="hide">
+  <div class="gtop"><button class="ghost" id="bHome">← Home</button><span class="muted" id="gMode"></span></div>
+  <div class="hud">
+   <div><small>Round</small><b id="hRound">1/10</b></div>
+   <div><small>Score</small><b id="hScore">0</b></div>
+   <div id="hStreakBox"><small>Streak</small><b id="hStreak">0</b></div>
+   <div><small id="hMultL">Multiplier</small><b class="mult" id="hMult">1×</b></div>
+   <div id="hLivesBox" class="hide"><small>Lives</small><b class="lives" id="hLives">●●●</b></div>
+  </div>
+  <div class="timer" id="timer"><span id="tbar"></span></div>
+  <div class="board">
+   <div class="bhead"><span class="badge" id="sport">NBA</span><span class="lbl" id="label">Career</span></div>
+   <h2 class="q" id="qText">Who put up these numbers?</h2>
+   <p class="dsub hide" id="dSub">Any correct answer scores. The rarer your pick, the more it's worth.</p>
+   <div class="stats" id="stats"></div>
+   <div class="info" id="info"></div>
+   <div class="tiers hide" id="tierKey"></div>
+  </div>
+  <div class="dmsg hide" id="dMsg"></div>
+  <div class="hints" id="hints"></div>
+  <div class="opts" id="opts"></div>
+  <form class="typed hide" id="typed"><input id="guess" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a player's name" aria-label="Player name"><button class="big" type="submit">Lock it in</button><button class="ghost hide" type="button" id="skip">Next clue</button><div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div></form>
+  <div class="reveal" id="reveal"><div><h3 id="rTitle"></h3><p class="ac hide" id="rAc"></p><p id="rFact"></p><div class="alist" id="rList"></div></div><button class="big" id="next">Next</button></div>
+ </section>
+
+ <section id="end" class="screen hide">
+  <h1 id="eTitle">Final score</h1>
+  <div class="final" id="eScore">0</div>
+  <div class="sumrow">
+   <div><small>Correct</small><b id="eCorrect">0/10</b></div>
+   <div><small id="eStreakL">Best streak</small><b id="eStreak">0</b></div>
+   <div><small id="eBestL">Your record</small><b id="eBest">0</b></div>
+  </div>
+  <div class="dots" id="eDots"></div>
+  <div class="acts"><button class="big" id="share">Share result</button><button class="ghost" id="again">Play again</button><button class="ghost" id="endHome">Home</button></div>
+  <div class="nextup" id="eNext"></div>
+ </section>
+ </main>
+ <div class="note" id="foot">Stats are regular-season figures, either career totals or one signature season, as labelled. "Current" means players active in the 2025 seasons. Sleeper rarity tiers are our own estimates.</div>
+</div>
+
+<div class="modal hide" id="mHelp" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
+ <h2 id="hT">How to play</h2>
+ <h3>Daily</h3><p>Five mystery players, the same for everyone. You start with two stats. Each wrong guess or "Next clue" unlocks another stat, then the position, era and team. Name him with fewer clues for more points (100 down to 10). Come back tomorrow to keep your streak.</p>
+ <h3>Classic</h3><p>Ten stat lines, four choices each, 20 seconds. Fast answers and streaks multiply your score. Hints cost 25 points.</p>
+ <h3>Hardcore</h3><p>Type the name, no choices or hints, 15 seconds, three lives, double points.</p>
+ <h3>Sleeper</h3><p>Open prompts like "Name a member of the 500 home run club." Any right answer scores, but obvious picks earn 10 and the rarest earn 100.</p>
+ <h3>Typing names</h3><p>Start typing and suggestions appear for that sport. Press Enter to take the highlighted one, or use the arrow keys to pick another.</p>
+ <div class="acts" style="margin-top:14px"><button class="big" data-close>Got it</button></div>
+</div></div>
+
+<div class="modal hide" id="mStats" role="dialog" aria-modal="true" aria-labelledby="sT"><div>
+ <h2 id="sT">Your stats</h2>
+ <div class="mstats" id="msGrid"></div>
+ <p id="msNote"></p>
+ <div class="acts" style="margin-top:10px"><button class="big" data-close>Close</button></div>
+</div></div>
+
+<div class="modal hide" id="mCopy" role="dialog" aria-modal="true"><div>
+ <h2>Copy your result</h2><p>Your browser blocked automatic copying. Select the text below and copy it.</p>
+ <textarea class="copybox" id="copyText" readonly></textarea>
+ <div class="acts"><button class="big" data-close>Done</button></div>
+</div></div>
+
+<script>
+{
+const D=[
+["NBA","Michael Jordan","G","Shooting guard","1984–2003","Bulls · Wizards","Career","Points:32,292|PPG:30.1|Rebounds:6,672|Assists:5,633|Titles:6|MVPs:5","Highest career scoring average in NBA history."],
+["NBA","Kareem Abdul-Jabbar","C","Center","1969–1989","Bucks · Lakers","Career","Points:38,387|PPG:24.6|Rebounds:17,440|Blocks:3,189|Titles:6|MVPs:6","Six MVP awards, still the most ever."],
+["NBA","Kobe Bryant","G","Shooting guard","1996–2016","Lakers","Career","Points:33,643|PPG:25.0|Rebounds:7,047|Assists:6,306|Titles:5|MVPs:1","Scored 81 points in one game in 2006."],
+["NBA","Magic Johnson","G","Point guard","1979–1991, 1996","Lakers","Career","Points:17,707|PPG:19.5|APG:11.2|Assists:10,141|Titles:5|MVPs:3","Won Finals MVP as a rookie, starting at center in the clinching game."],
+["NBA","Larry Bird","F","Small forward","1979–1992","Celtics","Career","Points:21,791|PPG:24.3|RPG:10.0|APG:6.3|Titles:3|MVPs:3","Won three straight MVPs from 1984 to 1986."],
+["NBA","Wilt Chamberlain","C","Center","1959–1973","Warriors · 76ers · Lakers","1961–62 season","PPG:50.4|RPG:25.7|MPG:48.5|100-pt games:1","Averaged more than 48 minutes a game that season, overtime included."],
+["NBA","Bill Russell","C","Center","1956–1969","Celtics","Career","Rebounds:21,620|RPG:22.5|PPG:15.1|Titles:11|MVPs:5","Won eleven championships in thirteen seasons."],
+["NBA","Tim Duncan","F","Power forward","1997–2016","Spurs","Career","Points:26,496|Rebounds:15,091|Blocks:3,020|PPG:19.0|Titles:5|MVPs:2","Played all 19 seasons for one franchise."],
+["NBA","Shaquille O'Neal","C","Center","1992–2011","Magic · Lakers · Heat +3","Career","Points:28,596|PPG:23.7|RPG:10.9|FG%:58.2|Titles:4|MVPs:1","Won three straight Finals MVPs, 2000 to 2002."],
+["NBA","Hakeem Olajuwon","C","Center","1984–2002","Rockets · Raptors","Career","Points:26,946|Rebounds:13,748|Blocks:3,830|Steals:2,162|Titles:2|MVPs:1","The NBA's all-time leader in blocked shots."],
+["NBA","Kevin Garnett","F","Power forward","1995–2016","Timberwolves · Celtics · Nets","Career","Points:26,071|Rebounds:14,662|Assists:5,445|Blocks:2,037|Titles:1|MVPs:1","Went straight from high school to the NBA in 1995."],
+["NBA","Dirk Nowitzki","F","Power forward","1998–2019","Mavericks","Career","Points:31,560|PPG:20.7|Rebounds:11,489|FT%:87.9|Titles:1|MVPs:1","Played 21 seasons for one team, an NBA record."],
+["NBA","Allen Iverson","G","Shooting guard","1996–2010","76ers · Nuggets +2","Career","Points:24,368|PPG:26.7|APG:6.2|SPG:2.2|Scoring titles:4|MVPs:1","Listed at six feet, the shortest player ever named MVP."],
+["NBA","Karl Malone","F","Power forward","1985–2004","Jazz · Lakers","Career","Points:36,928|PPG:25.0|Rebounds:14,968|FT made:9,787|Titles:0|MVPs:2","Made more free throws than anyone in NBA history."],
+["NBA","John Stockton","G","Point guard","1984–2003","Jazz","Career","Assists:15,806|Steals:3,265|APG:10.5|PPG:13.1|Titles:0|All-Stars:10","Holds the career records for both assists and steals."],
+["NBA","Stephen Curry","G","Point guard","2009–","Warriors","2015–16 season","PPG:30.1|3PM:402|3P%:45.4|FG%:50.4|FT%:90.8|MVP:Unanimous","The first unanimous MVP in NBA history."],
+["NBA","Russell Westbrook","G","Point guard","2008–","Thunder","2016–17 season","PPG:31.6|RPG:10.7|APG:10.4|Triple-dbls:42|MVP:Yes","Broke Oscar Robertson's single-season triple-double record."],
+["NBA","Nikola Jokić","C","Center","2015–","Nuggets","2021–22 season","PPG:27.1|RPG:13.8|APG:7.9|FG%:58.3|MVP:Yes","Drafted 41st overall in 2014."],
+["NBA","Giannis Antetokounmpo","F","Power forward","2013–","Bucks","2019–20 season","PPG:29.5|RPG:13.6|APG:5.6|MPG:30.4|Awards:MVP+DPOY","Won MVP and Defensive Player of the Year in the same season."],
+["NBA","Kevin Durant","F","Small forward","2007–","Thunder","2013–14 season","PPG:32.0|RPG:7.4|APG:5.5|FG%:50.3|MVP:Yes","Scored 25 or more points in 41 straight games that year."],
+["NBA","LeBron James","F","Small forward","2003–","Heat","2012–13 season","PPG:26.8|RPG:8.0|APG:7.3|FG%:56.5|MVP:Yes|Title:Yes","Fell one vote short of a unanimous MVP."],
+["NBA","Oscar Robertson","G","Point guard","1960–1974","Royals · Bucks","1961–62 season","PPG:30.8|RPG:12.5|APG:11.4|Triple-dbl avg:Yes","The first player to average a triple-double for a season."],
+["MLB","Babe Ruth","H","Right fielder","1914–1935","Red Sox · Yankees · Braves","Career","HR:714|AVG:.342|OPS:1.164|RBI:2,214|SLG:.690|Pitching W:94","His .690 career slugging is still the highest ever."],
+["MLB","Hank Aaron","H","Right fielder","1954–1976","Braves · Brewers","Career","HR:755|RBI:2,297|Hits:3,771|AVG:.305|Total bases:6,856|All-Stars:25","The all-time leader in RBI and total bases."],
+["MLB","Barry Bonds","H","Left fielder","1986–2007","Pirates · Giants","Career","HR:762|Walks:2,558|OPS:1.051|SB:514|AVG:.298|MVPs:7","Seven MVP awards. Nobody else has more than three."],
+["MLB","Willie Mays","H","Center fielder","1951–1973","Giants · Mets","Career","HR:660|Gold Gloves:12|SB:338|MVPs:2|All-Stars:24","Made 'The Catch' in the 1954 World Series."],
+["MLB","Ted Williams","H","Left fielder","1939–1960","Red Sox","Career","AVG:.344|OBP:.482|HR:521|Hits:2,654|Batting titles:6|1941 AVG:.406","Highest career on-base percentage in MLB history."],
+["MLB","Ty Cobb","H","Center fielder","1905–1928","Tigers · Athletics","Career","AVG:.366|Hits:4,189|SB:897|Triples:295","Highest career batting average in MLB history."],
+["MLB","Pete Rose","H","Utility (1B/OF/3B/2B)","1963–1986","Reds · Phillies · Expos","Career","Hits:4,256|Games:3,562|AVG:.303|Doubles:746|Runs:2,165|All-Stars:17","MLB's all-time hits leader."],
+["MLB","Lou Gehrig","H","First baseman","1923–1939","Yankees","Career","AVG:.340|HR:493|RBI:1,995|Straight games:2,130","Played 2,130 consecutive games."],
+["MLB","Rickey Henderson","H","Left fielder","1979–2003","Athletics · Yankees +7","Career","SB:1,406|Runs:2,295|Hits:3,055|HR:297|Leadoff HR:81","The all-time leader in stolen bases and runs scored."],
+["MLB","Derek Jeter","H","Shortstop","1995–2014","Yankees","Career","Hits:3,465|AVG:.310|HR:260|Runs:1,923|Titles:5|All-Stars:14","Sixth on the all-time hits list."],
+["MLB","Ken Griffey Jr.","H","Center fielder","1989–2010","Mariners · Reds · White Sox","Career","HR:630|RBI:1,836|Hits:2,781|Gold Gloves:10|All-Stars:13","Hit back-to-back home runs with his father in 1990."],
+["MLB","Albert Pujols","H","First baseman","2001–2022","Cardinals · Angels · Dodgers","Career","HR:703|RBI:2,218|Hits:3,384|AVG:.296|MVPs:3|Titles:2","The fourth player ever to reach 700 home runs."],
+["MLB","Aaron Judge","H","Right fielder","2016–","Yankees","2022 season","HR:62|RBI:131|AVG:.311|OPS:1.111|MVP:Yes","Set the American League single-season home run record."],
+["MLB","Shohei Ohtani","H","Designated hitter / pitcher","2018–","Angels · Dodgers","2024 season","HR:54|SB:59|RBI:130|AVG:.310|OPS:1.036|MVP:Yes","The first player with 50 homers and 50 steals in one season."],
+["MLB","Mike Trout","H","Center fielder","2011–","Angels","2012 season","AVG:.326|HR:30|SB:49|Runs:129|ROY:Yes","Rookie of the Year and MVP runner-up at age 20."],
+["MLB","Nolan Ryan","P","Starting pitcher","1966–1993","Mets · Angels · Astros · Rangers","Career","Strikeouts:5,714|Wins:324|No-hitters:7|ERA:3.19|Innings:5,386","Struck out 839 more batters than anyone else in history."],
+["MLB","Cy Young","P","Starting pitcher","1890–1911","Spiders · Red Sox +3","Career","Wins:511|Losses:316|Innings:7,356|Complete games:749|ERA:2.63","Baseball's award for the best pitcher is named after him."],
+["MLB","Randy Johnson","P","Starting pitcher","1988–2009","Mariners · Diamondbacks +4","Career","Wins:303|Strikeouts:4,875|ERA:3.29|Cy Youngs:5|Perfect games:1","Threw a perfect game at age 40."],
+["MLB","Pedro Martínez","P","Starting pitcher","1992–2009","Red Sox · Expos +3","2000 season","W–L:18–6|ERA:1.74|Strikeouts:284|WHIP:0.737|ERA+:291","His 291 ERA+ is the best single season of the live-ball era."],
+["MLB","Clayton Kershaw","P","Starting pitcher","2008–2025","Dodgers","2014 season","W–L:21–3|ERA:1.77|Strikeouts:239|WHIP:0.857|Awards:Cy+MVP","Threw a 15-strikeout no-hitter that June."],
+["MLB","Mariano Rivera","P","Relief pitcher","1995–2013","Yankees","Career","Saves:652|ERA:2.21|Postseason ERA:0.70|Titles:5|All-Stars:13","The first player elected unanimously to the Hall of Fame."],
+["MLB","Bob Gibson","P","Starting pitcher","1959–1975","Cardinals","1968 season","ERA:1.12|W–L:22–9|Shutouts:13|Strikeouts:268|Awards:Cy+MVP","His season helped push MLB to lower the pitcher's mound in 1969."],
+["MLB","Sandy Koufax","P","Starting pitcher","1955–1966","Dodgers","Career","Wins:165|ERA:2.76|Strikeouts:2,396|No-hitters:4|Cy Youngs:3","Retired at 30, at the peak of his career."],
+["NBA","Shai Gilgeous-Alexander","G","Point guard","2018–","Clippers · Thunder","2024–25 season","PPG:32.7|RPG:5.0|APG:6.4|FG%:51.9|MVP:Yes|Title:Yes","Won MVP, the scoring title and the championship in the same season."],
+["NBA","Luka Dončić","G","Point guard","2018–","Mavericks · Lakers","2023–24 season","PPG:33.9|RPG:9.2|APG:9.8|Scoring title:Yes","Led Dallas to the NBA Finals that June."],
+["NBA","Joel Embiid","C","Center","2016–","76ers","2022–23 season","PPG:33.1|RPG:10.2|APG:4.2|FG%:54.8|MVP:Yes","Won his second straight scoring title that year."],
+["NBA","Jayson Tatum","F","Small forward","2017–","Celtics","2023–24 season","PPG:26.9|RPG:8.1|APG:4.9|Title:Yes","Won his first championship that June."],
+["NBA","Anthony Edwards","G","Shooting guard","2020–","Timberwolves","2024–25 season","PPG:27.6|RPG:5.7|APG:4.5|3PM:320","Made 320 threes that season, the most in the league."],
+["NBA","Victor Wembanyama","C","Center","2023–","Spurs","2023–24 season","PPG:21.4|RPG:10.6|BPG:3.6|APG:3.9|ROY:Unanimous","A unanimous Rookie of the Year who also led the league in blocks."],
+["NBA","Damian Lillard","G","Point guard","2012–","Trail Blazers · Bucks","2022–23 season","PPG:32.2|APG:7.3|RPG:4.8|Single-game high:71","Scored 71 points in one game that February."],
+["NBA","James Harden","G","Shooting guard","2009–","Rockets · Nets +4","2018–19 season","PPG:36.1|APG:7.5|RPG:6.6|SPG:2.0|3PM:378","Scored 30 or more in 32 straight games that season."],
+["MLB","Mookie Betts","H","Right fielder","2014–","Red Sox · Dodgers","2018 season","AVG:.346|HR:32|SB:30|OPS:1.078|MVP:Yes","Won the batting title and the World Series that year."],
+["MLB","Bryce Harper","H","Right fielder","2012–","Nationals · Phillies","2015 season","AVG:.330|HR:42|OBP:.460|OPS:1.109|MVP:Unanimous","A unanimous MVP at age 22."],
+["MLB","Juan Soto","H","Right fielder","2018–","Nationals · Padres · Yankees · Mets","2024 season","HR:41|RBI:109|Walks:129|AVG:.288|OBP:.419","Signed a record $765 million contract that winter."],
+["MLB","Ronald Acuña Jr.","H","Right fielder","2018–","Braves","2023 season","AVG:.337|HR:41|SB:73|Runs:149|MVP:Unanimous","The first player with 40 homers and 70 steals in one season."],
+["MLB","Bobby Witt Jr.","H","Shortstop","2022–","Royals","2024 season","AVG:.332|Hits:211|HR:32|SB:31|Batting title:Yes","Won the AL batting title at age 24."],
+["MLB","Paul Skenes","P","Starting pitcher","2024–","Pirates","2024 season","W–L:11–3|ERA:1.96|Strikeouts:170|ROY:Yes","Started the All-Star Game as a rookie."],
+["MLB","Tarik Skubal","P","Starting pitcher","2020–","Tigers","2024 season","W–L:18–4|ERA:2.39|Strikeouts:228|Cy Young:Unanimous","Won the pitching Triple Crown."],
+["MLB","Gerrit Cole","P","Starting pitcher","2013–","Pirates · Astros · Yankees","2019 season","W–L:20–5|ERA:2.50|Strikeouts:326","His 326 strikeouts led the majors."],
+["MLB","Jacob deGrom","P","Starting pitcher","2014–","Mets · Rangers","2018 season","W–L:10–9|ERA:1.70|Strikeouts:269|Cy Young:Yes","Won the Cy Young despite a 10–9 record."],
+["MLB","Justin Verlander","P","Starting pitcher","2005–","Tigers · Astros +2","2011 season","W–L:24–5|ERA:2.40|Strikeouts:250|Awards:Cy+MVP","Won both the MVP and the Cy Young."],
+["NFL","Josh Allen","QB","Quarterback","2018–","Bills","2024 season","Pass yds:3,731|Pass TD:28|INT:6|Rush TD:12|MVP:Yes","Won his first MVP."],
+["NFL","Joe Burrow","QB","Quarterback","2020–","Bengals","2024 season","Pass yds:4,918|Pass TD:43|INT:9|Comp%:70.6","Led the NFL in passing yards and touchdowns."],
+["NFL","Saquon Barkley","RB","Running back","2018–","Giants · Eagles","2024 season","Rush yds:2,005|Rush TD:13|Yds/carry:5.8|OPOY:Yes","Hit 2,000 yards in his first year in Philadelphia, then won the Super Bowl."],
+["NFL","Christian McCaffrey","RB","Running back","2017–","Panthers · 49ers","2023 season","Rush yds:1,459|Scrimmage yds:2,023|Total TD:21|OPOY:Yes","Led the NFL with 21 total touchdowns."],
+["NFL","Ja'Marr Chase","WR","Wide receiver","2021–","Bengals","2024 season","Receptions:127|Rec yds:1,708|Rec TD:17","Won the receiving triple crown."],
+["NFL","Justin Jefferson","WR","Wide receiver","2020–","Vikings","2022 season","Receptions:128|Rec yds:1,809|Rec TD:8|OPOY:Yes","Named Offensive Player of the Year."],
+["NFL","Cooper Kupp","WR","Wide receiver","2017–","Rams · Seahawks","2021 season","Receptions:145|Rec yds:1,947|Rec TD:16|SB MVP:Yes","Won the receiving triple crown and Super Bowl MVP."],
+["NFL","Tyreek Hill","WR","Wide receiver","2016–","Chiefs · Dolphins","2023 season","Receptions:119|Rec yds:1,799|Rec TD:13","Led the league in receiving yards."],
+["NFL","Travis Kelce","WR","Tight end","2013–","Chiefs","2022 season","Receptions:110|Rec yds:1,338|Rec TD:12|Super Bowl:Won","Won his second Super Bowl that February."],
+["NFL","T.J. Watt","DEF","Outside linebacker","2017–","Steelers","2021 season","Sacks:22.5|Games:15|DPOY:Yes","Tied the single-season sack record."],
+["NFL","Myles Garrett","DEF","Defensive end","2017–","Browns","2023 season","Sacks:14|Forced fumbles:4|DPOY:Yes","Named Defensive Player of the Year."],
+["NFL","Tom Brady","QB","Quarterback","2000–2022","Patriots · Buccaneers","Career","Pass yds:89,214|Pass TD:649|Wins:251|Super Bowls:7|SB MVPs:5","Won more Super Bowls than any single franchise."],
+["NFL","Peyton Manning","QB","Quarterback","1998–2015","Colts · Broncos","2013 season","Pass yds:5,477|Pass TD:55|INT:10|Rating:115.1|MVP:Yes","Set the single-season records for passing yards and touchdowns."],
+["NFL","Joe Montana","QB","Quarterback","1979–1994","49ers · Chiefs","Career","Pass yds:40,551|Pass TD:273|Rating:92.3|Super Bowls:4|SB INTs:0","Threw zero interceptions across four Super Bowls."],
+["NFL","Dan Marino","QB","Quarterback","1983–1999","Dolphins","1984 season","Pass yds:5,084|Pass TD:48|Rating:108.9|MVP:Yes","The first quarterback to throw for 5,000 yards in a season."],
+["NFL","Brett Favre","QB","Quarterback","1991–2010","Falcons · Packers · Jets · Vikings","Career","Pass yds:71,838|Pass TD:508|INT:336|Straight starts:297|MVPs:3","Won three straight MVPs, 1995 to 1997."],
+["NFL","Patrick Mahomes","QB","Quarterback","2017–","Chiefs","2018 season","Pass yds:5,097|Pass TD:50|INT:12|Rating:113.8|MVP:Yes","Did it in his first full season as a starter."],
+["NFL","Lamar Jackson","QB","Quarterback","2018–","Ravens","2019 season","Pass TD:36|Rush yds:1,206|Pass yds:3,127|Rating:113.3|MVP:Unanimous","Set the single-season rushing record for a quarterback."],
+["NFL","Aaron Rodgers","QB","Quarterback","2005–","Packers","2011 season","Pass yds:4,643|Pass TD:45|INT:6|Rating:122.5|MVP:Yes","Led Green Bay to a 15–1 record."],
+["NFL","Drew Brees","QB","Quarterback","2001–2020","Chargers · Saints","Career","Pass yds:80,358|Pass TD:571|Comp%:67.7|Super Bowls:1","Retired as the NFL's career passing yards leader."],
+["NFL","Jerry Rice","WR","Wide receiver","1985–2004","49ers · Raiders · Seahawks","Career","Receptions:1,549|Rec yds:22,895|Rec TD:197|Total TD:208|Super Bowls:3","Has over 5,000 more receiving yards than anyone else."],
+["NFL","Randy Moss","WR","Wide receiver","1998–2012","Vikings · Patriots +3","2007 season","Receptions:98|Rec yds:1,493|Rec TD:23","Set the single-season record for receiving touchdowns."],
+["NFL","Calvin Johnson","WR","Wide receiver","2007–2015","Lions","2012 season","Receptions:122|Rec yds:1,964|Yds/game:122.8","Holds the single-season receiving yards record."],
+["NFL","Emmitt Smith","RB","Running back","1990–2004","Cowboys · Cardinals","Career","Rush yds:18,355|Rush TD:164|Carries:4,409|Super Bowls:3|MVPs:1","The NFL's all-time leading rusher."],
+["NFL","Walter Payton","RB","Running back","1975–1987","Bears","Career","Rush yds:16,726|Rush TD:110|Yds/carry:4.4|Super Bowls:1","Missed only one game in 13 seasons."],
+["NFL","Barry Sanders","RB","Running back","1989–1998","Lions","1997 season","Rush yds:2,053|Yds/carry:6.1|Rush TD:11|Co-MVP:Yes","Retired suddenly at 30, within reach of the career rushing record."],
+["NFL","Jim Brown","RB","Running back","1957–1965","Browns","Career","Rush yds:12,312|Rush TD:106|Yds/carry:5.2|Rush titles:8|MVPs:3","Led the league in rushing in eight of his nine seasons."],
+["NFL","LaDainian Tomlinson","RB","Running back","2001–2011","Chargers · Jets","2006 season","Rush yds:1,815|Rush TD:28|Total TD:31|MVP:Yes","His 31 total touchdowns set a single-season record."],
+["NFL","Adrian Peterson","RB","Running back","2007–2021","Vikings +5","2012 season","Rush yds:2,097|Rush TD:12|Yds/carry:6.0|MVP:Yes","Did it less than a year after tearing his ACL."],
+["NFL","Eric Dickerson","RB","Running back","1983–1993","Rams · Colts +2","1984 season","Rush yds:2,105|Rush TD:14|Yds/carry:5.6","Set the single-season rushing record that year."],
+["NFL","Derrick Henry","RB","Running back","2016–","Titans","2020 season","Rush yds:2,027|Rush TD:17|Yds/carry:5.4|Carries:378","The eighth player to reach 2,000 rushing yards in a season."],
+["NFL","Reggie White","DEF","Defensive end","1985–2000","Eagles · Packers · Panthers","Career","Sacks:198|DPOY:2|Pro Bowls:13|Super Bowls:1","Known as 'The Minister of Defense.'"],
+["NFL","Bruce Smith","DEF","Defensive end","1985–2003","Bills · Washington","Career","Sacks:200|DPOY:2|Pro Bowls:11","The NFL's official career sacks leader."],
+["NFL","Lawrence Taylor","DEF","Linebacker","1981–1993","Giants","1986 season","Sacks:20.5|MVP:Yes|Super Bowl:Won","The last defensive player to win NFL MVP."],
+["NFL","Michael Strahan","DEF","Defensive end","1993–2007","Giants","2001 season","Sacks:22.5|DPOY:Yes","Set the single-season sack record that year."]
+].map(([s,n,g,p,e,t,l,st,f])=>({s,n,g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
+
+/* ---------- Sleeper prompts: [league, prompt, scope, "Name:tier|..."]  tiers 1 (obvious) to 6 (rarest) ---------- */
+const DC=[
+["NBA","Name a player with 30,000+ career points","Through the 2024–25 season","LeBron James:1|Michael Jordan:1|Kobe Bryant:1|Kareem Abdul-Jabbar:2|Kevin Durant:3|Wilt Chamberlain:3|Dirk Nowitzki:4|Karl Malone:5"],
+["NBA","Name a player with 3 or more MVP awards","Through the 2024–25 season","Michael Jordan:1|LeBron James:1|Kareem Abdul-Jabbar:2|Nikola Jokić:2|Magic Johnson:3|Larry Bird:3|Wilt Chamberlain:4|Bill Russell:4|Moses Malone:6"],
+["NBA","Name a player with 3 or more Finals MVP awards","Through the 2025 Finals","Michael Jordan:1|LeBron James:1|Shaquille O'Neal:3|Tim Duncan:4|Magic Johnson:5"],
+["NBA","Name a player with 15,000+ career rebounds","All-time","Wilt Chamberlain:1|Bill Russell:2|Kareem Abdul-Jabbar:3|Tim Duncan:3|Moses Malone:5|Elvin Hayes:6"],
+["NBA","Name a player who averaged a triple-double for a full season","Through the 2024–25 season","Russell Westbrook:1|Oscar Robertson:2|Nikola Jokić:4"],
+["NBA","Name a player with 3,000+ career blocks","Blocks tracked since 1973–74","Hakeem Olajuwon:2|Kareem Abdul-Jabbar:3|Tim Duncan:3|Dikembe Mutombo:4|Mark Eaton:6"],
+["NBA","Name a player who won Rookie of the Year and MVP in the same season","All-time","Wilt Chamberlain:3|Wes Unseld:6"],
+["NBA","Name a player with a career scoring average of 30+ points","All-time","Michael Jordan:1|Wilt Chamberlain:3"],
+["MLB","Name a member of the 500 home run club","Through the 2025 season","Barry Bonds:1|Hank Aaron:1|Babe Ruth:1|Albert Pujols:2|Alex Rodriguez:2|Willie Mays:2|Ken Griffey Jr.:2|David Ortiz:3|Sammy Sosa:3|Mark McGwire:3|Mickey Mantle:3|Ted Williams:3|Manny Ramirez:4|Jim Thome:4|Frank Thomas:4|Reggie Jackson:4|Miguel Cabrera:4|Mike Schmidt:5|Frank Robinson:5|Harmon Killebrew:5|Rafael Palmeiro:5|Ernie Banks:5|Jimmie Foxx:5|Willie McCovey:5|Eddie Mathews:6|Mel Ott:6|Gary Sheffield:6|Eddie Murray:6"],
+["MLB","Name a pitcher with 300+ career wins","All-time","Cy Young:1|Nolan Ryan:1|Randy Johnson:2|Greg Maddux:2|Roger Clemens:2|Tom Glavine:3|Tom Seaver:3|Walter Johnson:3|Warren Spahn:4|Steve Carlton:4|Christy Mathewson:4|Phil Niekro:5|Gaylord Perry:5|Don Sutton:5|Lefty Grove:5|Early Wynn:5|Grover Cleveland Alexander:5|Eddie Plank:6|Kid Nichols:6|Pud Galvin:6|Tim Keefe:6|John Clarkson:6|Charles Radbourn:6|Mickey Welch:6"],
+["MLB","Name a pitcher with 4,000+ career strikeouts","All-time","Nolan Ryan:1|Randy Johnson:2|Roger Clemens:3|Steve Carlton:5"],
+["MLB","Name a player with a 60+ home run season","Through the 2025 season","Barry Bonds:1|Aaron Judge:1|Mark McGwire:2|Sammy Sosa:2|Roger Maris:2|Babe Ruth:2|Cal Raleigh:5"],
+["MLB","Name a player who hit .400 in a season since 1920","All-time","Ted Williams:1|Rogers Hornsby:3|Ty Cobb:3|George Sisler:5|Harry Heilmann:6|Bill Terry:6"],
+["MLB","Name a pitcher with 3 or more Cy Young awards","Through the 2024 season","Roger Clemens:1|Randy Johnson:2|Greg Maddux:2|Sandy Koufax:2|Clayton Kershaw:2|Pedro Martínez:3|Justin Verlander:3|Max Scherzer:3|Steve Carlton:4|Tom Seaver:4|Jim Palmer:5"],
+["MLB","Name a batting Triple Crown winner since 1950","Through the 2025 season","Miguel Cabrera:1|Mickey Mantle:2|Carl Yastrzemski:3|Frank Robinson:5"],
+["MLB","Name a player with 3,000 hits and 500 home runs","Through the 2025 season","Hank Aaron:1|Willie Mays:1|Albert Pujols:2|Alex Rodriguez:3|Miguel Cabrera:3|Eddie Murray:5|Rafael Palmeiro:5"],
+["MLB","Name a member of the 700 home run club","Through the 2025 season","Barry Bonds:1|Hank Aaron:1|Babe Ruth:2|Albert Pujols:4"],
+["NFL","Name a running back with a 2,000-yard rushing season","Through the 2024 season","Derrick Henry:1|Saquon Barkley:1|Adrian Peterson:2|Barry Sanders:2|Eric Dickerson:3|O.J. Simpson:3|Terrell Davis:4|Jamal Lewis:5|Chris Johnson:5"],
+["NFL","Name a quarterback with 500+ career touchdown passes","Through the 2024 season","Tom Brady:1|Peyton Manning:2|Drew Brees:2|Brett Favre:3|Aaron Rodgers:3"],
+["NFL","Name a quarterback who started and won 3+ Super Bowls","Through Super Bowl LIX","Tom Brady:1|Joe Montana:2|Patrick Mahomes:2|Terry Bradshaw:3|Troy Aikman:4"],
+["NFL","Name a player with a 20+ sack season","Sacks official since 1982, through the 2024 season","T.J. Watt:2|J.J. Watt:2|Michael Strahan:2|Lawrence Taylor:3|Reggie White:3|Jared Allen:4|DeMarcus Ware:4|Justin Houston:5|Derrick Thomas:5|Mark Gastineau:5|Chris Doleman:6"],
+["NFL","Name a quarterback with a 50+ touchdown pass season","Through the 2024 season","Peyton Manning:1|Tom Brady:2|Patrick Mahomes:2"],
+["NFL","Name a player with 15,000+ career rushing yards","Through the 2024 season","Emmitt Smith:1|Walter Payton:2|Barry Sanders:2|Frank Gore:4"],
+["NFL","Name a player with 3+ Super Bowl MVP awards","Through Super Bowl LIX","Tom Brady:1|Joe Montana:2|Patrick Mahomes:2"],
+["NFL","Name a defensive player who won AP NFL MVP","All-time","Lawrence Taylor:2|Alan Page:6"],
+["NFL","Name a running back who won AP NFL MVP since 2000","Through the 2024 season","Adrian Peterson:2|LaDainian Tomlinson:2|Marshall Faulk:4|Shaun Alexander:4"],
+["NFL","Name a receiver with 22+ receiving TDs in a season","Through the 2024 season","Randy Moss:1|Jerry Rice:3"]
+].map(([s,q,sc,a])=>({s,q,sc,a:a.split('|').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}));
+const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Scout pick',80],['One in a million',100]];
+
+/* ---------- helpers ---------- */
+const SITE_URL=''; // set to 'https://your-domain.com' after launch so shared results link back
+const $=id=>document.getElementById(id), LIVES=3;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ json(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const siteLink=()=>SITE_URL||(/^https?:/.test(location.href)?location.href.split('#')[0].split('?')[0]:'');
+let league=ls.get('sl-league','Mixed'), era=ls.get('sl-era','both'), sound=ls.get('sl-sound','1')==='1';
+let G=null, raf=0;
+const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper'},daily:{T:0,rounds:5,name:'Daily'}};
+const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
+
+/* ---------- daily ---------- */
+const EPOCH=Date.UTC(2026,10,28);
+function today(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)+1}
+function msToMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return m-d}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyDeck(n){
+ const r=rng(n*7919+13),sp=shuf(['NBA','MLB','NFL',['NBA','MLB','NFL'][r()*3|0],['NBA','MLB','NFL'][r()*3|0]],r),used=new Set();
+ return sp.map(s=>{const pool=D.filter(p=>p.s===s&&!used.has(p.n)&&p.st.length>=4);const p=pool[r()*pool.length|0];used.add(p.n);return p});
+}
+const dayRes=n=>ls.json('sl-day-'+n,null);
+const DS=()=>ls.json('sl-dstats',{played:0,streak:0,max:0,last:0,found:0,total:0,sum:0});
+function liveStreak(){const s=DS(),t=today();return s.last>=t-1?s.streak:0}
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(fs,dur=.12,type='sine',vol=.08){
+ if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*dur*.9;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)})}catch(e){}}
+const sfx={ok:()=>tone([660,880,1320],.11,'triangle'),bad:()=>tone([180,140],.16,'sawtooth',.05),clue:()=>tone([520],.08,'square',.04),win:()=>tone([523,659,784,1047],.13,'triangle')};
+function drawSound(){$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)}
+$('bSound').addEventListener('click',()=>{sound=!sound;ls.set('sl-sound',sound?'1':'0');drawSound();sfx.clue()});
+
+/* ---------- names: autocorrect + suggestions, per sport ---------- */
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii)\b\.?/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const ALIAS={"Shaquille O'Neal":['shaq'],"Magic Johnson":['magic'],"Calvin Johnson":['megatron'],"Kareem Abdul-Jabbar":['kareem','abdul jabbar'],"Giannis Antetokounmpo":['giannis','greek freak'],"Nikola Jokić":['joker'],"Babe Ruth":['bambino'],"Ken Griffey Jr.":['junior'],"Alex Rodriguez":['arod'],"David Ortiz":['big papi','papi'],"Frank Thomas":['big hurt'],"Grover Cleveland Alexander":['pete alexander'],"Charles Radbourn":['old hoss radbourn','hoss radbourn','radbourne'],"Ernie Banks":['mr cub'],"Victor Wembanyama":['wemby'],"Shai Gilgeous-Alexander":['sga'],"Christian McCaffrey":['cmc'],"Dikembe Mutombo":['deke'],"LaDainian Tomlinson":['ladainian'],"Cal Raleigh":['big dumper'],"Rogers Hornsby":['roger hornsby'],"O.J. Simpson":['juice'],"Carl Yastrzemski":['yaz']};
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const SPORT_NAMES={};
+D.forEach(p=>(SPORT_NAMES[p.s]??=new Set).add(p.n));
+DC.forEach(q=>q.a.forEach(([n])=>(SPORT_NAMES[q.s]??=new Set).add(n)));
+function buildForms(names){
+ const parts=names.map(n=>norm(n).split(' ')), cnt={};
+ const bump=k=>cnt[k]=(cnt[k]||0)+1;
+ parts.forEach(w=>{bump('L'+w[w.length-1]);if(w.length>1)bump('F'+w[0])});
+ return names.map((n,i)=>{const w=parts[i],f=[w.join('')];
+  const last=w[w.length-1];if(cnt['L'+last]===1)f.push(last);
+  if(w.length>1&&w[0].length>=4&&cnt['F'+w[0]]===1)f.push(w[0]);
+  (ALIAS[n]||[]).forEach(a=>f.push(norm(a).replace(/ /g,'')));
+  return{n,f}});
+}
+const FORMS_BY={};for(const s in SPORT_NAMES)FORMS_BY[s]=buildForms([...SPORT_NAMES[s]]);
+const formsFor=s=>FORMS_BY[s]||[];
+function closest(typed,sport){
+ const g=norm(typed).replace(/ /g,'');if(g.length<2)return null;
+ const sc={},pre=new Set();
+ for(const {n,f} of formsFor(sport))for(const x of f){
+  let s=x.length<5&&g!==x?1:lev(g,x)/Math.max(x.length,g.length);
+  if(g.length>=4&&x.startsWith(g)&&x!==g){pre.add(n);s=Math.min(s,.12+(x.length-g.length)*.01)}
+  if(s<(sc[n]??1))sc[n]=s;
+ }
+ if(pre.size>1)for(const n of pre)sc[n]=Math.max(sc[n],.5);
+ const r=Object.entries(sc).sort((a,b)=>a[1]-b[1]);
+ if(!r.length||r[0][1]>.36)return null;
+ if(r[1]&&r[1][1]-r[0][1]<.02&&r[0][1]>0)return null;
+ return r[0][0];
+}
+function suggest(typed,sport){
+ const g=norm(typed).replace(/ /g,'');if(g.length<3)return[];
+ const out=[];
+ formsFor(sport).forEach(({n,f})=>{
+  const w=norm(n).split(' '),forms=[...f,w[w.length-1]];
+  let s=1;
+  for(const x of forms){
+   let v=x.length<5&&g!==x?1:lev(g,x)/Math.max(x.length,g.length);
+   if(x.startsWith(g))v=Math.min(v,(x===g?0:.1)+(x.length-g.length)*.01);
+   s=Math.min(s,v);
+  }
+  if(s<=.36)out.push([n,s]);
+ });
+ return out.sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0])).slice(0,5).map(x=>x[0]);
+}
+
+/* ---------- home ---------- */
+const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.2-3.5C16.6 9 19 11.6 19 15a7 7 0 0 1-14 0c0-5 5-7 7-13z"/></svg>';
+const MODES=[['classic','Classic','Four choices, 20 seconds, streak multipliers. The warm-up.','#ff6a1a'],['hard','Hardcore','Type the name. No choices, no hints, three lives, double points.','#ff4d5e'],['deep','Sleeper','Name anyone who fits the prompt. The rarer your pick, the bigger the score.','#ff4d8d']];
+function drawHome(){
+ const n=today(),res=dayRes(n),st=liveStreak();
+ $('dKick').textContent=`Daily #${n}`;
+ $('dTodo').classList.toggle('hide',!!res);$('dDone').classList.toggle('hide',!res);
+ $('hStreakTxt').innerHTML=st?`${FLAME}${st} day streak`:'';
+ if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('')}
+ const chips=(id,lab,list,cur,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
+ chips('gLeague','League',[['Mixed','Mixed'],['NBA','NBA'],['MLB','MLB'],['NFL','NFL']],league,'league');
+ chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],era,'era');
+ $('cards').innerHTML=MODES.map(([t,n,d,c])=>{const rec=+ls.get(recKey(t),0);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${n}</b><span>${d}</span><small>${rec?'Your record: '+rec.toLocaleString():'No record yet'}${t==='deep'?' · all eras':''}</small><i>Play</i></button>`}).join('');
+ document.body.dataset.s='NBA';
+}
+document.querySelector('.filters').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;
+ if(c.dataset.k==='league'){league=c.dataset.v;ls.set('sl-league',league)}else{era=c.dataset.v;ls.set('sl-era',era)}drawHome()});
+$('cards').addEventListener('click',e=>{const c=e.target.closest('[data-mode]');if(c)startGame(c.dataset.mode)});
+$('playDaily').addEventListener('click',()=>startGame('daily'));
+$('dShare').addEventListener('click',()=>{const r=dayRes(today());if(r)share(dailyText(today(),r))});
+function goHome(){if(G){G.over=true;G.locked=true;cancelAnimationFrame(raf)}show('home');drawHome();scrollTo(0,0)}
+$('bHome').addEventListener('click',goHome);$('endHome').addEventListener('click',goHome);$('logo').addEventListener('click',goHome);
+function tickCd(){const ms=msToMidnight(),h=ms/36e5|0,m=ms/6e4%60|0,s=ms/1e3%60|0;const t=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');document.querySelectorAll('.cd').forEach(e=>e.textContent=t);
+ if(!$('home').classList.contains('hide')&&$('dKick').textContent!==`Daily #${today()}`)drawHome()}
+setInterval(tickCd,1000);
+
+/* ---------- modals ---------- */
+function openM(id){$(id).classList.remove('hide');$(id).querySelector('[data-close]').focus()}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.add('hide')}));
+$('bHelp').addEventListener('click',()=>openM('mHelp'));
+$('bStats').addEventListener('click',()=>{
+ const s=DS(),st=liveStreak();
+ $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%']].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+ const recs=['classic','hard','deep'].map(t=>[CFG[t].name,+ls.get(recKey(t),0)]).filter(x=>x[1]);
+ $('msNote').textContent=recs.length?`Records (${league}${era!=='both'?', '+era:''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
+ openM('mStats');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.add('hide'))});
+
+/* ---------- share ---------- */
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+async function share(text){
+ const url=siteLink(),full=url?`${text}\n${url}`:text;
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:full});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(full);toast('Result copied. Paste it anywhere.')}catch(e){$('copyText').value=full;openM('mCopy');$('copyText').select()}
+}
+const dot=r=>r==='x'?'<i></i>':`<i class="g${Math.min(3,Math.ceil(r/2))}"></i>`;
+const dEmoji=r=>r==='x'?'🟥':r===0?'🟩':r<=2?'🟨':'🟧';
+function dailyText(n,r){const st=liveStreak();return`Statline #${n}  ${r.score}/500\n${r.res.map(dEmoji).join('')}${st>1?`\n🔥 ${st} day streak`:''}`}
+
+/* ---------- game flow ---------- */
+function show(id){for(const s of['home','game','end'])$(s).classList.toggle('hide',s!==id)}
+
+function startGame(type){
+ cancelAnimationFrame(raf);
+ const c=CFG[type];let deck;
+ if(type==='daily'){const n=today();if(dayRes(n)){drawHome();return}deck=dailyDeck(n)}
+ else if(type==='deep')deck=shuf(DC.filter(q=>league==='Mixed'||q.s===league));
+ else deck=shuf(D.filter(p=>(league==='Mixed'||p.s===league)&&(era==='both'||(era==='current')===p.cur)));
+ deck=deck.slice(0,c.rounds);
+ G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today()};
+ $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${league}${type!=='deep'&&era!=='both'?' · '+(era==='current'?'Current':'Legends'):''}`;
+ show('game');scrollTo(0,0);round();
+}
+
+function round(){
+ const p=G.deck[G.i],t=G.type,deep=t==='deep',daily=t==='daily',typing=t!=='classic';
+ G.p=p;G.hints=0;G.locked=false;G.stage=0;
+ document.body.dataset.s=p.s;
+ $('sport').textContent=p.s+(t==='hard'?' · Hardcore':deep?' · Sleeper':daily?' · Daily':'');
+ $('label').textContent=deep?p.sc:p.l;
+ $('qText').textContent=deep?p.q:'Who put up these numbers?';$('qText').classList.toggle('deep',deep);
+ $('dSub').classList.toggle('hide',!deep);$('tierKey').classList.toggle('hide',!deep);$('stats').classList.toggle('hide',deep);
+ $('timer').classList.toggle('hide',daily);$('dMsg').classList.toggle('hide',!daily);$('skip').classList.toggle('hide',!daily);
+ $('hStreakBox').classList.toggle('hide',daily);
+ $('info').innerHTML='';
+ if(deep)$('tierKey').innerHTML=TIERS.map(([n,pt],i)=>`<i class="c${i+1}">${n} ${pt}</i>`).join('');
+ else if(daily)drawDaily(true);
+ else{$('stats').innerHTML=p.st.map(([k,v],i)=>`<div class="tile" style="animation-delay:${i*60}ms"><small>${esc(k)}</small><b data-v="${esc(v)}">${esc(v)}</b></div>`).join('');countUp()}
+ $('hints').classList.toggle('hide',typing);$('opts').classList.toggle('hide',typing);$('typed').classList.toggle('hide',!typing);
+ if(typing){SG=[];drawSugg();const g=$('guess');g.value='';g.disabled=false;g.placeholder=deep?'Type any player who fits':'Type the player\'s name';g.focus({preventScroll:true})}
+ else{
+  const same=D.filter(x=>x.s===p.s&&x.n!==p.n&&(era==='both'||(era==='current')===x.cur));
+  const pick=shuf(same.filter(x=>x.g===p.g)).concat(shuf(same.filter(x=>x.g!==p.g)));
+  const fill=pick.length>=3?pick:pick.concat(shuf(D.filter(x=>x.s===p.s&&x.n!==p.n&&!pick.includes(x))));
+  G.opts=shuf([p,...fill.slice(0,3)]);
+  $('opts').innerHTML=G.opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd>${esc(o.n)}</button>`).join('');
+  $('hints').innerHTML='<span>Hints (−25)</span>'+[['e','Era'],['p','Position'],['t','Team']].map(([k,l])=>`<button class="hint" data-h="${k}">${l}<em>reveal</em></button>`).join('');
+ }
+ $('reveal').className='reveal';
+ hud();if(!daily)timer();
+}
+
+/* daily: clue-by-clue */
+const startN=p=>p.st.length>=5?2:1;
+const maxStage=p=>Math.max(0,p.st.length-startN(p))+2;
+const dPts=s=>Math.max(10,100-20*s);
+function drawDaily(first,newIdx=-1){
+ const p=G.p,s=G.stage,vis=Math.min(p.st.length,startN(p)+s),extra=s-Math.max(0,p.st.length-startN(p));
+ $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b>${esc(v)}</b></div>`
+  :`<div class="tile lock"><small>${esc(k)}</small><b>?</b></div>`).join('');
+ const info=[];if(extra>=1)info.push(['Position',p.p],['Era',p.e]);if(extra>=2)info.push(['Team',p.t]);
+ $('info').innerHTML=info.map(([k,v])=>`<span><em>${k}</em>${esc(v)}</span>`).join('');
+ const ms=maxStage(p);
+ $('skip').textContent=s>=ms?'Give up':'Next clue';
+ if(first)$('dMsg').className='dmsg',$('dMsg').textContent=`Worth ${dPts(0)} points now. Each wrong guess or extra clue costs 20.`;
+ $('hMult').textContent=`${dPts(s)} pts`;
+}
+function nextClue(msg,bad){
+ const p=G.p,ms=maxStage(p);
+ if(G.stage>=ms){finishDaily(false);return}
+ G.stage++;sfx.clue();
+ const vis=Math.min(p.st.length,startN(p)+G.stage)-1;
+ drawDaily(false,G.stage<=p.st.length-startN(p)?vis:-1);
+ $('dMsg').className='dmsg'+(bad?' bad':'');$('dMsg').textContent=`${msg} ${G.stage>=ms?'Last clue. One more miss and he is revealed.':`Now worth ${dPts(G.stage)} points.`}`;
+ const g=$('guess');g.value='';SG=[];drawSugg();g.focus({preventScroll:true});
+}
+$('skip').addEventListener('click',()=>{if(!G||G.locked||G.type!=='daily')return;nextClue('New clue unlocked.',false)});
+function finishDaily(ok){
+ lock();const p=G.p;
+ if(ok){const pts=dPts(G.stage);G.score+=pts;G.correct++;G.res.push(G.stage);sfx.ok();pop('+'+pts)}else{G.res.push('x');sfx.bad()}
+ G.stage=99;drawDaily(false);$('dMsg').className='dmsg';$('dMsg').textContent='';
+ $('reveal').className='reveal on'+(ok?'':' miss');
+ $('rTitle').innerHTML=`<span>${ok?(G.res.at(-1)===0?'First clue!':'Got him'):'Revealed'}</span> · ${esc(p.n)}`;
+ $('rAc').classList.add('hide');$('rList').innerHTML='';
+ $('rFact').textContent=`${p.p}, ${p.t}, ${p.e}. ${p.f}`;
+ after();
+}
+
+function countUp(){
+ if(reduce)return;
+ for(const b of $('stats').querySelectorAll('b[data-v]')){
+  const v=b.dataset.v, m=v.match(/^(\.?)([\d,]*\.?\d+)$/);if(!m)continue;
+  const raw=m[2].replace(/,/g,''), target=parseFloat(raw), dec=(raw.split('.')[1]||'').length, comma=v.includes(','), lead=v.startsWith('.');
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/700),e=1-(1-k)**3,n=target*e;
+   let s=dec?n.toFixed(dec):Math.round(n).toString();if(comma)s=Number(s).toLocaleString('en-US');if(lead)s=s.replace(/^0/,'');
+   b.textContent=k<1?s:v;if(k<1&&b.isConnected)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+ }
+}
+
+function timer(){
+ cancelAnimationFrame(raf);const t0=performance.now(),T=G.T;G.left=T;
+ const bar=$('tbar'),wrap=$('timer');
+ const tick=t=>{if(G.locked)return;G.left=Math.max(0,T-(t-t0)/1000);
+  bar.style.transform=`scaleX(${G.left/T})`;wrap.classList.toggle('low',G.left<5);
+  if(G.left<=0)return timeout();raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);
+}
+
+const mult=()=>1+.25*Math.min(G.streak,4);
+function hud(){
+ const t=G.type;
+ $('hRound').textContent=`${Math.min(G.i+1,G.n)}/${G.n}`;$('hScore').textContent=G.score.toLocaleString();$('hStreak').textContent=G.streak;
+ $('hMultL').textContent=t==='deep'?'Best pick':t==='daily'?'This player':'Multiplier';
+ if(t==='deep')$('hMult').textContent=G.top?TIERS[G.top-1][0]:'—';
+ else if(t==='daily')$('hMult').textContent=G.locked?'—':`${dPts(G.stage)} pts`;
+ else $('hMult').textContent=mult().toFixed(2).replace(/\.?0+$/,'')+'×';
+ $('hLivesBox').classList.toggle('hide',t!=='hard');$('hLives').textContent='●'.repeat(Math.max(0,G.lives))+'○'.repeat(LIVES-Math.max(0,G.lives));
+}
+
+$('hints').addEventListener('click',e=>{
+ const h=e.target.closest('[data-h]');if(!h||h.disabled||G.locked)return;
+ G.hints++;h.disabled=true;h.textContent=({e:G.p.e,p:G.p.p,t:G.p.t})[h.dataset.h];sfx.clue();
+});
+$('opts').addEventListener('click',e=>{const o=e.target.closest('[data-i]');if(o&&!G.locked)pickOpt(+o.dataset.i)});
+
+let SG=[],SI=0;
+function drawSugg(){
+ const box=$('sugg');
+ if(!SG.length||!G||G.locked){box.innerHTML='';return}
+ box.innerHTML=SG.map((n,i)=>`<button type="button" role="option" data-n="${esc(n)}" aria-selected="${i===SI}">${esc(n)}${i===SI?'<kbd>Enter</kbd>':''}</button>`).join('')+(SG.length>1?'<span class="tip">Use the arrow keys or tap to pick a different player.</span>':'');
+}
+$('guess').addEventListener('input',()=>{SG=suggest($('guess').value,G.p.s);SI=0;drawSugg();$('guess').classList.remove('shake')});
+$('guess').addEventListener('keydown',e=>{
+ if(!SG.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowRight'&&e.target.selectionStart===e.target.value.length){SI=(SI+1)%SG.length;drawSugg();e.preventDefault()}
+ else if(e.key==='ArrowUp'){SI=(SI-1+SG.length)%SG.length;drawSugg();e.preventDefault()}
+ else if(e.key==='Escape'){SG=[];drawSugg()}
+});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)submitGuess(b.dataset.n,true)});
+$('typed').addEventListener('submit',e=>{
+ e.preventDefault();if(!G||G.locked)return;
+ if(SG.length)submitGuess(SG[SI],true);
+ else{const v=$('guess').value.trim();if(v)submitGuess(v,false)}
+});
+function submitGuess(v,picked){
+ if(!G||G.locked)return;
+ const name=picked?v:closest(v,G.p.s),typed=picked?'':v;
+ if(G.type==='daily'){
+  if(name===G.p.n){finishDaily(true);return}
+  const g=$('guess');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');sfx.bad();
+  nextClue(name?`Not ${name}.`:`Couldn't match "${v}" to one player.`,true);return;
+ }
+ lock();SG=[];drawSugg();if(picked)$('guess').value=v;
+ if(G.type==='deep'){const hit=name&&G.p.a.find(a=>a[0]===name);settleDeep(hit,typed,name)}
+ else settle(name===G.p.n,false,typed,name);
+}
+
+function lock(){G.locked=true;cancelAnimationFrame(raf);$('guess').disabled=true;SG=[];drawSugg()}
+function timeout(){if(G.locked)return;lock();
+ if(G.type==='deep')settleDeep(null,'',null,true);
+ else if(G.type==='hard')settle(false,true);
+ else{markOpts(-1);settle(false,true)}}
+function pickOpt(i){if(G.locked)return;lock();markOpts(i);settle(G.opts[i]===G.p,false)}
+function markOpts(i){$('opts').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(G.opts[k]===G.p)b.classList.add('ok');else if(k===i)b.classList.add('no')})}
+
+function acLine(typed,name){
+ const el=$('rAc');
+ if(!typed){el.classList.add('hide');return}
+ if(!name){el.textContent=`Couldn't match "${typed}" to one player. Try the full name.`;el.classList.remove('hide');return}
+ if(norm(typed).replace(/ /g,'')!==norm(name).replace(/ /g,'')){el.textContent=`Autocorrected "${typed}" to ${name}.`;el.classList.remove('hide')}
+ else el.classList.add('hide');
+}
+
+function settle(ok,isTimeout,typed,name){
+ if(ok){
+  const hard=G.type==='hard',base=hard?200:100,bonus=hard?100:50;
+  const pts=Math.round((Math.max(25,base-25*G.hints)+Math.round(G.left/G.T*bonus))*mult());
+  G.score+=pts;G.streak++;G.correct++;G.best=Math.max(G.best,G.streak);pop('+'+pts);sfx.ok();
+ }else{G.streak=0;if(G.type==='hard')G.lives--;sfx.bad()}
+ G.res.push(ok?'y':'');
+ $('reveal').className='reveal on'+(ok?'':' miss');
+ $('rTitle').innerHTML=`<span>${ok?'Correct':isTimeout?"Time's up":'Nope'}</span> · ${esc(G.p.n)}`;
+ acLine(typed,name);
+ $('rFact').textContent=`${G.p.p}, ${G.p.t}, ${G.p.e}. ${G.p.f}`;
+ $('rList').innerHTML='';
+ after();
+}
+
+function settleDeep(hit,typed,name,isTimeout){
+ const q=G.p;
+ if(hit){const [n,t]=hit,pts=TIERS[t-1][1];G.score+=pts;G.correct++;G.streak++;G.best=Math.max(G.best,G.streak);G.top=Math.max(G.top,t);G.res.push('c'+t);pop(`${TIERS[t-1][0]} +${pts}`);t>=5?sfx.win():sfx.ok()}
+ else{G.streak=0;G.res.push('');sfx.bad()}
+ $('reveal').className='reveal on'+(hit?'':' miss');
+ $('rTitle').innerHTML=hit?`<span class="c${hit[1]}" style="color:currentColor">${TIERS[hit[1]-1][0]} +${TIERS[hit[1]-1][1]}</span> · ${esc(hit[0])}`
+  :`<span>${isTimeout?"Time's up":'Not on the list'}</span>${name?' · '+esc(name):''}`;
+ acLine(typed,name);
+ const top=Math.max(...q.a.map(x=>x[1])),rarest=q.a.filter(a=>a[1]===top).map(a=>a[0]);
+ $('rFact').textContent=`${q.a.length} valid answers. Rarest: ${rarest.join(', ')}.`;
+ $('rList').innerHTML=q.a.slice().sort((a,b)=>b[1]-a[1]).map(([n,t])=>`<i class="c${t}${hit&&hit[0]===n?' me':''}"><b>${esc(n)}</b></i>`).join('');
+ after();
+}
+
+function after(){
+ const last=G.i+1>=G.n||(G.type==='hard'&&G.lives<=0);
+ $('next').textContent=last?'See results':'Next';
+ hud();$('next').focus({preventScroll:true});
+}
+
+function pop(t){if(reduce)return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+
+function next(){
+ if(!G||!G.locked||G.over)return;
+ G.i++;
+ if(G.i<G.n&&!(G.type==='hard'&&G.lives<=0))round();else end();
+}
+$('next').addEventListener('click',next);
+
+function end(){
+ G.over=true;cancelAnimationFrame(raf);
+ const t=G.type,deep=t==='deep',daily=t==='daily',out=t==='hard'&&G.lives<=0,ratio=G.correct/G.n;
+ let prev=0,rec=false;
+ if(daily){
+  const n=G.day,r={score:G.score,res:G.res};
+  if(!dayRes(n)){ls.put('sl-day-'+n,r);const s=DS();s.streak=s.last===n-1?s.streak+1:1;s.last=n;s.max=Math.max(s.max,s.streak);s.played++;s.found+=G.correct;s.total+=G.n;s.sum+=G.score;ls.put('sl-dstats',s)}
+ }else{const k=recKey(t);prev=+ls.get(k,0);rec=G.score>prev;if(rec)ls.set(k,G.score)}
+ if(rec&&prev||daily&&G.score>=400)sfx.win();
+ document.body.dataset.s=deep?'DEEP':'NBA';
+ $('eTitle').textContent=daily?(G.score>=400?'Front-office genius':G.score>=250?'Certified ball knower':G.score>0?'Rough day at the office':'Back to the film room')
+  :rec&&prev?'New record!':out?'Struck out':deep?(G.score>=450?'Scout of the year':G.score>=250?'Front office material':'Stick to the box scores'):ratio>=.8?'Hall of Famer':ratio>=.5?'Starter material':'Back to the film room';
+ $('eScore').textContent=G.score.toLocaleString();$('eCorrect').textContent=`${G.correct}/${G.n}`;
+ $('eStreakL').textContent=daily?'Day streak':deep?'Best pick':'Best streak';
+ $('eStreak').textContent=daily?liveStreak():deep?(G.top?TIERS[G.top-1][0]:'—'):G.best;
+ $('eBestL').textContent=daily?'Out of':'Your record';
+ $('eBest').textContent=daily?'500':Math.max(prev,G.score).toLocaleString();
+ $('eDots').innerHTML=daily?G.res.map(dot).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
+ $('again').textContent=daily?'Play Sleeper':'Play again';
+ $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
+ show('end');scrollTo(0,0);tickCd();
+}
+$('again').addEventListener('click',()=>startGame(G&&G.type==='daily'?'deep':G.type));
+$('end').addEventListener('click',e=>{if(e.target.id==='toDaily')startGame('daily')});
+$('share').addEventListener('click',()=>{
+ if(G.type==='daily'){share(dailyText(G.day,{score:G.score,res:G.res}));return}
+ const em={'':'🟥',y:'🟩',c1:'⬜',c2:'🟫',c3:'🟦',c4:'🟩',c5:'🟨',c6:'🟪'};
+ share(`Statline ${CFG[G.type].name} (${league}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
+});
+
+document.addEventListener('keydown',e=>{
+ if(!G||G.over||$('game').classList.contains('hide')||e.target.tagName==='INPUT'||!document.querySelector('.modal:not(.hide)')===false)return;
+ if(!G.locked&&G.type==='classic'&&e.key>='1'&&e.key<='4'){pickOpt(+e.key-1);e.preventDefault()}
+ else if(G.locked&&(e.key==='Enter'||e.key===' ')){next();e.preventDefault()}
+});
+drawSound();drawHome();tickCd();
+}
+</script>
+</body>
+</html>
