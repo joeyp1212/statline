@@ -70,6 +70,12 @@ for (const [re, what] of [[/\beval\s*\(/, 'eval()'], [/new\s+Function\s*\(/, 'ne
 
 // 5. External URLs the pages load
 const ALLOWED_HOSTS = ['guessthatstatline.com', 'gc.zgo.at', 'goatcounter.com', 'schema.org', 'www.goatcounter.com'];
+// Tip-jar link: must be validated in the game (https, approved tipping host) and open with rel=noopener noreferrer.
+if (app && !/TIP_HOSTS=\[/.test(app)) errs.push('app.js: tip link host validation (TIP_HOSTS) missing');
+for (const f of ['index.html']) { const p = path.join(pub, f); if (!fs.existsSync(p)) continue; for (const m of fs.readFileSync(p, 'utf8').matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) if (!/rel="[^"]*noopener[^"]*noreferrer/.test(m[0])) errs.push(`public/${f}: target=_blank link without rel="noopener noreferrer"`); }
+const gc = (app.match(/const GOATCOUNTER='([^']*)'/) || [])[1], tj = (app.match(/const TIPJAR='([^']*)'/) || [])[1];
+if (gc && !/^[a-z0-9-]{2,63}$/.test(gc)) errs.push('GOATCOUNTER must be a plain site code (letters, digits, dashes)');
+if (tj && !/^https:\/\/(www\.)?(ko-fi\.com|buymeacoffee\.com|paypal\.me|www\.paypal\.com)\/[A-Za-z0-9_\/.-]+$/.test(tj)) errs.push('TIPJAR must be a plain https link to ko-fi.com, buymeacoffee.com or paypal.me');
 for (const f of ['index.html', 'privacy.html', '404.html']) {
   const p = path.join(pub, f); if (!fs.existsSync(p)) continue;
   const h = fs.readFileSync(p, 'utf8');

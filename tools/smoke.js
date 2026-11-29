@@ -99,6 +99,8 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       }
     }
 
+    // Tip link stays hidden unless a valid tip-jar link is configured.
+    must(!/const TIPJAR='https/.test(appJs) ? $('eTip').classList.contains('hide') && $('fTip').classList.contains('hide') : !$('fTip').classList.contains('hide'), 'tip link visibility does not match the TIPJAR setting');
     // Suggestions appear for a common last name.
     click(d.querySelector('#gLeague [data-v="NBA"]')); click(d.querySelector('[data-mode="hard"]')); await wait(50);
     await type('johnson');

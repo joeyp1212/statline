@@ -16,7 +16,8 @@ const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Sc
 /* ---------- helpers ---------- */
 const SITE_URL='https://guessthatstatline.com';
 /* Analytics: put your GoatCounter code here (the part before .goatcounter.com) to switch on cookie-free visitor stats. Empty = off. */
-const GOATCOUNTER=''; // change if you add a custom domain
+const GOATCOUNTER=''; // GoatCounter site code (letters, digits, dashes), e.g. 'statline'; empty = no visitor counting
+const TIPJAR=''; // full https link to the owner's Ko-fi / Buy Me a Coffee / PayPal.me page; empty = no tip link
 const $=id=>document.getElementById(id), LIVES=3;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -30,8 +31,12 @@ const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Ha
 const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
 
 /* ---------- analytics (cookie-free GoatCounter; does nothing until GOATCOUNTER is set) ---------- */
-if(GOATCOUNTER&&/^https?:/.test(location.href)){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;document.head.appendChild(sc)}
-function track(name){try{if(GOATCOUNTER&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
+/* ---------- tip jar (shown only for a valid https link on an approved tipping site) ---------- */
+const TIP_HOSTS=['ko-fi.com','buymeacoffee.com','paypal.me','www.paypal.com'];
+const tipUrl=(()=>{try{const u=new URL(TIPJAR);const h=u.hostname.replace(/^www\.(?=ko-fi|buymeacoffee|paypal\.me)/,'');return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&TIP_HOSTS.includes(h)?u.href:''}catch(e){return''}})();
+if(tipUrl){document.querySelectorAll('.tipLink').forEach(a=>{a.href=tipUrl;a.addEventListener('click',()=>track('tip-click'))});document.getElementById('fTip').classList.remove('hide')}
+if(/^[a-z0-9-]{2,63}$/.test(GOATCOUNTER)&&/^https?:/.test(location.href)){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;document.head.appendChild(sc)}
+function track(name){try{if(/^[a-z0-9-]{2,63}$/.test(GOATCOUNTER)&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 
 /* ---------- daily ---------- */
 const EPOCH=Date.UTC(2026,10,28);
@@ -487,6 +492,7 @@ $('next').addEventListener('click',next);
 
 function end(){
  G.over=true;cancelAnimationFrame(raf);
+ $('eTip').classList.toggle('hide',!tipUrl);
  track('finish-'+G.type+(G.type==='daily'?'-'+(G.score>=400?'400plus':G.score>=250?'250plus':'under250'):''));
  const t=G.type,deep=t==='deep',daily=t==='daily',out=t==='hard'&&G.lives<=0,ratio=G.correct/G.n;
  let prev=0,rec=false;
