@@ -183,7 +183,7 @@
 ["NFL","Marshall Faulk","RB","Running back","1994–2005","Rams · Colts","Career","Rush yds:12,279|Rush TD:100|Receptions:767|Rec yds:6,875|OPOY awards:3|MVP:2000","Scored 26 touchdowns in 2000, an NFL single-season record at the time."],
 ["NFL","Deion Sanders","DEF","Cornerback","1989–2005","Falcons · Cowboys · 49ers +2","Career","Interceptions:53|INT return yds:1,331|INT return TD:9|Return TDs:19|Super Bowls:2|DPOY:1994","Also played Major League Baseball and appeared in a World Series."],
 ["NFL","Ed Reed","DEF","Safety","2002–2013","Ravens · Texans · Jets","Career","Interceptions:64|INT return TD:7|Pro Bowls:9|First-team All-Pro:5|DPOY:2004|Super Bowls:1","His 1,590 interception return yards are the most in NFL history."],
-["NHL","Guy Lafleur","F","Right wing","1971–1991","Canadiens · Nordiques · Rangers","Career","Stanley Cups:5|Art Ross Trophies:3|Hart Trophies:2|Straight 50-goal, 100-point seasons:6","Came out of retirement in 1988, the same year he entered the Hall of Fame."],
+["NHL","Guy Lafleur","F","Right wing","1971–1991","Canadiens · Rangers · Nordiques","Career","Stanley Cups:5|Art Ross Trophies:3|Hart Trophies:2|Straight 50-goal, 100-point seasons:6","Came out of retirement in 1988, the same year he entered the Hall of Fame."],
 ["NHL","Quinn Hughes","D","Defenseman","2019–","Canucks · Wild","2023–24 season","Goals:17|Assists:75|Points:92|Norris Trophy:Yes","Led all NHL defensemen in points in his first season as captain."],
 ["NHL","Igor Shesterkin","G","Goaltender","2020–","Rangers","2021–22 season","Wins:36|GAA:2.07|Save %:.935|Shutouts:6|Vezina Trophy:Yes","Led the NHL in both goals-against average and save percentage."],
 ["NHL","Artemi Panarin","F","Left wing","2015–","Rangers · Blue Jackets · Blackhawks · Kings","2023–24 season","Goals:49|Assists:71|Points:120|Games:82","Scored 120 points while playing in all 82 games."],
@@ -246,5 +246,15 @@
 ["MLB","Mike Schmidt","H","Third baseman","1972–1989","Phillies","Career","HR:548|RBI:1,595|AVG:.267|Gold Gloves:10|MVPs:3","Led the National League in home runs eight times."],
 ["MLB","Johnny Bench","H","Catcher","1967–1983","Reds","Career","HR:389|RBI:1,376|Gold Gloves:10|MVPs:2|All-Stars:14","Named World Series MVP in 1976."],
 ["MLB","Tom Seaver","P","Starting pitcher","1967–1986","Mets · Reds · White Sox · Red Sox","Career","Wins:311|ERA:2.86|Strikeouts:3,640|Cy Youngs:3","Struck out 10 straight batters to end a 1970 game."],
-["NFL","Micah Parsons","DEF","Linebacker","2021–","Cowboys · Packers","2021 season","Sacks:13|Forced fumbles:3|Tackles for loss:20|DROY:Yes","Traded in 2025 and signed what was then the richest non-quarterback contract in NFL history."]
+["NFL","Micah Parsons","DEF","Linebacker","2021–","Cowboys · Packers","2021 season","Sacks:13|Forced fumbles:3|Tackles for loss:20|DROY:Yes","Traded in 2025 and signed what was then the richest non-quarterback contract in NFL history."],
+["NFL","Nick Bosa","DEF","Defensive end","2019–","49ers","2022 season","Sacks:18.5|Tackles for loss:19|QB hits:48|DPOY:Yes","Led the NFL in sacks that season."],
+["NFL","Patrick Surtain II","DEF","Cornerback","2021–","Broncos","2024 season","Interceptions:4|Passes defended:11|Def TD:1|DPOY:Yes","Returned an interception 100 yards for a touchdown that season."],
+["NFL","Jahmyr Gibbs","RB","Running back","2023–","Lions","2024 season","Rush yds:1,412|Rush TD:16|Scrimmage yds:1,929|Total TD:20","Led the NFL in total touchdowns that season."],
+["NFL","Bijan Robinson","RB","Running back","2023–","Falcons","2024 season","Rush yds:1,456|Rush TD:14|Scrimmage yds:1,887|Yds/carry:4.8","Drafted eighth overall in 2023."],
+["NFL","Jalen Hurts","QB","Quarterback","2020–","Eagles","2022 season","Pass yds:3,701|Pass TD:22|Rush TD:13|Rating:101.5","Named Super Bowl MVP two seasons later."],
+["NFL","Amon-Ra St. Brown","WR","Wide receiver","2021–","Lions","2023 season","Receptions:119|Rec yds:1,515|Rec TD:10|First-team All-Pro:Yes","A fourth-round pick who became a first-team All-Pro."],
+["Soccer","Alisson","GK","Goalkeeper","2013–","Internacional · Roma · Liverpool","2018–19 season","League clean sheets:21|Goals conceded:22|League games:38|Champions League:Won","Scored a stoppage-time headed winner in a 2021 league match."],
+["Soccer","Thibaut Courtois","GK","Goalkeeper","2009–","Genk · Atlético Madrid · Chelsea · Real Madrid","2021–22 season","League games:36|League clean sheets:16|League titles:1|Champions League:Won|Final saves:9","Made nine saves in the 2022 Champions League final, the most in a final since at least 2003–04."],
+["Soccer","Achraf Hakimi","DF","Right-back","2017–","Real Madrid · Dortmund · Inter · PSG","2024–25 season","League goals:4|League assists:6|League games:24|Champions League:Won|Ligue 1:Won","Scored the opening goal in the 2025 Champions League final."],
+["Soccer","Rodri","MF","Defensive midfielder","2015–","Villarreal · Atlético Madrid · Man City · Barcelona","2023–24 season","League goals:8|League assists:9|League titles:1|Ballon d'Or:Yes","Scored the winning goal in the 2023 Champions League final."]
 ]
