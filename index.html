@@ -66,7 +66,7 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .hbtns{display:flex;gap:6px;flex-wrap:wrap}
 .hb{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:14px}
 .hb:hover{color:var(--ink)}
-.chip{min-height:40px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--mut)}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--mut)}
 .chip[aria-pressed=true]{background:var(--ink);color:#0c0f14;border-color:var(--ink)}
 .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .grp>span{color:var(--mut);font-size:13px;margin-right:2px}
@@ -318,8 +318,8 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 
   <section class="practice">
    <h2>Unlimited play</h2>
-   <p>No waiting for tomorrow. Pick your league, your era and your mode.</p>
-   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="League"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div></div>
+   <p>No waiting for tomorrow. Pick one league or mix several, then your era and your mode.</p>
+   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="Leagues: pick one or more"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div></div>
    <div class="cards" id="cards"></div>
   </section>
  </section>
@@ -421,13 +421,21 @@ const $=id=>document.getElementById(id), LIVES=3;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
- json(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ json(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+ /* saved lists and maps come back as the right shape or empty, so edited storage can't crash a mode */
+ arr(k){const v=this.json(k,[]);return Array.isArray(v)?v:[]},obj(k){const v=this.json(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const siteLink=()=>SITE_URL||(/^https?:/.test(location.href)?location.href.split('#')[0].split('?')[0]:'');
-let league=ls.get('sl-league','Mixed'), era=ls.get('sl-era','both'), sound=ls.get('sl-sound','1')==='1';
+/* leagues: 'Mixed' (all five) or one or more sports joined with '+' in this fixed order, e.g. 'NBA+NHL' */
+const SPORTS=['NBA','NFL','MLB','NHL','Soccer'],ERAS=['legends','current','both'];
+const cleanLeague=v=>{const a=String(v==null?'':v).split('+'),pick=SPORTS.filter(x=>a.includes(x));return pick.length&&pick.length<SPORTS.length?pick.join('+'):'Mixed'};
+const cleanEra=v=>ERAS.includes(v)?v:'both';
+let league=cleanLeague(ls.get('sl-league','Mixed')), era=cleanEra(ls.get('sl-era','both')), sound=ls.get('sl-sound','1')==='1';
 let G=null, raf=0;
 const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper'},daily:{T:0,rounds:5,name:'Daily'}};
 const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
+const inLeague=s=>league==='Mixed'||league.split('+').includes(s);
+const leagueName=()=>league.replace(/\+/g,' + ');
 
 /* ---------- analytics (cookie-free GoatCounter; does nothing until GOATCOUNTER is set) ---------- */
 if(GOATCOUNTER&&/^https?:/.test(location.href)){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;document.head.appendChild(sc)}
@@ -535,14 +543,20 @@ function drawHome(){
  {const sh=DS().shields;$('hStreakTxt').innerHTML=(st?`${FLAME}${int(st)} day streak`:'')+(sh?`<span class="shield" title="Streak shields: a missed day uses one instead of ending your streak">${SHIELD}${int(sh)}</span>`:'');}
  drawYday();
  if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('');$('dDots').setAttribute('aria-label',dotsLabel(res.res))}
- const chips=(id,lab,list,cur,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
- chips('gLeague','League',[['Mixed','Mixed'],['NBA','NBA'],['NFL','NFL'],['MLB','MLB'],['NHL','NHL'],['Soccer','Soccer']],league,'league');
- chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],era,'era');
- $('cards').innerHTML=MODES.map(([t,n,d,c])=>{const rec=+ls.get(recKey(t),0);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${n}</b><span>${d}</span><small>${rec?'Your record: '+rec.toLocaleString():'No record yet'}${t==='deep'?' · all eras':''}</small><i>Play</i></button>`}).join('');
+ const chips=(id,lab,list,on,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('');
+ chips('gLeague','Leagues',[['Mixed','Mixed'],...SPORTS.map(s=>[s,s])],v=>v==='Mixed'?league==='Mixed':league!=='Mixed'&&inLeague(v),'league');
+ chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],v=>era===v,'era');
+ $('cards').innerHTML=MODES.map(([t,n,d,c])=>{const rec=int(ls.get(recKey(t),0),1e7);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${n}</b><span>${d}</span><small>${rec?'Your record: '+rec.toLocaleString():'No record yet'}${t==='deep'?' · all eras':''}</small><i>Play</i></button>`}).join('');
  document.body.dataset.s='NBA';
 }
+/* league chips: Mixed plays all five; tapping a sport from Mixed picks just that sport, after that each tap adds or
+   removes one (none left or all five = Mixed). Focus stays on the tapped chip after the redraw for keyboard users. */
 document.querySelector('.filters').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;
- if(c.dataset.k==='league'){if(league!==c.dataset.v)softSport();league=c.dataset.v;ls.set('sl-league',league)}else{era=c.dataset.v;ls.set('sl-era',era)}drawHome()});
+ const k=c.dataset.k,v=c.dataset.v,had=document.activeElement===c;
+ if(k==='league'){let nl=v;if(v!=='Mixed'&&league!=='Mixed'){const set=new Set(league.split('+'));set.has(v)?set.delete(v):set.add(v);nl=[...set].join('+')}
+  nl=cleanLeague(nl);if(league!==nl)softSport();league=nl;ls.set('sl-league',league)}
+ else{era=cleanEra(v);ls.set('sl-era',era)}
+ drawHome();if(had){const f=[...document.querySelectorAll('.filters [data-k]')].find(b=>b.dataset.k===k&&b.dataset.v===v);if(f)f.focus()}});
 $('cards').addEventListener('click',e=>{const c=e.target.closest('[data-mode]');if(c)startGame(c.dataset.mode)});
 $('playDaily').addEventListener('click',()=>startGame('daily'));
 $('dShare').addEventListener('click',()=>{const r=dayRes(today());if(r)share(dailyText(today(),r))});
@@ -564,8 +578,8 @@ $('bHelp').addEventListener('click',()=>openM('mHelp'));
 $('bStats').addEventListener('click',()=>{
  const s=DS(),st=liveStreak();
  $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%']].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
- const recs=['classic','hard','deep'].map(t=>[CFG[t].name,+ls.get(recKey(t),0)]).filter(x=>x[1]);
- $('msNote').textContent=recs.length?`Records (${league}${era!=='both'?', '+era:''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
+ const recs=['classic','hard','deep'].map(t=>[CFG[t].name,int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
+ $('msNote').textContent=recs.length?`Records (${leagueName()}${era!=='both'?', '+era:''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
  drawBadges();openM('mStats');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(closeM)});
@@ -580,9 +594,9 @@ const BADGES=[['first_daily','Opening day','Finish your first daily puzzle'],['d
  ['streak_3','Hot streak','Play the daily 3 days in a row'],['streak_7','Iron man','Play the daily 7 days in a row'],['streak_30','Franchise player','Play the daily 30 days in a row'],
  ['classic_10','Clean sweep','Go 10 for 10 in Classic'],['hard_10','Hardcore legend','Go 10 for 10 in Hardcore'],['sleeper_6','One in a million','Name the rarest answer in Sleeper'],
  ['sleeper_400','Scout of the year','Score 400+ in a Sleeper game'],['all_sports','Five-tool fan','Name a player from all five sports'],['shield','Saved by the shield','Have a shield save your streak'],['sharer','Talk of the town','Share a result']];
-const myBadges=()=>ls.json('sl-badges',{});
+const myBadges=()=>ls.obj('sl-badges');
 function award(id){const b=myBadges();if(b[id])return;const def=BADGES.find(x=>x[0]===id);if(!def)return;b[id]=Date.now();ls.put('sl-badges',b);toast('Achievement unlocked: '+def[1],'ach');sfx.win()}
-function hitSport(s){const h=new Set(ls.json('sl-sportsHit',[]));h.add(s);ls.put('sl-sportsHit',[...h]);if(['NBA','NFL','MLB','NHL','Soccer'].every(x=>h.has(x)))award('all_sports')}
+function hitSport(s){const h=new Set(ls.arr('sl-sportsHit').filter(x=>SPORTS.includes(x)));h.add(s);ls.put('sl-sportsHit',[...h]);if(SPORTS.every(x=>h.has(x)))award('all_sports')}
 function drawBadges(){const b=myBadges(),got=BADGES.filter(x=>b[x[0]]).length;$('msBadgeCount').textContent=`${got}/${BADGES.length}`;
  $('msBadges').innerHTML=BADGES.map(([id,n,d],i)=>`<div class="bdg${b[id]?' got':''}"><i>${b[id]?'&#10003;':i+1}</i><div><b>${n}</b><small>${d}</small></div></div>`).join('')}
 
@@ -604,11 +618,11 @@ function cleanBackup(o){const out={},J=v=>{try{return typeof v==='string'?JSON.p
   else if(k==='sl-badges'){const r=J(v)||{},c={};for(const [id] of BADGES)if(r[id])c[id]=int(r[id],1e13)||1;val=JSON.stringify(c)}
   else if(k==='sl-sportsHit'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>['NBA','NFL','MLB','NHL','Soccer'].includes(x))):null}
   else if(k==='sl-seenP'||k==='sl-seenQ'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>typeof x==='string'&&x.length<160).slice(0,20000)):null}
-  else if(k==='sl-league')val=str(v,['Mixed','NBA','NFL','MLB','NHL','Soccer']);
-  else if(k==='sl-era')val=str(v,['legends','current','both']);
+  else if(k==='sl-league')val=typeof v==='string'?cleanLeague(v):null;
+  else if(k==='sl-era')val=str(v,ERAS);
   else if(k==='sl-sound'||k==='sl-hard')val=str(v,['0','1']);
   else if(k==='sl-type'||k==='sl-mode'||k==='sl-seen')val=typeof v==='string'&&v.length<20&&/^[\w-]+$/.test(v)?v:null;
-  else if(/^sl:(Mixed|NBA|NFL|MLB|NHL|Soccer):(legends|current|both|all):(classic|hard|deep)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
+  else if(/^sl:(Mixed|(?:NBA|NFL|MLB|NHL|Soccer)(?:\+(?:NBA|NFL|MLB|NHL|Soccer)){0,3}):(legends|current|both|all):(classic|hard|deep)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
   if(val!==null&&val!==undefined)out[k]=val}
  if(!Object.keys(out).length)throw 'That code had no Statline progress in it.';return out}
 const bkSay=(t,bad)=>{$('bkMsg').textContent=t;$('bkMsg').style.color=bad?'var(--bad)':'var(--good)'};
@@ -616,7 +630,7 @@ $('bkCopy').addEventListener('click',async()=>{const c=backupCode();try{await na
 $('bkOpen').addEventListener('click',()=>{$('bkBox').classList.remove('hide');$('bkText').value='';$('bkText').focus();bkSay('')});
 $('bkApply').addEventListener('click',()=>{try{const o=readBackup($('bkText').value);
  try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))old.push(k)}old.forEach(k=>localStorage.removeItem(k));for(const k in o)localStorage.setItem(k,o[k])}catch(e){throw 'This browser is blocking saved data, so the code cannot be restored here.'}
- league=ls.get('sl-league','Mixed');era=ls.get('sl-era','both');sound=ls.get('sl-sound','1')==='1';drawSound();drawHome();
+ league=cleanLeague(ls.get('sl-league','Mixed'));era=cleanEra(ls.get('sl-era','both'));sound=ls.get('sl-sound','1')==='1';drawSound();drawHome();
  $('bkBox').classList.add('hide');bkSay(`Progress restored: ${DS().played} dailies played, ${liveStreak()} day streak.`);$('bStats').click()}
  catch(err){bkSay(typeof err==='string'?err:'That code could not be read.',true)}});
 
@@ -673,8 +687,9 @@ function startGame(type){
  else{
   /* unlimited modes: show what this visitor hasn't seen yet first; reset once they've seen it all */
   const deep=type==='deep',sk=deep?'sl-seenQ':'sl-seenP',id=x=>deep?x.q:x.n;
-  const pool=deep?DC.filter(q=>league==='Mixed'||q.s===league):D.filter(p=>(league==='Mixed'||p.s===league)&&(era==='both'||(era==='current')===p.cur));
-  let seen=new Set(ls.json(sk,[]));
+  const pool=deep?DC.filter(q=>inLeague(q.s)):D.filter(p=>inLeague(p.s)&&(era==='both'||(era==='current')===p.cur));
+  if(!pool.length){toast('No players match those filters yet. Try another league or era.');return}
+  let seen=new Set(ls.arr(sk).filter(x=>typeof x==='string'));
   let fresh=pool.filter(x=>!seen.has(id(x)));
   if(fresh.length<Math.min(c.rounds,pool.length)){pool.forEach(x=>seen.delete(id(x)));fresh=pool}
   deck=shuf(fresh).slice(0,c.rounds);
@@ -683,7 +698,7 @@ function startGame(type){
  deck=deck.slice(0,c.rounds);
  track('start-'+type+(type==='daily'?'':'-'+league));
  G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today()};
- $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${league}${type!=='deep'&&era!=='both'?' · '+(era==='current'?'Current':'Legends'):''}`;
+ $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${leagueName()}${type!=='deep'&&era!=='both'?' · '+(era==='current'?'Current':'Legends'):''}`;
  show('game');scrollTo(0,0);round();
 }
 
@@ -898,7 +913,7 @@ function end(){
    s.last=n;s.max=Math.max(s.max,s.streak);s.played++;s.found+=G.correct;s.total+=G.n;s.sum+=G.score;ls.put('sl-dstats',s);
    award('first_daily');if(G.score>=400)award('daily_400');if(G.score>=500)award('daily_500');
    if(s.streak>=3)award('streak_3');if(s.streak>=7)award('streak_7');if(s.streak>=30)award('streak_30')}
- }else{const k=recKey(t);prev=+ls.get(k,0);rec=G.score>prev;if(rec)ls.set(k,G.score);
+ }else{const k=recKey(t);prev=int(ls.get(k,0),1e7);rec=G.score>prev;if(rec)ls.set(k,G.score);
   if(t==='classic'&&G.n>=10&&G.correct===G.n)award('classic_10');if(t==='hard'&&G.n>=10&&G.correct===G.n)award('hard_10');if(deep&&G.score>=400)award('sleeper_400')}
  if(rec&&prev||daily&&G.score>=400)sfx.win();
  document.body.dataset.s=deep?'DEEP':'NBA';
@@ -920,7 +935,7 @@ $('end').addEventListener('click',e=>{if(e.target.id==='toDaily')startGame('dail
 $('share').addEventListener('click',()=>{
  if(G.type==='daily'){share(dailyText(G.day,{score:G.score,res:G.res}));return}
  const em={'':'🟥',y:'🟩',c1:'⬜',c2:'🟫',c3:'🟦',c4:'🟩',c5:'🟨',c6:'🟪'};
- share(`Statline ${CFG[G.type].name} (${league}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
+ share(`Statline ${CFG[G.type].name} (${leagueName()}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
 });
 
 document.addEventListener('keydown',e=>{

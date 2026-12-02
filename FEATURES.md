@@ -18,7 +18,7 @@ The weekly feature run builds the **first unchecked item it can finish safely**,
 - [x] **Achievements**: badges saved per browser, such as "First 500 daily", "7-day streak", "Named a One in a million", "Hardcore perfect 10", shown in the Stats window, with a toast when earned.
 - [x] **Streak shield**: earn one shield per 7-day streak (max 2); a missed day uses a shield instead of resetting the streak. Show shields beside the streak.
 - [x] **Yesterday's answers**: on the home page after midnight, a small "Yesterday's five" reveal so returning players see what they missed.
-- [ ] **Sport pick for unlimited Classic/Hardcore**: let players choose several leagues at once (e.g. NBA + NHL) instead of one or Mixed.
+- [x] **Sport pick for unlimited Classic/Hardcore**: let players choose several leagues at once (e.g. NBA + NHL) instead of one or Mixed.
 - [ ] **Era filter by decade** for unlimited modes (80s, 90s, 2000s, 2010s, 2020s), derived from each player's era field.
 - [x] **Share card image**: generate a 1080x1080 PNG of today's result with a canvas (logo, score, colored grid) for Instagram and TikTok, with a Download button that works on phones.
 - [ ] **Weekly challenge**: a fixed 10-player Hardcore set that changes every Monday (seeded by week number), with its own record and share text.
@@ -31,6 +31,7 @@ The weekly feature run builds the **first unchecked item it can finish safely**,
 - [ ] **Accounts that sync streaks across devices.** **(needs owner)**
 
 ## Done
+- 2026-12-02: Multi-league pick for unlimited Classic, Hardcore and Sleeper (e.g. NBA + NHL; own records per mix; 44px league chips; focus kept on the tapped chip). Security: saved settings and lists are now shape-checked on load, so edited storage can't break a mode (smoke test with tampered storage added).
 - 2026-11-28: Data moved to data/*.json with a build step (lighter page, answers scrambled in the source); backup codes; accessibility pass (axe: zero issues); privacy page; analytics ready to switch on; live-site check and rollback for automated runs.
 - 2026-11-28: Achievements (13 badges), streak shields, Yesterday's five, and a 1080x1080 share image (built in chat, tested before release).
 - 2026-11-28: Subtle UI sounds and stadium background.

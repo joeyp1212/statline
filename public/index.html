@@ -66,7 +66,7 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .hbtns{display:flex;gap:6px;flex-wrap:wrap}
 .hb{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:14px}
 .hb:hover{color:var(--ink)}
-.chip{min-height:40px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--mut)}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--mut)}
 .chip[aria-pressed=true]{background:var(--ink);color:#0c0f14;border-color:var(--ink)}
 .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .grp>span{color:var(--mut);font-size:13px;margin-right:2px}
@@ -318,8 +318,8 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 
   <section class="practice">
    <h2>Unlimited play</h2>
-   <p>No waiting for tomorrow. Pick your league, your era and your mode.</p>
-   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="League"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div></div>
+   <p>No waiting for tomorrow. Pick one league or mix several, then your era and your mode.</p>
+   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="Leagues: pick one or more"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div></div>
    <div class="cards" id="cards"></div>
   </section>
  </section>
@@ -400,6 +400,6 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  <div class="acts"><button class="big" data-close>Done</button></div>
 </div></div>
 
-<script src="/app.js?v=c2f2090b8b32" defer></script>
+<script src="/app.js?v=320469db4b92" defer></script>
 </body>
 </html>

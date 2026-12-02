@@ -42,16 +42,21 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/Not implemented|Could not load/.test(String(e.message))) errors.push('jsdom: ' + e.message); });
 vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
 
-const dom = new JSDOM(html, {
+// seed: localStorage values to plant before the page runs (used to test tampered saved data).
+// fixedRandom: Math.random always 0, so Classic always puts the right answer on the last button.
+const makeDom = (seed, fixedRandom) => new JSDOM(html, {
   url: 'https://statline.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
   beforeParse(w) {
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.scrollTo = () => {};
     w.HTMLElement.prototype.scrollIntoView = () => {};
     w.addEventListener('error', e => errors.push('page error: ' + (e.error && e.error.stack || e.message)));
+    for (const [k, v] of Object.entries(seed || {})) w.localStorage.setItem(k, v);
+    if (fixedRandom) w.Math.random = () => 0;
   }
 });
-const w = dom.window, d = w.document;
+let dom = makeDom();
+let w = dom.window, d = w.document;
 const $ = id => d.getElementById(id);
 const visible = id => !$(id).classList.contains('hide');
 const click = el => { if (!el) throw new Error('missing element to click'); el.click(); };
@@ -99,6 +104,36 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       }
     }
 
+    // Several leagues at once: Mixed -> NBA -> add NHL plays only NBA and NHL players, and is saved.
+    {
+      const chip = v => d.querySelector(`#gLeague [data-v="${v}"]`);
+      const pressed = () => [...d.querySelectorAll('#gLeague [aria-pressed="true"]')].map(b => b.dataset.v).join(',');
+      click(chip('Mixed')); await wait(10); must(pressed() === 'Mixed', 'Mixed chip not selected');
+      click(chip('NBA')); await wait(10); must(pressed() === 'NBA', 'tapping a sport from Mixed should pick just that sport');
+      chip('NHL').focus(); click(chip('NHL')); await wait(10);
+      must(pressed() === 'NBA,NHL', `multi-league pick failed (pressed: ${pressed()})`);
+      must(d.activeElement && d.activeElement.dataset && d.activeElement.dataset.v === 'NHL', 'focus lost after tapping a league chip');
+      must(w.localStorage.getItem('sl-league') === 'NBA+NHL', 'multi-league pick not saved');
+      for (const mode of ['classic', 'hard', 'deep']) {
+        click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
+        must(visible('game'), `NBA+NHL/${mode} did not start`);
+        must(/NBA \+ NHL/.test($('gMode').textContent), `NBA+NHL/${mode} header does not name both leagues`);
+        for (let r = 0; r < (mode === 'deep' ? 7 : 10); r++) {
+          const sp = $('sport').textContent.split(' ')[0];
+          must(sp === 'NBA' || sp === 'NHL', `NBA+NHL/${mode} served a ${sp} question`);
+          if (mode === 'classic') click(d.querySelector('.opt')); else { await type('zzzz'); submit(); }
+          await wait(10);
+          if (visible('end') || $('next').textContent === 'See results') break;
+          click($('next')); await wait(10);
+        }
+        await home();
+      }
+      click(chip('NBA')); await wait(10); must(pressed() === 'NHL', 'removing a league failed');
+      click(chip('NHL')); await wait(10); must(pressed() === 'Mixed', 'removing the last league should go back to Mixed');
+      for (const v of ['NBA', 'NFL', 'MLB', 'NHL', 'Soccer']) click(chip(v));
+      await wait(10); must(pressed() === 'Mixed', 'picking all five leagues should show Mixed');
+    }
+
     // Suggestions appear for a common last name.
     click(d.querySelector('#gLeague [data-v="NBA"]')); click(d.querySelector('[data-mode="hard"]')); await wait(50);
     await type('johnson');
@@ -119,7 +154,7 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       const code = 'STATLINE1-' + w.btoa(unescape(encodeURIComponent(json))) + '.' + (h >>> 0).toString(36);
       click($('bStats')); click($('bkOpen')); $('bkText').value = code; click($('bkApply')); await wait(30);
       must(!d.querySelector('#hStreakTxt img, #msGrid img, #msGrid b b'), 'a crafted backup code injected HTML');
-      must(!/<img/i.test(w.localStorage.getItem('sl-dstats') || '') && w.localStorage.getItem('sl-league') !== '"><img src=x>', 'a crafted backup code was stored unsanitized');
+      must(!/<img/i.test(w.localStorage.getItem('sl-dstats') || '') && w.localStorage.getItem('sl-league') === 'Mixed', 'a crafted backup code was stored unsanitized');
       click($('mStats').querySelector('[data-close]'));
     }
 
@@ -140,8 +175,37 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       const bad = d.querySelectorAll('.pwned');
       must(bad.length === 0, `poisoned data became page elements in ${bad.length} place(s): ${[...bad].slice(0, 3).map(x => x.parentElement && (x.parentElement.id || x.parentElement.className)).join(', ')}`);
     }
+
+    // Security: hand-edited or corrupted saved data (wrong types, unknown league/era, huge numbers) must not
+    // crash any mode or reach the page. Fresh page with tampered storage; Classic answers are always correct.
+    {
+      const P = '"><img src=x class="pwned">';
+      dom = makeDom({ 'sl-league': 'NBA' + P, 'sl-era': P, 'sl-seenP': '{"a":1}', 'sl-seenQ': '7', 'sl-sportsHit': '{"x":1}',
+        'sl-badges': '"oops"', 'sl-dstats': '[1,2]', 'sl:Mixed:both:classic': '1e400', ['sl-day-1']: '{"score":"<b>","res":5}' }, true);
+      w = dom.window; d = w.document;
+      await wait(100);
+      must(d.documentElement.classList.contains('ready'), 'tampered storage stopped the page from starting');
+      must(d.querySelector('#gLeague [data-v="Mixed"]').getAttribute('aria-pressed') === 'true', 'an unknown saved league was not reset to Mixed');
+      must(d.querySelector('#gEra [data-v="both"]').getAttribute('aria-pressed') === 'true', 'an unknown saved era was not reset');
+      must(/10,000,000|No record/.test(d.querySelector('[data-mode="classic"] small').textContent), 'a saved record was not cleaned to a number');
+      for (const mode of ['classic', 'hard', 'deep']) {
+        click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
+        must(visible('game'), `${mode} did not start with tampered saved data`);
+        if (mode === 'classic') { const o = d.querySelectorAll('.opt'); click(o[o.length - 1]); }
+        else { await type('zzzz'); submit(); }
+        await wait(20);
+        must($('reveal').classList.contains('on'), `${mode} round did not resolve with tampered saved data`);
+        if (mode === 'classic') must(!$('reveal').classList.contains('miss'), 'test setup: Classic right answer was not on the last button');
+        await home();
+      }
+      const hit = JSON.parse(w.localStorage.getItem('sl-sportsHit'));
+      must(Array.isArray(hit) && hit.length === 1, 'sports-named list was not repaired');
+      click($('playDaily')); await wait(40); must(visible('game'), 'daily did not start with tampered saved data');
+      click($('bHome')); await wait(20); click($('bStats'));
+      must(d.querySelectorAll('.pwned').length === 0, 'tampered saved data became page elements');
+    }
   } catch (e) { errors.push(e.message); }
   if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, suggestions, modals, security)`);
+  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, suggestions, modals, security, tampered saved data)`);
   process.exit(0);
 })();
