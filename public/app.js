@@ -27,7 +27,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const siteLink=()=>SITE_URL||(/^https?:/.test(location.href)?location.href.split('#')[0].split('?')[0]:'');
 /* leagues: 'Mixed' (all five) or one or more sports joined with '+' in this fixed order, e.g. 'NBA+NHL' */
-const SPORTS=['NBA','NFL','MLB','NHL','Soccer'],ERAS=['legends','current','both'];
+const SPORTS=['NBA','NFL','MLB','NHL','Soccer'],DECADES=['1980s','1990s','2000s','2010s','2020s'],ERAS=['legends','current','both',...DECADES];
 const cleanLeague=v=>{const a=String(v==null?'':v).split('+'),pick=SPORTS.filter(x=>a.includes(x));return pick.length&&pick.length<SPORTS.length?pick.join('+'):'Mixed'};
 const cleanEra=v=>ERAS.includes(v)?v:'both';
 let league=cleanLeague(ls.get('sl-league','Mixed')), era=cleanEra(ls.get('sl-era','both')), sound=ls.get('sl-sound','1')==='1';
@@ -36,6 +36,17 @@ const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Ha
 const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
 const inLeague=s=>league==='Mixed'||league.split('+').includes(s);
 const leagueName=()=>league.replace(/\+/g,' + ');
+/* era filter for Classic and Hardcore: Legends, Current, Both, or one decade. A player counts for a decade if he played at
+   least two seasons in it (one, for a one-season career), read from his era field: '1984–2003', '2018–' (still active)
+   or several stints like '1979–1991, 1996'. Unreadable eras simply match no decade. */
+const NOW_Y=Math.min(2100,Math.max(2026,new Date().getFullYear()));
+function decadesOf(p){if(p._dec)return p._dec;
+ const segs=String(p.e).split(',').map(x=>x.trim().match(/^(\d{4})(\s*[–-]\s*(\d{4})?)?$/)).filter(Boolean).map(m=>{const a=+m[1];return[a,m[3]?+m[3]:m[2]?NOW_Y:a]});
+ const yrs=(lo,hi)=>segs.reduce((t,[a,b])=>t+Math.max(0,Math.min(b,hi)-Math.max(a,lo)+1),0),len=yrs(0,9999);
+ return p._dec=len?DECADES.filter(d=>{const y=+d.slice(0,4);return yrs(y,y+9)>=Math.min(2,len)}):[]}
+const inEra=p=>era==='both'||(era==='legends'?!p.cur:era==='current'?p.cur:decadesOf(p).includes(era));
+const decLabel=d=>d==='1980s'||d==='1990s'?d.slice(2):d;
+const eraName=()=>era==='legends'?'Legends':era==='current'?'Current':era==='both'?'':decLabel(era);
 
 /* ---------- analytics (cookie-free GoatCounter; does nothing until GOATCOUNTER is set) ---------- */
 if(GOATCOUNTER&&/^https?:/.test(location.href)){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;document.head.appendChild(sc)}
@@ -146,6 +157,7 @@ function drawHome(){
  const chips=(id,lab,list,on,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('');
  chips('gLeague','Leagues',[['Mixed','Mixed'],...SPORTS.map(s=>[s,s])],v=>v==='Mixed'?league==='Mixed':league!=='Mixed'&&inLeague(v),'league');
  chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],v=>era===v,'era');
+ chips('gDec','Decade',DECADES.map(d=>[d,decLabel(d)]),v=>era===v,'dec');
  $('cards').innerHTML=MODES.map(([t,n,d,c])=>{const rec=int(ls.get(recKey(t),0),1e7);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${n}</b><span>${d}</span><small>${rec?'Your record: '+rec.toLocaleString():'No record yet'}${t==='deep'?' · all eras':''}</small><i>Play</i></button>`}).join('');
  document.body.dataset.s='NBA';
 }
@@ -155,7 +167,7 @@ document.querySelector('.filters').addEventListener('click',e=>{const c=e.target
  const k=c.dataset.k,v=c.dataset.v,had=document.activeElement===c;
  if(k==='league'){let nl=v;if(v!=='Mixed'&&league!=='Mixed'){const set=new Set(league.split('+'));set.has(v)?set.delete(v):set.add(v);nl=[...set].join('+')}
   nl=cleanLeague(nl);if(league!==nl)softSport();league=nl;ls.set('sl-league',league)}
- else{era=cleanEra(v);ls.set('sl-era',era)}
+ else{era=cleanEra(k==='dec'&&era===v?'both':v);ls.set('sl-era',era)}
  drawHome();if(had){const f=[...document.querySelectorAll('.filters [data-k]')].find(b=>b.dataset.k===k&&b.dataset.v===v);if(f)f.focus()}});
 $('cards').addEventListener('click',e=>{const c=e.target.closest('[data-mode]');if(c)startGame(c.dataset.mode)});
 $('playDaily').addEventListener('click',()=>startGame('daily'));
@@ -179,7 +191,7 @@ $('bStats').addEventListener('click',()=>{
  const s=DS(),st=liveStreak();
  $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%']].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
  const recs=['classic','hard','deep'].map(t=>[CFG[t].name,int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
- $('msNote').textContent=recs.length?`Records (${leagueName()}${era!=='both'?', '+era:''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
+ $('msNote').textContent=recs.length?`Records (${leagueName()}${era!=='both'?', '+eraName():''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
  drawBadges();openM('mStats');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(closeM)});
@@ -201,20 +213,22 @@ function drawBadges(){const b=myBadges(),got=BADGES.filter(x=>b[x[0]]).length;$(
  $('msBadges').innerHTML=BADGES.map(([id,n,d],i)=>`<div class="bdg${b[id]?' got':''}"><i>${b[id]?'&#10003;':i+1}</i><div><b>${n}</b><small>${d}</small></div></div>`).join('')}
 
 /* ---------- backup codes: every sl-* setting and progress key, packed into one copyable code ---------- */
-const BK_PREFIX='STATLINE1-';
+const BK_PREFIX='STATLINE1-',BK_MAX=1500000; /* a real code is a few KB; anything this long is not one and could fill storage */
 function backupCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
  const json=JSON.stringify(o);let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
  return BK_PREFIX+btoa(unescape(encodeURIComponent(json)))+'.'+(h>>>0).toString(36)}
-function readBackup(code){code=String(code||'').trim().replace(/\s+/g,'');if(!code.startsWith(BK_PREFIX))throw 'That is not a Statline backup code.';
+function readBackup(code){code=String(code||'');if(code.length>BK_MAX*2)throw 'That code is too long to be a Statline backup code.';
+ code=code.trim().replace(/\s+/g,'');if(code.length>BK_MAX)throw 'That code is too long to be a Statline backup code.';if(!code.startsWith(BK_PREFIX))throw 'That is not a Statline backup code.';
  const [b,sum]=code.slice(BK_PREFIX.length).split('.');let json;try{json=decodeURIComponent(escape(atob(b)))}catch(e){throw 'That code is incomplete. Copy the whole thing and try again.'}
  let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;if((h>>>0).toString(36)!==sum)throw 'That code is incomplete or was changed. Copy the whole thing and try again.';
  let o;try{o=JSON.parse(json)}catch(e){throw 'That code could not be read.'}if(!o||typeof o!=='object'||Array.isArray(o))throw 'That code could not be read.';
  return cleanBackup(o)}
-/* keep only keys the game uses, rebuilt as safe values, so a crafted code can't smuggle anything in */
-function cleanBackup(o){const out={},J=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null}},str=(v,list)=>list.includes(v)?v:null;
+/* keep only keys the game uses, rebuilt as safe values, so a crafted code can't smuggle anything in. Daily results and the
+   last-played day can't be later than tomorrow (one day of slack for time zones), so a code can't lock future dailies. */
+function cleanBackup(o){const maxDay=today()+1,out={},J=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null}},str=(v,list)=>list.includes(v)?v:null;
  for(const [k,v] of Object.entries(o)){let val=null;
-  if(k==='sl-dstats'){const r=J(v)||{},c={};for(const f of ['played','streak','max','last','found','total','sum'])c[f]=int(r[f]);c.shields=int(r.shields,2);val=JSON.stringify(c)}
-  else if(/^sl-day-\d{1,5}$/.test(k)){const r=cleanRes(J(v));val=r&&JSON.stringify(r)}
+  if(k==='sl-dstats'){const r=J(v)||{},c={};for(const f of ['played','streak','max','last','found','total','sum'])c[f]=int(r[f]);c.shields=int(r.shields,2);c.last=int(r.last,maxDay);val=JSON.stringify(c)}
+  else if(/^sl-day-\d{1,5}$/.test(k)){const r=+k.slice(7)<=maxDay&&cleanRes(J(v));val=r?JSON.stringify(r):null}
   else if(k==='sl-badges'){const r=J(v)||{},c={};for(const [id] of BADGES)if(r[id])c[id]=int(r[id],1e13)||1;val=JSON.stringify(c)}
   else if(k==='sl-sportsHit'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>['NBA','NFL','MLB','NHL','Soccer'].includes(x))):null}
   else if(k==='sl-seenP'||k==='sl-seenQ'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>typeof x==='string'&&x.length<160).slice(0,20000)):null}
@@ -222,14 +236,18 @@ function cleanBackup(o){const out={},J=v=>{try{return typeof v==='string'?JSON.p
   else if(k==='sl-era')val=str(v,ERAS);
   else if(k==='sl-sound'||k==='sl-hard')val=str(v,['0','1']);
   else if(k==='sl-type'||k==='sl-mode'||k==='sl-seen')val=typeof v==='string'&&v.length<20&&/^[\w-]+$/.test(v)?v:null;
-  else if(/^sl:(Mixed|(?:NBA|NFL|MLB|NHL|Soccer)(?:\+(?:NBA|NFL|MLB|NHL|Soccer)){0,3}):(legends|current|both|all):(classic|hard|deep)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
+  else if(/^sl:(Mixed|(?:NBA|NFL|MLB|NHL|Soccer)(?:\+(?:NBA|NFL|MLB|NHL|Soccer)){0,3}):(legends|current|both|all|1980s|1990s|2000s|2010s|2020s):(classic|hard|deep)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
   if(val!==null&&val!==undefined)out[k]=val}
  if(!Object.keys(out).length)throw 'That code had no Statline progress in it.';return out}
 const bkSay=(t,bad)=>{$('bkMsg').textContent=t;$('bkMsg').style.color=bad?'var(--bad)':'var(--good)'};
 $('bkCopy').addEventListener('click',async()=>{const c=backupCode();try{await navigator.clipboard.writeText(c);bkSay('Backup code copied. Paste it somewhere safe, like your notes app.')}catch(e){$('bkBox').classList.remove('hide');$('bkText').value=c;$('bkText').select();bkSay('Copy the code above and keep it somewhere safe.')}});
 $('bkOpen').addEventListener('click',()=>{$('bkBox').classList.remove('hide');$('bkText').value='';$('bkText').focus();bkSay('')});
-$('bkApply').addEventListener('click',()=>{try{const o=readBackup($('bkText').value);
- try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))old.push(k)}old.forEach(k=>localStorage.removeItem(k));for(const k in o)localStorage.setItem(k,o[k])}catch(e){throw 'This browser is blocking saved data, so the code cannot be restored here.'}
+/* restore is all-or-nothing: if the browser refuses part of it (blocked or full storage), the old progress is put back */
+const slKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))a.push(k)}return a};
+$('bkApply').addEventListener('click',()=>{try{const o=readBackup($('bkText').value);let old=null;
+ try{old={};for(const k of slKeys())old[k]=localStorage.getItem(k);for(const k in old)localStorage.removeItem(k);for(const k in o)localStorage.setItem(k,o[k])}
+ catch(e){try{if(old){for(const k of slKeys())localStorage.removeItem(k);for(const k in old)localStorage.setItem(k,old[k])}}catch(e2){}
+  throw 'This browser is blocking saved data or is out of space, so the code was not restored. Your progress here was kept.'}
  league=cleanLeague(ls.get('sl-league','Mixed'));era=cleanEra(ls.get('sl-era','both'));sound=ls.get('sl-sound','1')==='1';drawSound();drawHome();
  $('bkBox').classList.add('hide');bkSay(`Progress restored: ${DS().played} dailies played, ${liveStreak()} day streak.`);$('bStats').click()}
  catch(err){bkSay(typeof err==='string'?err:'That code could not be read.',true)}});
@@ -287,8 +305,8 @@ function startGame(type){
  else{
   /* unlimited modes: show what this visitor hasn't seen yet first; reset once they've seen it all */
   const deep=type==='deep',sk=deep?'sl-seenQ':'sl-seenP',id=x=>deep?x.q:x.n;
-  const pool=deep?DC.filter(q=>inLeague(q.s)):D.filter(p=>inLeague(p.s)&&(era==='both'||(era==='current')===p.cur));
-  if(!pool.length){toast('No players match those filters yet. Try another league or era.');return}
+  const pool=deep?DC.filter(q=>inLeague(q.s)):D.filter(p=>inLeague(p.s)&&inEra(p));
+  if(!pool.length){toast('No players match those filters yet. Try another league, era or decade.');return}
   let seen=new Set(ls.arr(sk).filter(x=>typeof x==='string'));
   let fresh=pool.filter(x=>!seen.has(id(x)));
   if(fresh.length<Math.min(c.rounds,pool.length)){pool.forEach(x=>seen.delete(id(x)));fresh=pool}
@@ -297,8 +315,8 @@ function startGame(type){
  }
  deck=deck.slice(0,c.rounds);
  track('start-'+type+(type==='daily'?'':'-'+league));
- G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today()};
- $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${leagueName()}${type!=='deep'&&era!=='both'?' · '+(era==='current'?'Current':'Legends'):''}`;
+ G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today(),eraL:type!=='deep'&&type!=='daily'?eraName():''};
+ $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${leagueName()}${G.eraL?' · '+G.eraL:''}`;
  show('game');scrollTo(0,0);round();
 }
 
@@ -320,7 +338,7 @@ function round(){
  $('hints').classList.toggle('hide',typing);$('opts').classList.toggle('hide',typing);$('typed').classList.toggle('hide',!typing);
  if(typing){SG=[];drawSugg();const g=$('guess');g.value='';g.disabled=false;g.placeholder=deep?'Type any player who fits':'Type the player\'s name';g.focus({preventScroll:true})}
  else{
-  const same=D.filter(x=>x.s===p.s&&x.n!==p.n&&(era==='both'||(era==='current')===x.cur));
+  const same=D.filter(x=>x.s===p.s&&x.n!==p.n&&inEra(x));
   const pick=shuf(same.filter(x=>x.g===p.g)).concat(shuf(same.filter(x=>x.g!==p.g)));
   const fill=pick.length>=3?pick:pick.concat(shuf(D.filter(x=>x.s===p.s&&x.n!==p.n&&!pick.includes(x))));
   G.opts=shuf([p,...fill.slice(0,3)]);
@@ -535,7 +553,7 @@ $('end').addEventListener('click',e=>{if(e.target.id==='toDaily')startGame('dail
 $('share').addEventListener('click',()=>{
  if(G.type==='daily'){share(dailyText(G.day,{score:G.score,res:G.res}));return}
  const em={'':'🟥',y:'🟩',c1:'⬜',c2:'🟫',c3:'🟦',c4:'🟩',c5:'🟨',c6:'🟪'};
- share(`Statline ${CFG[G.type].name} (${leagueName()}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
+ share(`Statline ${CFG[G.type].name} (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
 });
 
 document.addEventListener('keydown',e=>{

@@ -64,6 +64,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (cond, msg) => { if (!cond) throw new Error(msg); };
 const type = async v => { const g = $('guess'); g.value = v; g.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20); };
 const submit = () => $('typed').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+const mkCode = obj => { const json = JSON.stringify(obj); let h = 0; for (const ch of json) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0; return 'STATLINE1-' + w.btoa(unescape(encodeURIComponent(json))) + '.' + (h >>> 0).toString(36); };
+const restore = async code => { click($('bStats')); click($('bkOpen')); $('bkText').value = code; click($('bkApply')); await wait(30); };
 const home = async () => { click($('bHome')); await wait(30); must(visible('home'), 'Home button did not return home'); };
 
 (async () => {
@@ -134,6 +136,32 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       await wait(10); must(pressed() === 'Mixed', 'picking all five leagues should show Mixed');
     }
 
+    // Decade filter: picking the 90s serves only players whose careers reach the 1990s, is saved, and taps off again.
+    {
+      const dec = v => d.querySelector(`#gDec [data-v="${v}"]`);
+      must(d.querySelectorAll('#gDec [data-v]').length === 5, 'decade chips missing');
+      dec('1990s').focus(); click(dec('1990s')); await wait(10);
+      must(dec('1990s').getAttribute('aria-pressed') === 'true', '90s chip not selected');
+      must(!d.querySelector('#gEra [aria-pressed="true"]'), 'Legends/Current/Both should be unselected while a decade is picked');
+      must(w.localStorage.getItem('sl-era') === '1990s', 'decade pick not saved');
+      must(d.activeElement && d.activeElement.dataset && d.activeElement.dataset.v === '1990s', 'focus lost after tapping a decade chip');
+      for (const mode of ['classic', 'hard']) {
+        click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
+        must(visible('game') && /90s/.test($('gMode').textContent), `90s/${mode} did not start or header does not name the decade`);
+        for (let r = 0; r < 10; r++) {
+          if (mode === 'classic') click(d.querySelector('.opt')); else { await type('zzzz'); submit(); }
+          await wait(10);
+          const m = $('rFact').textContent.match(/\b(1[89]\d\d|20\d\d)–(\d{4})?/);
+          must(m && +m[1] <= 1999 && (!m[2] || +m[2] >= 1990), `90s/${mode} served a player outside the 1990s: ${m && m[0]}`);
+          if ($('next').textContent === 'See results') break;
+          click($('next')); await wait(10);
+        }
+        await home();
+      }
+      click(dec('1990s')); await wait(10);
+      must(w.localStorage.getItem('sl-era') === 'both' && d.querySelector('#gEra [data-v="both"]').getAttribute('aria-pressed') === 'true', 'tapping the picked decade again should go back to Both');
+    }
+
     // Suggestions appear for a common last name.
     click(d.querySelector('#gLeague [data-v="NBA"]')); click(d.querySelector('[data-mode="hard"]')); await wait(50);
     await type('johnson');
@@ -155,6 +183,26 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       click($('bStats')); click($('bkOpen')); $('bkText').value = code; click($('bkApply')); await wait(30);
       must(!d.querySelector('#hStreakTxt img, #msGrid img, #msGrid b b'), 'a crafted backup code injected HTML');
       must(!/<img/i.test(w.localStorage.getItem('sl-dstats') || '') && w.localStorage.getItem('sl-league') === 'Mixed', 'a crafted backup code was stored unsanitized');
+      click($('mStats').querySelector('[data-close]'));
+    }
+
+    // Security: a backup code can't lock future dailies, a too-long code is refused, and a restore the browser can't
+    // finish (full or blocked storage) puts the old progress back instead of wiping it.
+    {
+      await restore(mkCode({ 'sl-dstats': JSON.stringify({ played: 3, streak: 3, max: 3, last: 99999 }), 'sl-day-99999': JSON.stringify({ score: 500, res: [0, 0, 0, 0, 0] }), 'sl:Mixed:1990s:classic': '1234' }));
+      must(w.localStorage.getItem('sl-day-99999') === null, 'a backup code stored a result for a future daily');
+      must(JSON.parse(w.localStorage.getItem('sl-dstats')).last < 99999, 'a backup code set the last-played day in the future');
+      must(w.localStorage.getItem('sl:Mixed:1990s:classic') === '1234', 'a decade record was dropped from a backup code');
+      click($('mStats').querySelector('[data-close]'));
+      const before = w.localStorage.getItem('sl-dstats');
+      await restore('STATLINE1-' + 'A'.repeat(1600000));
+      must(/too long/.test($('bkMsg').textContent) && w.localStorage.getItem('sl-dstats') === before, 'an over-long backup code was not refused');
+      click($('mStats').querySelector('[data-close]'));
+      const proto = w.Storage.prototype, orig = proto.setItem;
+      proto.setItem = function (k, v) { if (k === 'sl-era') throw new w.DOMException('full', 'QuotaExceededError'); return orig.call(this, k, v); };
+      try { await restore(mkCode({ 'sl-dstats': JSON.stringify({ played: 77 }), 'sl-era': 'current' })); } finally { proto.setItem = orig; }
+      must(/was not restored/.test($('bkMsg').textContent), 'a failed restore did not say so');
+      must(w.localStorage.getItem('sl-dstats') === before && w.localStorage.getItem('sl:Mixed:1990s:classic') === '1234', 'a failed restore wiped the old progress');
       click($('mStats').querySelector('[data-close]'));
     }
 
@@ -206,6 +254,6 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     }
   } catch (e) { errors.push(e.message); }
   if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, suggestions, modals, security, tampered saved data)`);
+  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, suggestions, modals, security, tampered saved data)`);
   process.exit(0);
 })();
