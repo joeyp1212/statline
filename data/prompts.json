@@ -54,5 +54,7 @@
 ["NBA","Name a player who won NBA MVP in the 1990s","1989–90 through 1998–99 seasons","Michael Jordan:1|Magic Johnson:1|Karl Malone:2|Charles Barkley:2|Hakeem Olajuwon:3|David Robinson:3"],
 ["NHL","Name a Norris Trophy winner from 2000 to 2026","2000 through 2026 awards (none given in 2005)","Nicklas Lidström:1|Erik Karlsson:1|Cale Makar:1|Duncan Keith:2|Zdeno Chára:2|P.K. Subban:2|Quinn Hughes:2|Drew Doughty:3|Victor Hedman:3|Chris Pronger:3|Scott Niedermayer:3|Brent Burns:3|Roman Josi:3|Adam Fox:4|Zach Werenski:4|Mark Giordano:5"],
 ["Soccer","Name a player who scored in a men's World Cup final from 1990 to 2022","World Cup finals 1990 through 2022 (own goals and shootouts excluded)","Lionel Messi:1|Kylian Mbappé:1|Zinedine Zidane:1|Ronaldo:2|Andrés Iniesta:2|Mario Götze:2|Ángel Di María:2|Antoine Griezmann:3|Paul Pogba:3|Marco Materazzi:3|Mario Mandžukić:4|Ivan Perišić:4|Emmanuel Petit:5|Andreas Brehme:5"],
-["NFL","Name a quarterback with 70,000+ career passing yards","Regular season, through the 2025 season","Tom Brady:1|Peyton Manning:1|Drew Brees:2|Brett Favre:2"]
+["NFL","Name a quarterback with 70,000+ career passing yards","Regular season, through the 2025 season","Tom Brady:1|Peyton Manning:1|Drew Brees:2|Brett Favre:2"],
+["MLB","Name a player with 600+ career home runs","Through the 2026 season","Barry Bonds:1|Hank Aaron:1|Babe Ruth:1|Alex Rodriguez:2|Albert Pujols:2|Willie Mays:2|Ken Griffey Jr.:3|Sammy Sosa:3|Jim Thome:5"],
+["NBA","Name a player with 10,000+ career assists","Through the 2025–26 season","John Stockton:1|Magic Johnson:1|LeBron James:1|Chris Paul:2|Jason Kidd:2|Steve Nash:2|Russell Westbrook:3|Mark Jackson:5"]
 ]
