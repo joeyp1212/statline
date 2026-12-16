@@ -44,7 +44,8 @@ vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
 
 // seed: localStorage values to plant before the page runs (used to test tampered saved data).
 // fixedRandom: Math.random always 0, so Classic always puts the right answer on the last button.
-const makeDom = (seed, fixedRandom) => new JSDOM(html, {
+// page: another version of the page (used to test that new players don't change a weekly set).
+const makeDom = (seed, fixedRandom, page) => new JSDOM(page || html, {
   url: 'https://statline.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
   beforeParse(w) {
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -58,6 +59,7 @@ const makeDom = (seed, fixedRandom) => new JSDOM(html, {
 let dom = makeDom();
 let w = dom.window, d = w.document;
 const $ = id => d.getElementById(id);
+const int0 = v => Math.floor(Number(v)) || 0;
 const visible = id => !$(id).classList.contains('hide');
 const click = el => { if (!el) throw new Error('missing element to click'); el.click(); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -168,6 +170,88 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     must(d.querySelectorAll('#sugg [data-n]').length >= 1, 'name suggestions did not appear');
     await home();
 
+    // Security: a huge paste in the guess box must be cut short, not compared with every name (it could freeze the page).
+    {
+      must(+$('guess').getAttribute('maxlength') === 60, 'the guess box has no length limit');
+      click(d.querySelector('[data-mode="hard"]')); await wait(40);
+      const t0 = Date.now(); await type('ab'.repeat(20000)); submit(); await wait(20);
+      must(Date.now() - t0 < 4000, 'a huge paste in the guess box made the page hang');
+      must($('reveal').classList.contains('on') && $('rAc').textContent.length < 200, 'a huge paste was not cut short');
+      await home();
+    }
+
+    // Weekly challenge: ten Hardcore players, two per sport, one try, resumes after leaving, survives new players and bad saved data.
+    {
+      const rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'players.json'), 'utf8'));
+      const board = () => $('sport').textContent + '|' + $('label').textContent + '|' + [...d.querySelectorAll('#stats .tile')].map(t => t.querySelector('small').textContent + ':' + t.querySelector('b').dataset.v).join('|');
+      const wk = +$('wTitle').textContent.replace(/\D/g, ''), key = 'sl-week-' + wk, saved = () => JSON.parse(w.localStorage.getItem(key));
+      must(wk >= 1, 'weekly challenge number missing on the home page');
+      must(!w.localStorage.getItem(key), 'weekly challenge started by itself');
+      click($('playWeek')); await wait(40);
+      must(visible('game') && $('gMode').textContent.includes('Weekly #' + wk) && $('hRound').textContent === '1/10', 'weekly challenge did not start');
+      must(visible('hLivesBox') && visible('typed'), 'weekly challenge is not using Hardcore rules');
+      const hardRecs = () => Object.keys(w.localStorage).filter(k => /^sl:.*:hard$/.test(k)).sort().map(k => k + '=' + w.localStorage.getItem(k)).join();
+      const first = board(), recsBefore = hardRecs();
+      let right = 0;
+      if (!process.env.POISON) {
+        const p = rows.find(r => first === r[0] + ' · Weekly|' + r[6] + '|' + r[7]);
+        must(p, 'weekly player not found in the data');
+        await type(p[1]); submit(); await wait(20); right = 1;
+        must(!$('reveal').classList.contains('miss') && saved().res.join() === 'y' && saved().score >= 200, 'a right weekly answer was not scored and saved');
+      } else { await type('zzzz'); submit(); await wait(20); }
+      await home();
+      must(/Resume/.test($('playWeek').textContent) && /1 of 10 played/.test($('wText').textContent), 'weekly challenge cannot be resumed from the home page');
+      click($('playWeek')); await wait(40);
+      must($('hRound').textContent === '2/10' && board() !== first, 'resuming the weekly challenge gave the same player again');
+      must(right ? $('hScore').textContent !== '0' && $('hLives').textContent === '●●●' : $('hLives').textContent === '●●○', 'resuming the weekly challenge lost the score or lives');
+      for (let r = 0; r < 3; r++) { await type('zzzz'); submit(); await wait(10); if ($('next').textContent === 'See results') break; click($('next')); await wait(10); }
+      click($('next')); await wait(20);
+      must(visible('end') && $('eCorrect').textContent === right + '/10', 'weekly challenge did not end after three misses');
+      must(int0(w.localStorage.getItem('sl-best-weekly')) === saved().score, 'weekly record not saved');
+      must(hardRecs() === recsBefore, 'weekly score leaked into the unlimited Hardcore records');
+      click($('endHome')); await wait(20);
+      must(!visible('playWeek') && visible('wShare') && /You scored/.test($('wText').textContent), 'a finished weekly challenge can be played again');
+      click($('playWeek')); await wait(20); must(visible('home'), 'a finished weekly challenge restarted');
+
+      // The whole set: two players per sport, no repeats, and the same after a night of new players.
+      const main = [dom, w, d];
+      const grown = rows.concat(rows.slice(-60).map((r, i) => { const o = r.slice(); o[1] = 'New Player' + i; o[6] = 'Test row'; return o; }));
+      const page2 = html.replace(dataJs, () => require('./build.js').makeDataJs(grown, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'prompts.json'), 'utf8'))));
+      must(page2 !== html, 'test setup: grown data not swapped in');
+      const seen = [];
+      for (let k = 0; k < 10; k++) {
+        const pair = [];
+        for (const page of process.env.POISON ? [html] : [html, page2]) {
+          dom = makeDom({ [key]: JSON.stringify({ score: 0, res: Array(k).fill('y') }) }, false, page); w = dom.window; d = w.document; await wait(60);
+          click($('playWeek')); await wait(20);
+          must($('hRound').textContent === k + 1 + '/10', `weekly round ${k + 1} did not resume`);
+          pair.push(board()); dom.window.close();
+        }
+        must(pair.length === 1 || pair[0] === pair[1], `adding players changed this week's set (round ${k + 1})`);
+        seen.push(pair[0]);
+      }
+      must(new Set(seen).size === 10, 'weekly set repeats a player');
+      for (const s of ['NBA', 'NFL', 'MLB', 'NHL', 'Soccer']) must(seen.filter(x => x.startsWith(s + ' ')).length === 2, `weekly set does not have two ${s} players`);
+
+      // Tampered results: impossible scores, junk entries and wrong shapes are cleaned and never reach the page.
+      for (const [bad, want] of [['{"score":"<img class=pwned>","res":["<i class=pwned>","y"]}', /2 of 10 played, 0 points/], ['{"score":99999999,"res":["y"]}', /1 of 10 played, 600 points/], ['{"res":5}', /one try/], ['[[]]', /one try/], ['null', /one try/]]) {
+        dom = makeDom({ [key]: bad, 'sl-best-weekly': '<img class=pwned>' }); w = dom.window; d = w.document; await wait(60);
+        must(want.test($('wText').textContent), `tampered weekly result not cleaned: ${bad} -> ${$('wText').textContent}`);
+        click($('bStats')); must(!d.querySelector('.pwned'), 'tampered weekly result became page elements');
+        dom.window.close();
+      }
+      [dom, w, d] = main;
+
+      // Backup codes keep weekly results, cleaned, and can't lock a future week.
+      const old = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); old[k] = w.localStorage.getItem(k); }
+      await restore(mkCode({ [key]: JSON.stringify({ score: 5e9, res: ['y', 'x', '', 'y', '', 'y', 'y'] }), 'sl-week-99999': JSON.stringify({ score: 1, res: ['y'] }), 'sl-best-weekly': '900' }));
+      must(saved().res.join() === 'y,,,y,' && saved().score === 1200, 'a weekly result from a backup code was not cleaned');
+      must(w.localStorage.getItem('sl-week-99999') === null, 'a backup code stored a result for a future week');
+      must(w.localStorage.getItem('sl-best-weekly') === '900', 'the weekly record was dropped from a backup code');
+      click($('mStats').querySelector('[data-close]'));
+      await restore(mkCode(old)); click($('mStats').querySelector('[data-close]'));
+    }
+
     // Achievements list renders in the Stats window; the first daily badge was earned above.
     click($('bStats'));
     must(d.querySelectorAll('#msBadges .bdg').length >= 10, 'achievements missing from Stats');
@@ -254,6 +338,6 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     }
   } catch (e) { errors.push(e.message); }
   if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, suggestions, modals, security, tampered saved data)`);
+  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, weekly challenge, suggestions, modals, security, tampered saved data)`);
   process.exit(0);
 })();

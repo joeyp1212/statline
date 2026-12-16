@@ -244,6 +244,11 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 .ylist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:0 0 16px}
 .ylist div{background:var(--panel2);border-radius:12px;padding:10px 12px;border-left:3px solid var(--c,#888)}
 .ylist small{display:block;color:var(--mut);font-size:13px}.ylist b{font:700 19px/1.2 'Barlow Condensed',sans-serif}
+.weekly{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:18px;padding:18px;display:flex;gap:14px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.weekly>div:first-child{flex:1 1 300px}
+.weekly h2{font:800 26px/1.1 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.weekly p{margin:0;color:var(--mut);font-size:15px}
+.weekly .dots{justify-content:flex-start;margin:10px 0 0}
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
 .bdg{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px;border:1px dashed #3a4554;color:var(--mut)}
 .bdg b{color:#c3ccd8}
@@ -316,6 +321,11 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 
   <details class="yday hide" id="yday"><summary>Yesterday's five</summary><div class="ylist" id="ylist"></div></details>
 
+  <section class="weekly" id="weekly" aria-labelledby="wTitle">
+   <div><h2 id="wTitle">Weekly challenge</h2><p id="wText"></p><div class="dots hide" id="wDots" role="img"></div></div>
+   <button class="big" id="playWeek">Play the weekly</button><button class="big hide" id="wShare">Share result</button>
+  </section>
+
   <section class="practice">
    <h2>Unlimited play</h2>
    <p>No waiting for tomorrow. Pick one league or mix several, then legends, current players or a single decade, and your mode.</p>
@@ -346,7 +356,7 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
   <div class="dmsg hide" id="dMsg" role="status" aria-live="polite"></div>
   <div class="hints" id="hints"></div>
   <div class="opts" id="opts"></div>
-  <form class="typed hide" id="typed"><input id="guess" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a player's name" aria-label="Player name"><button class="big" type="submit">Lock it in</button><button class="ghost hide" type="button" id="skip">Next clue</button><div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div></form>
+  <form class="typed hide" id="typed"><input id="guess" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a player's name" aria-label="Player name"><button class="big" type="submit">Lock it in</button><button class="ghost hide" type="button" id="skip">Next clue</button><div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div></form>
   <div class="reveal" id="reveal"><div aria-live="polite" aria-atomic="true"><h3 id="rTitle"></h3><p class="ac hide" id="rAc"></p><p id="rFact"></p><div class="alist" id="rList"></div></div><button class="big" id="next">Next</button></div>
  </section>
 
@@ -371,6 +381,7 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  <h3>Daily</h3><p>Five mystery players, the same for everyone. You start with two stats. Each wrong guess or "Next clue" unlocks another stat, then the position, era and team. Name him with fewer clues for more points (100 down to 10). Come back tomorrow to keep your streak.</p>
  <h3>Classic</h3><p>Ten stat lines, four choices each, 20 seconds. Fast answers and streaks multiply your score. Hints cost 25 points.</p>
  <h3>Hardcore</h3><p>Type the name, no choices or hints, 15 seconds, three lives, double points.</p>
+ <h3>Weekly challenge</h3><p>Ten players, two from each sport, the same for everyone. Hardcore rules, and one try: your answers are saved as you go, so you can leave and pick up where you stopped. A new set arrives every Monday.</p>
  <h3>Sleeper</h3><p>Open prompts like "Name a member of the 500 home run club." Any right answer scores, but obvious picks earn 10 and the rarest earn 100.</p>
  <h3>Leagues and decades</h3><p>For unlimited play, mix any leagues and narrow Classic and Hardcore to legends, current players or one decade, from the 80s to the 2020s. A player counts for a decade if he played at least two seasons in it. Every mix keeps its own record.</p>
  <h3>Streaks, shields and achievements</h3><p>Play the daily on back-to-back days to build a streak. Every 7 days in a row earns a streak shield (hold up to 2): miss a day and a shield saves your streak. Unlock achievements in the Stats window, and use Save image after the daily to post your result.</p>
@@ -401,6 +412,6 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  <div class="acts"><button class="big" data-close>Done</button></div>
 </div></div>
 
-<script src="/app.js?v=cc9699f06b4e" defer></script>
+<script src="/app.js?v=659afcb4ee13" defer></script>
 </body>
 </html>

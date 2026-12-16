@@ -75,6 +75,39 @@ const DS=()=>{const r=ls.json('sl-dstats',{}),o={};for(const k of ['played','str
 function liveStreak(){const s=DS(),gap=today()-1-s.last;return s.last&&gap<=s.shields?s.streak:0}
 const SHIELD='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>';
 
+/* ---------- weekly challenge: ten Hardcore players, the same for everyone, new every Monday ----------
+   Week 1 started Monday 2026-12-14 (daily #17). Each week takes two players per sport from the first WEEK_BASE daily-eligible
+   rows by a fixed formula that never looks at how long the list is now, so adding players can't change a week's set. It stays
+   about 80 days away from the daily's own walk through the same rows, and no player repeats for over a year. */
+const WEEK_DAY1=17,WEEK_BASE=160,WEEK_N=10;
+const weekNo=(n=today())=>Math.max(1,Math.floor((n-WEEK_DAY1)/7)+1);
+function weekDeck(w){
+ const at=7*(w-1)+WEEK_DAY1-1+WEEK_BASE/2;
+ return shuf(SPORTS.flatMap(s=>{const L=dailyList(s),m=Math.min(WEEK_BASE,L.length);return m?[...new Set([0,3].map(k=>L[(at+k)%m]))]:[]}),rng(w*104729+7));
+}
+/* a saved weekly result, cleaned: up to ten 'y' (right) or '' (wrong) entries, ending at the third miss, and a score those
+   right answers could really have earned. Lives, streaks and where to resume are all worked out from it. */
+function cleanWeek(r){if(!r||typeof r!=='object'||!Array.isArray(r.res))return null;
+ const res=[];let miss=0;for(const v of r.res.slice(0,WEEK_N)){if(miss>=LIVES)break;res.push(v==='y'?'y':'');if(v!=='y')miss++}
+ const right=res.length-miss;return{score:int(r.score,right*600),res,right,miss,done:res.length>=WEEK_N||miss>=LIVES}}
+const weekRes=w=>cleanWeek(ls.json('sl-week-'+w,null));
+const weekBest=()=>int(ls.get('sl-best-weekly',0),1e7);
+/* saved after every answer, so leaving or reloading resumes instead of giving a second try. A second tab can't overwrite a
+   game that is further along. The record counts finished games only. */
+function saveWeek(){const old=weekRes(G.week);if(old&&old.res.length>=G.res.length)return;
+ ls.put('sl-week-'+G.week,{score:G.score,res:G.res});
+ const r=cleanWeek({score:G.score,res:G.res});if(r.done&&r.score>weekBest())ls.set('sl-best-weekly',r.score)}
+const weekDots=r=>r.res.map(v=>`<i class="${v}"></i>`).join('')+'<i class="e"></i>'.repeat(WEEK_N-r.res.length);
+const weekText=(w,r)=>`Statline Weekly #${w}: ${r.score.toLocaleString()} pts · ${r.right}/${WEEK_N}\n${r.res.map(v=>v?'🟩':'🟥').join('')}${'⬛'.repeat(WEEK_N-r.res.length)}`;
+function drawWeek(){const w=weekNo(),r=weekRes(w),best=weekBest(),done=!!r&&r.done,going=!!r&&!done&&r.res.length>0;
+ $('wTitle').textContent=`Weekly challenge #${w}`;
+ $('wText').textContent=done?`You scored ${r.score.toLocaleString()} with ${r.right} of ${WEEK_N} right. ${best>r.score?`Your best week: ${best.toLocaleString()}. `:''}New set on Monday.`
+  :going?`${r.res.length} of ${WEEK_N} played, ${r.score.toLocaleString()} points so far. Pick up where you left off before Monday.`
+  :`Ten players, the same for everyone. Hardcore rules, one try. New set every Monday.${best?` Your best week: ${best.toLocaleString()}.`:''}`;
+ $('wDots').classList.toggle('hide',!done&&!going);if(done||going){$('wDots').innerHTML=weekDots(r);$('wDots').setAttribute('aria-label',`${r.right} of ${r.res.length} correct`)}
+ $('playWeek').classList.toggle('hide',done);$('playWeek').textContent=going?'Resume the weekly':'Play the weekly';$('wShare').classList.toggle('hide',!done);
+}
+
 /* ---------- sound ---------- */
 let AC=null;
 function tone(fs,dur=.12,type='sine',vol=.08){
@@ -97,6 +130,9 @@ $('bSound').addEventListener('click',()=>{sound=!sound;ls.set('sl-sound',sound?'
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii)\b\.?/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
 const ALIAS={"Shaquille O'Neal":['shaq'],"Magic Johnson":['magic'],"Calvin Johnson":['megatron'],"Kareem Abdul-Jabbar":['kareem','abdul jabbar'],"Giannis Antetokounmpo":['giannis','greek freak'],"Nikola Jokić":['joker'],"Babe Ruth":['bambino'],"Ken Griffey Jr.":['junior'],"Alex Rodriguez":['arod'],"David Ortiz":['big papi','papi'],"Frank Thomas":['big hurt'],"Grover Cleveland Alexander":['pete alexander'],"Charles Radbourn":['old hoss radbourn','hoss radbourn','radbourne'],"Ernie Banks":['mr cub'],"Victor Wembanyama":['wemby'],"Shai Gilgeous-Alexander":['sga'],"Christian McCaffrey":['cmc'],"Dikembe Mutombo":['deke'],"LaDainian Tomlinson":['ladainian'],"Cal Raleigh":['big dumper'],"Rogers Hornsby":['roger hornsby'],"O.J. Simpson":['juice'],"Carl Yastrzemski":['yaz']};
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+/* typed guesses are cut to 60 characters (the longest name is far shorter): every keystroke is compared with every name,
+   so a huge paste could otherwise freeze the page */
+const TYPED_MAX=60,typedVal=()=>$('guess').value.slice(0,TYPED_MAX);
 let SPORT_NAMES={},FORMS_BY={};
 function buildForms(names){
  const parts=names.map(n=>norm(n).split(' ')), cnt={};
@@ -152,7 +188,7 @@ function drawHome(){
  $('dKick').textContent=`Daily #${n}`;
  $('dTodo').classList.toggle('hide',!!res);$('dDone').classList.toggle('hide',!res);
  {const sh=DS().shields;$('hStreakTxt').innerHTML=(st?`${FLAME}${int(st)} day streak`:'')+(sh?`<span class="shield" title="Streak shields: a missed day uses one instead of ending your streak">${SHIELD}${int(sh)}</span>`:'');}
- drawYday();
+ drawYday();drawWeek();
  if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('');$('dDots').setAttribute('aria-label',dotsLabel(res.res))}
  const chips=(id,lab,list,on,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('');
  chips('gLeague','Leagues',[['Mixed','Mixed'],...SPORTS.map(s=>[s,s])],v=>v==='Mixed'?league==='Mixed':league!=='Mixed'&&inLeague(v),'league');
@@ -171,6 +207,8 @@ document.querySelector('.filters').addEventListener('click',e=>{const c=e.target
  drawHome();if(had){const f=[...document.querySelectorAll('.filters [data-k]')].find(b=>b.dataset.k===k&&b.dataset.v===v);if(f)f.focus()}});
 $('cards').addEventListener('click',e=>{const c=e.target.closest('[data-mode]');if(c)startGame(c.dataset.mode)});
 $('playDaily').addEventListener('click',()=>startGame('daily'));
+$('playWeek').addEventListener('click',()=>startGame('weekly'));
+$('wShare').addEventListener('click',()=>{const w=weekNo(),r=weekRes(w);if(r&&r.done)share(weekText(w,r))});
 $('dShare').addEventListener('click',()=>{const r=dayRes(today());if(r)share(dailyText(today(),r))});
 function goHome(){if(G){G.over=true;G.locked=true;cancelAnimationFrame(raf)}show('home');drawHome();scrollTo(0,0)}
 $('bHome').addEventListener('click',goHome);$('endHome').addEventListener('click',goHome);$('logo').addEventListener('click',goHome);
@@ -189,7 +227,7 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 $('bHelp').addEventListener('click',()=>openM('mHelp'));
 $('bStats').addEventListener('click',()=>{
  const s=DS(),st=liveStreak();
- $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%']].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
+ $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%'],['Best weekly score',weekBest().toLocaleString()]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
  const recs=['classic','hard','deep'].map(t=>[CFG[t].name,int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
  $('msNote').textContent=recs.length?`Records (${leagueName()}${era!=='both'?', '+eraName():''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
  drawBadges();openM('mStats');
@@ -229,6 +267,7 @@ function cleanBackup(o){const maxDay=today()+1,out={},J=v=>{try{return typeof v=
  for(const [k,v] of Object.entries(o)){let val=null;
   if(k==='sl-dstats'){const r=J(v)||{},c={};for(const f of ['played','streak','max','last','found','total','sum'])c[f]=int(r[f]);c.shields=int(r.shields,2);c.last=int(r.last,maxDay);val=JSON.stringify(c)}
   else if(/^sl-day-\d{1,5}$/.test(k)){const r=+k.slice(7)<=maxDay&&cleanRes(J(v));val=r?JSON.stringify(r):null}
+  else if(/^sl-week-\d{1,5}$/.test(k)){const r=+k.slice(8)<=weekNo(maxDay)&&cleanWeek(J(v));val=r?JSON.stringify({score:r.score,res:r.res}):null}
   else if(k==='sl-badges'){const r=J(v)||{},c={};for(const [id] of BADGES)if(r[id])c[id]=int(r[id],1e13)||1;val=JSON.stringify(c)}
   else if(k==='sl-sportsHit'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>['NBA','NFL','MLB','NHL','Soccer'].includes(x))):null}
   else if(k==='sl-seenP'||k==='sl-seenQ'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>typeof x==='string'&&x.length<160).slice(0,20000)):null}
@@ -300,8 +339,10 @@ function show(id){for(const s of['home','game','end'])$(s).classList.toggle('hid
 function startGame(type){
  if(!READY){toast('Loading players. One second...');return}
  cancelAnimationFrame(raf);
+ const week=type==='weekly'?weekNo():0,saved=week?weekRes(week):null;if(week)type='hard';
  const c=CFG[type];let deck;
  if(type==='daily'){const n=today();if(dayRes(n)){drawHome();return}deck=dailyDeck(n)}
+ else if(week){if(saved&&saved.done){drawHome();return}deck=weekDeck(week)}
  else{
   /* unlimited modes: show what this visitor hasn't seen yet first; reset once they've seen it all */
   const deep=type==='deep',sk=deep?'sl-seenQ':'sl-seenP',id=x=>deep?x.q:x.n;
@@ -314,9 +355,11 @@ function startGame(type){
   deck.forEach(x=>seen.add(id(x)));ls.put(sk,[...seen]);
  }
  deck=deck.slice(0,c.rounds);
- track('start-'+type+(type==='daily'?'':'-'+league));
- G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today(),eraL:type!=='deep'&&type!=='daily'?eraName():''};
- $('gMode').textContent=type==='daily'?`Daily #${G.day}`:`${c.name} · ${leagueName()}${G.eraL?' · '+G.eraL:''}`;
+ track('start-'+(week?'weekly':type+(type==='daily'?'':'-'+league)));
+ G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today(),eraL:type!=='deep'&&type!=='daily'&&!week?eraName():'',week};
+ if(saved){G.i=saved.res.length;G.res=saved.res;G.score=saved.score;G.correct=saved.right;G.lives=LIVES-saved.miss;
+  for(const v of saved.res){G.streak=v?G.streak+1:0;G.best=Math.max(G.best,G.streak)}}
+ $('gMode').textContent=type==='daily'?`Daily #${G.day}`:week?`Weekly #${week} · Hardcore rules`:`${c.name} · ${leagueName()}${G.eraL?' · '+G.eraL:''}`;
  show('game');scrollTo(0,0);round();
 }
 
@@ -325,7 +368,7 @@ function round(){
  G.p=p;G.hints=0;G.locked=false;G.stage=0;
  if(G.i>0&&lastSport&&lastSport!==p.s)softSport();lastSport=p.s;
  document.body.dataset.s=p.s;
- $('sport').textContent=p.s+(t==='hard'?' · Hardcore':deep?' · Sleeper':daily?' · Daily':'');
+ $('sport').textContent=p.s+(G.week?' · Weekly':t==='hard'?' · Hardcore':deep?' · Sleeper':daily?' · Daily':'');
  $('label').textContent=deep?p.sc:p.l;
  $('qText').textContent=deep?p.q:'Who put up these numbers?';$('qText').classList.toggle('deep',deep);
  $('dSub').classList.toggle('hide',!deep);$('tierKey').classList.toggle('hide',!deep);$('stats').classList.toggle('hide',deep);
@@ -432,7 +475,7 @@ function drawSugg(){
  if(!SG.length||!G||G.locked){box.innerHTML='';return}
  box.innerHTML=SG.map((n,i)=>`<button type="button" role="option" data-n="${esc(n)}" aria-selected="${i===SI}">${esc(n)}${i===SI?'<kbd>Enter</kbd>':''}</button>`).join('')+(SG.length>1?'<span class="tip">Use the arrow keys or tap to pick a different player.</span>':'');
 }
-$('guess').addEventListener('input',()=>{softKey();SG=suggest($('guess').value,G.p.s);SI=0;drawSugg();$('guess').classList.remove('shake')});
+$('guess').addEventListener('input',()=>{softKey();SG=G&&!G.locked?suggest(typedVal(),G.p.s):[];SI=0;drawSugg();$('guess').classList.remove('shake')});
 $('guess').addEventListener('keydown',e=>{
  if(!SG.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowRight'&&e.target.selectionStart===e.target.value.length){SI=(SI+1)%SG.length;drawSugg();e.preventDefault()}
@@ -443,7 +486,7 @@ $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b
 $('typed').addEventListener('submit',e=>{
  e.preventDefault();if(!G||G.locked)return;
  if(SG.length)submitGuess(SG[SI],true);
- else{const v=$('guess').value.trim();if(v)submitGuess(v,false)}
+ else{const v=typedVal().trim();if(v)submitGuess(v,false)}
 });
 function submitGuess(v,picked){
  if(!G||G.locked)return;
@@ -480,7 +523,7 @@ function settle(ok,isTimeout,typed,name){
   const pts=Math.round((Math.max(25,base-25*G.hints)+Math.round(G.left/G.T*bonus))*mult());
   hitSport(G.p.s);G.score+=pts;G.streak++;G.correct++;G.best=Math.max(G.best,G.streak);pop('+'+pts);sfx.ok();
  }else{G.streak=0;if(G.type==='hard')G.lives--;sfx.bad()}
- G.res.push(ok?'y':'');
+ G.res.push(ok?'y':'');if(G.week){G.prevBest=weekBest();saveWeek()}
  $('reveal').className='reveal on'+(ok?'':' miss');
  $('rTitle').innerHTML=`<span>${ok?'Correct':isTimeout?"Time's up":'Nope'}</span> · ${esc(G.p.n)}`;
  acLine(typed,name);
@@ -520,7 +563,7 @@ $('next').addEventListener('click',next);
 
 function end(){
  G.over=true;cancelAnimationFrame(raf);
- track('finish-'+G.type+(G.type==='daily'?'-'+(G.score>=400?'400plus':G.score>=250?'250plus':'under250'):''));
+ track('finish-'+(G.week?'weekly':G.type)+(G.type==='daily'?'-'+(G.score>=400?'400plus':G.score>=250?'250plus':'under250'):''));
  const t=G.type,deep=t==='deep',daily=t==='daily',out=t==='hard'&&G.lives<=0,ratio=G.correct/G.n;
  let prev=0,rec=false;
  if(daily){
@@ -531,7 +574,8 @@ function end(){
    s.last=n;s.max=Math.max(s.max,s.streak);s.played++;s.found+=G.correct;s.total+=G.n;s.sum+=G.score;ls.put('sl-dstats',s);
    award('first_daily');if(G.score>=400)award('daily_400');if(G.score>=500)award('daily_500');
    if(s.streak>=3)award('streak_3');if(s.streak>=7)award('streak_7');if(s.streak>=30)award('streak_30')}
- }else{const k=recKey(t);prev=int(ls.get(k,0),1e7);rec=G.score>prev;if(rec)ls.set(k,G.score);
+ }else if(G.week){prev=G.prevBest;rec=G.score>prev;if(G.correct===G.n)award('hard_10')}
+ else{const k=recKey(t);prev=int(ls.get(k,0),1e7);rec=G.score>prev;if(rec)ls.set(k,G.score);
   if(t==='classic'&&G.n>=10&&G.correct===G.n)award('classic_10');if(t==='hard'&&G.n>=10&&G.correct===G.n)award('hard_10');if(deep&&G.score>=400)award('sleeper_400')}
  if(rec&&prev||daily&&G.score>=400)sfx.win();
  document.body.dataset.s=deep?'DEEP':'NBA';
@@ -540,18 +584,19 @@ function end(){
  $('eScore').textContent=G.score.toLocaleString();$('eCorrect').textContent=`${G.correct}/${G.n}`;
  $('eStreakL').textContent=daily?'Day streak':deep?'Best pick':'Best streak';
  $('eStreak').textContent=daily?liveStreak():deep?(G.top?TIERS[G.top-1][0]:'—'):G.best;
- $('eBestL').textContent=daily?'Out of':'Your record';
+ $('eBestL').textContent=daily?'Out of':G.week?'Your best week':'Your record';
  $('eBest').textContent=daily?'500':Math.max(prev,G.score).toLocaleString();
  $('eDots').innerHTML=daily?G.res.map(dot).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
  $('eDots').setAttribute('aria-label',daily?dotsLabel(G.res):`${G.correct} of ${G.n} correct`);
- $('again').textContent=daily?'Play Sleeper':'Play again';$('saveImg').classList.toggle('hide',!daily);
- $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
+ $('again').textContent=daily?'Play Sleeper':G.week?'Play Hardcore':'Play again';$('saveImg').classList.toggle('hide',!daily);
+ $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(G.week?'New weekly set on Monday. ':'')+(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
  show('end');scrollTo(0,0);tickCd();
 }
 $('again').addEventListener('click',()=>startGame(G&&G.type==='daily'?'deep':G.type));
 $('end').addEventListener('click',e=>{if(e.target.id==='toDaily')startGame('daily')});
 $('share').addEventListener('click',()=>{
  if(G.type==='daily'){share(dailyText(G.day,{score:G.score,res:G.res}));return}
+ if(G.week){share(weekText(G.week,cleanWeek(G)));return}
  const em={'':'🟥',y:'🟩',c1:'⬜',c2:'🟫',c3:'🟦',c4:'🟩',c5:'🟨',c6:'🟪'};
  share(`Statline ${CFG[G.type].name} (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
 });
