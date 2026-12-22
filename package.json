@@ -9,6 +9,6 @@
     "check": "node tools/build.js && node tools/validate.js && node tools/security.js && node tools/smoke.js && DATA_LATE=1 node tools/smoke.js && POISON=1 node tools/smoke.js"
   },
   "devDependencies": {
-    "jsdom": "24.1.3"
+    "jsdom": "31.3.0"
   }
 }
