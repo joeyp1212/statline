@@ -32,7 +32,7 @@ const cleanLeague=v=>{const a=String(v==null?'':v).split('+'),pick=SPORTS.filter
 const cleanEra=v=>ERAS.includes(v)?v:'both';
 let league=cleanLeague(ls.get('sl-league','Mixed')), era=cleanEra(ls.get('sl-era','both')), sound=ls.get('sl-sound','1')==='1';
 let G=null, raf=0;
-const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper'},daily:{T:0,rounds:5,name:'Daily'}};
+const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper'},daily:{T:0,rounds:5,name:'Daily'},hl:{T:0,rounds:1e6,name:'Higher or Lower'}};
 const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
 const inLeague=s=>league==='Mixed'||league.split('+').includes(s);
 const leagueName=()=>league.replace(/\+/g,' + ');
@@ -181,7 +181,7 @@ function suggest(typed,sport){
 
 /* ---------- home ---------- */
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.2-3.5C16.6 9 19 11.6 19 15a7 7 0 0 1-14 0c0-5 5-7 7-13z"/></svg>';
-const MODES=[['classic','Classic','Four choices, 20 seconds, streak multipliers. The warm-up.','#ff6a1a'],['hard','Hardcore','Type the name. No choices, no hints, three lives, double points.','#ff4d5e'],['deep','Sleeper','Name anyone who fits the prompt. The rarer your pick, the bigger the score.','#ff4d8d']];
+const MODES=[['classic','Classic','Four choices, 20 seconds, streak multipliers. The warm-up.','#ff6a1a'],['hard','Hardcore','Type the name. No choices, no hints, three lives, double points.','#ff4d5e'],['deep','Sleeper','Name anyone who fits the prompt. The rarer your pick, the bigger the score.','#ff4d8d'],['hl','Higher or Lower','Two players, one stat. Pick who had more and keep your streak alive.','#ffb020']];
 function drawHome(){
  if(!READY)return;
  const n=today(),res=dayRes(n),st=liveStreak();
@@ -228,7 +228,7 @@ $('bHelp').addEventListener('click',()=>openM('mHelp'));
 $('bStats').addEventListener('click',()=>{
  const s=DS(),st=liveStreak();
  $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%'],['Best weekly score',weekBest().toLocaleString()]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
- const recs=['classic','hard','deep'].map(t=>[CFG[t].name,int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
+ const recs=['classic','hard','deep','hl'].map(t=>[CFG[t].name,int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
  $('msNote').textContent=recs.length?`Records (${leagueName()}${era!=='both'?', '+eraName():''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
  drawBadges();openM('mStats');
 });
@@ -243,7 +243,7 @@ function nextToast(){const it=TQ.shift();if(!it){tBusy=false;return}tBusy=true;c
 const BADGES=[['first_daily','Opening day','Finish your first daily puzzle'],['daily_400','All-Star','Score 400+ on a daily'],['daily_500','Perfect game','Score 500 on a daily'],
  ['streak_3','Hot streak','Play the daily 3 days in a row'],['streak_7','Iron man','Play the daily 7 days in a row'],['streak_30','Franchise player','Play the daily 30 days in a row'],
  ['classic_10','Clean sweep','Go 10 for 10 in Classic'],['hard_10','Hardcore legend','Go 10 for 10 in Hardcore'],['sleeper_6','One in a million','Name the rarest answer in Sleeper'],
- ['sleeper_400','Scout of the year','Score 400+ in a Sleeper game'],['all_sports','Five-tool fan','Name a player from all five sports'],['shield','Saved by the shield','Have a shield save your streak'],['sharer','Talk of the town','Share a result']];
+ ['sleeper_400','Scout of the year','Score 400+ in a Sleeper game'],['all_sports','Five-tool fan','Name a player from all five sports'],['shield','Saved by the shield','Have a shield save your streak'],['sharer','Talk of the town','Share a result'],['hl_10','Stat sheet savant','Get 10 in a row in Higher or Lower']];
 const myBadges=()=>ls.obj('sl-badges');
 function award(id){const b=myBadges();if(b[id])return;const def=BADGES.find(x=>x[0]===id);if(!def)return;b[id]=Date.now();ls.put('sl-badges',b);toast('Achievement unlocked: '+def[1],'ach');sfx.win()}
 function hitSport(s){const h=new Set(ls.arr('sl-sportsHit').filter(x=>SPORTS.includes(x)));h.add(s);ls.put('sl-sportsHit',[...h]);if(SPORTS.every(x=>h.has(x)))award('all_sports')}
@@ -275,7 +275,7 @@ function cleanBackup(o){const maxDay=today()+1,out={},J=v=>{try{return typeof v=
   else if(k==='sl-era')val=str(v,ERAS);
   else if(k==='sl-sound'||k==='sl-hard')val=str(v,['0','1']);
   else if(k==='sl-type'||k==='sl-mode'||k==='sl-seen')val=typeof v==='string'&&v.length<20&&/^[\w-]+$/.test(v)?v:null;
-  else if(/^sl:(Mixed|(?:NBA|NFL|MLB|NHL|Soccer)(?:\+(?:NBA|NFL|MLB|NHL|Soccer)){0,3}):(legends|current|both|all|1980s|1990s|2000s|2010s|2020s):(classic|hard|deep)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
+  else if(/^sl:(Mixed|(?:NBA|NFL|MLB|NHL|Soccer)(?:\+(?:NBA|NFL|MLB|NHL|Soccer)){0,3}):(legends|current|both|all|1980s|1990s|2000s|2010s|2020s):(classic|hard|deep|hl)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
   if(val!==null&&val!==undefined)out[k]=val}
  if(!Object.keys(out).length)throw 'That code had no Statline progress in it.';return out}
 const bkSay=(t,bad)=>{$('bkMsg').textContent=t;$('bkMsg').style.color=bad?'var(--bad)':'var(--good)'};
@@ -319,7 +319,7 @@ async function saveImage(){
  const c=await makeCard(n,r);if(!c){toast('Your browser cannot make images.');return}
  c.toBlob(async b=>{if(!b)return;const name=`statline-daily-${n}.png`,file=new File([b],name,{type:'image/png'});award('sharer');track('share-image');
   try{if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],text:siteLink()});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image saved.')}catch(e){toast('Your browser blocked the download.')}},'image/png');
+  try{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4);toast('Image saved.')}catch(e){toast('Your browser blocked the download.')}},'image/png');
 }
 $('saveImg').addEventListener('click',saveImage);
 async function share(text){
@@ -333,6 +333,51 @@ const dot=r=>r==='x'?'<i></i>':`<i class="g${Math.min(3,Math.ceil(r/2))}"></i>`;
 const dEmoji=r=>r==='x'?'🟥':r===0?'🟩':r<=2?'🟨':'🟧';
 function dailyText(n,r){const st=liveStreak();return`Statline #${n}  ${r.score}/500\n${r.res.map(dEmoji).join('')}${st>1?`\n🔥 ${st} day streak`:''}`}
 
+/* ---------- higher or lower: two players from one sport, one stat they both have; pick who had more ----------
+   Only plain numbers are compared ('33,643', '25.0', '.406', '61.5%') and only like with like: the same sport and stat label,
+   career against career and one season against one season (MLB and NFL also by position group, so a pitcher's strikeouts
+   never meet a hitter's). Ties are never asked. A run lasts until the first miss. */
+const HL_NUM=/^(\.\d+|\d{1,3}(,\d{3})+(\.\d+)?|\d+(\.\d+)?)%?$/;
+const hlVal=v=>{v=String(v).trim();return v.length<20&&HL_NUM.test(v)?parseFloat(v.replace(/[,%]/g,'')):NaN};
+const hlKind=p=>p.l==='Career'?'c':/season/i.test(p.l)?'s':'o';
+function hlPool(){const m=new Map();
+ for(const p of D){if(!inLeague(p.s)||!inEra(p))continue;
+  for(const [k,v] of p.st){const x=hlVal(v);if(!Number.isFinite(x))continue;
+   const key=[p.s,hlKind(p),p.s==='MLB'||p.s==='NFL'?p.g:'',k].join('|');if(!m.has(key))m.set(key,[]);m.get(key).push({p,k,v,x})}}
+ /* every entry from a stat group with at least two different values; picking one at random favours the common stats */
+ return [...m.values()].filter(a=>new Set(a.map(e=>e.x)).size>1).flatMap(a=>a.map(e=>(e.grp=a,e)))}
+/* a fresh pair, avoiding players seen in the last few rounds when possible */
+function hlPair(){const pool=G.pool,seen=n=>G.recent.includes(n);let pr=null;
+ for(let t=0;t<60&&!pr;t++){const a=pool[Math.random()*pool.length|0],loose=t>=40;if(!loose&&seen(a.p.n))continue;
+  const o=a.grp.filter(e=>e.x!==a.x&&e.p.n!==a.p.n&&(loose||!seen(e.p.n)));if(o.length)pr=[a,o[Math.random()*o.length|0]]}
+ if(!pr){const a=pool[0];pr=[a,a.grp.find(e=>e.x!==a.x)]}
+ G.recent=G.recent.concat(pr.map(e=>e.p.n)).slice(-40);
+ return Math.random()<.5?pr:[pr[1],pr[0]]}
+function hlRound(){
+ const pr=hlPair(),[a]=pr,s=a.p.s,kd=hlKind(a.p);G.pair=pr;G.p=a.p;G.locked=false;
+ if(G.i>0&&lastSport&&lastSport!==s)softSport();lastSport=s;document.body.dataset.s=s;
+ $('sport').textContent=s+' · Higher or Lower';$('label').textContent=kd==='c'?'Career':kd==='s'?'One season each':'As labelled';
+ $('qText').textContent='Who had the higher number?';$('qText').classList.remove('deep');
+ $('hlStat').textContent=a.k;$('hlStat').classList.remove('hide');
+ for(const id of ['dSub','tierKey','stats','timer','dMsg','hStreakBox','hints','typed'])$(id).classList.add('hide');
+ $('info').innerHTML='';$('opts').classList.remove('hide');$('opts').classList.add('hl');
+ $('opts').innerHTML=pr.map((e,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd>${esc(e.p.n)}<span class="hlm">${esc(e.p.l)} · ${esc(e.p.e)} · ${esc(e.p.t)}</span><span class="hlv" aria-hidden="true">?</span></button>`).join('');
+ $('reveal').className='reveal';hud();
+}
+function hlPick(i){
+ if(G.locked)return;lock();
+ const pr=G.pair,w=pr[0].x>pr[1].x?0:1,ok=i===w,W=pr[w],L=pr[1-w];
+ $('opts').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;const v=b.querySelector('.hlv');v.textContent=pr[k].v;v.removeAttribute('aria-hidden');if(k===w)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+ if(ok){G.correct++;G.score=G.correct;G.streak++;G.best=Math.max(G.best,G.streak);pop('+1');sfx.ok()}else{G.miss=true;G.streak=0;sfx.bad()}
+ G.res.push(ok?'y':'');
+ $('reveal').className='reveal on'+(ok?'':' miss');
+ $('rTitle').innerHTML=`<span>${ok?'Correct':'Game over'}</span> · ${esc(W.p.n)} had more`;
+ $('rAc').classList.add('hide');$('rList').innerHTML='';
+ $('rFact').textContent=`${W.k}: ${W.v} for ${W.p.n} (${W.p.l}), ${L.v} for ${L.p.n} (${L.p.l}). ${W.p.f}`;
+ after();
+}
+const hlText=()=>`Statline Higher or Lower (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.correct} in a row\n${'🟩'.repeat(Math.min(G.correct,20))}${G.correct>20?` +${G.correct-20}`:''}${G.miss?'🟥':''}`;
+
 /* ---------- game flow ---------- */
 function show(id){for(const s of['home','game','end'])$(s).classList.toggle('hide',s!==id)}
 
@@ -340,9 +385,10 @@ function startGame(type){
  if(!READY){toast('Loading players. One second...');return}
  cancelAnimationFrame(raf);
  const week=type==='weekly'?weekNo():0,saved=week?weekRes(week):null;if(week)type='hard';
- const c=CFG[type];let deck;
+ const c=CFG[type];let deck,hp=null;
  if(type==='daily'){const n=today();if(dayRes(n)){drawHome();return}deck=dailyDeck(n)}
  else if(week){if(saved&&saved.done){drawHome();return}deck=weekDeck(week)}
+ else if(type==='hl'){hp=hlPool();if(!hp.length){toast('Not enough matching stats for those filters yet. Try another league, era or decade.');return}deck=[]}
  else{
   /* unlimited modes: show what this visitor hasn't seen yet first; reset once they've seen it all */
   const deep=type==='deep',sk=deep?'sl-seenQ':'sl-seenP',id=x=>deep?x.q:x.n;
@@ -356,7 +402,7 @@ function startGame(type){
  }
  deck=deck.slice(0,c.rounds);
  track('start-'+(week?'weekly':type+(type==='daily'?'':'-'+league)));
- G={type,deck,n:deck.length,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today(),eraL:type!=='deep'&&type!=='daily'&&!week?eraName():'',week};
+ G={type,deck,n:hp?c.rounds:deck.length,pool:hp,recent:[],miss:false,rec:hp?int(ls.get(recKey('hl'),0),1e7):0,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today(),eraL:type!=='deep'&&type!=='daily'&&!week?eraName():'',week};
  if(saved){G.i=saved.res.length;G.res=saved.res;G.score=saved.score;G.correct=saved.right;G.lives=LIVES-saved.miss;
   for(const v of saved.res){G.streak=v?G.streak+1:0;G.best=Math.max(G.best,G.streak)}}
  $('gMode').textContent=type==='daily'?`Daily #${G.day}`:week?`Weekly #${week} · Hardcore rules`:`${c.name} · ${leagueName()}${G.eraL?' · '+G.eraL:''}`;
@@ -364,6 +410,8 @@ function startGame(type){
 }
 
 function round(){
+ $('opts').classList.remove('hl');$('hlStat').classList.add('hide');
+ if(G.type==='hl'){hlRound();return}
  const p=G.deck[G.i],t=G.type,deep=t==='deep',daily=t==='daily',typing=t!=='classic';
  G.p=p;G.hints=0;G.locked=false;G.stage=0;
  if(G.i>0&&lastSport&&lastSport!==p.s)softSport();lastSport=p.s;
@@ -455,9 +503,10 @@ function timer(){
 const mult=()=>1+.25*Math.min(G.streak,4);
 function hud(){
  const t=G.type;
- $('hRound').textContent=`${Math.min(G.i+1,G.n)}/${G.n}`;$('hScore').textContent=G.score.toLocaleString();$('hStreak').textContent=G.streak;
- $('hMultL').textContent=t==='deep'?'Best pick':t==='daily'?'This player':'Multiplier';
- if(t==='deep')$('hMult').textContent=G.top?TIERS[G.top-1][0]:'—';
+ $('hRound').textContent=t==='hl'?String(G.i+1):`${Math.min(G.i+1,G.n)}/${G.n}`;$('hScore').textContent=G.score.toLocaleString();$('hStreak').textContent=G.streak;
+ $('hMultL').textContent=t==='deep'?'Best pick':t==='daily'?'This player':t==='hl'?'Your record':'Multiplier';
+ if(t==='hl')$('hMult').textContent=Math.max(G.rec,G.score).toLocaleString();
+ else if(t==='deep')$('hMult').textContent=G.top?TIERS[G.top-1][0]:'—';
  else if(t==='daily')$('hMult').textContent=G.locked?'—':`${dPts(G.stage)} pts`;
  else $('hMult').textContent=mult().toFixed(2).replace(/\.?0+$/,'')+'×';
  $('hLivesBox').classList.toggle('hide',t!=='hard');$('hLives').textContent='●'.repeat(Math.max(0,G.lives))+'○'.repeat(LIVES-Math.max(0,G.lives));
@@ -506,7 +555,7 @@ function timeout(){if(G.locked)return;lock();
  if(G.type==='deep')settleDeep(null,'',null,true);
  else if(G.type==='hard')settle(false,true);
  else{markOpts(-1);settle(false,true)}}
-function pickOpt(i){if(G.locked)return;lock();markOpts(i);settle(G.opts[i]===G.p,false)}
+function pickOpt(i){if(G.locked)return;if(G.type==='hl'){hlPick(i);return}lock();markOpts(i);settle(G.opts[i]===G.p,false)}
 function markOpts(i){$('opts').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(G.opts[k]===G.p)b.classList.add('ok');else if(k===i)b.classList.add('no')})}
 
 function acLine(typed,name){
@@ -547,7 +596,7 @@ function settleDeep(hit,typed,name,isTimeout){
 }
 
 function after(){
- const last=G.i+1>=G.n||(G.type==='hard'&&G.lives<=0);
+ const last=G.i+1>=G.n||(G.type==='hard'&&G.lives<=0)||G.miss;
  $('next').textContent=last?'See results':'Next';
  hud();$('next').focus({preventScroll:true});
 }
@@ -557,14 +606,14 @@ function pop(t){crowdBurst();if(reduce)return;const d=document.createElement('di
 function next(){
  if(!G||!G.locked||G.over)return;
  G.i++;
- if(G.i<G.n&&!(G.type==='hard'&&G.lives<=0))round();else end();
+ if(G.i<G.n&&!(G.type==='hard'&&G.lives<=0)&&!G.miss)round();else end();
 }
 $('next').addEventListener('click',next);
 
 function end(){
  G.over=true;cancelAnimationFrame(raf);
  track('finish-'+(G.week?'weekly':G.type)+(G.type==='daily'?'-'+(G.score>=400?'400plus':G.score>=250?'250plus':'under250'):''));
- const t=G.type,deep=t==='deep',daily=t==='daily',out=t==='hard'&&G.lives<=0,ratio=G.correct/G.n;
+ const t=G.type,deep=t==='deep',daily=t==='daily',hl=t==='hl',out=t==='hard'&&G.lives<=0,ratio=G.correct/G.n;
  let prev=0,rec=false;
  if(daily){
   const n=G.day,r={score:G.score,res:G.res};
@@ -576,18 +625,18 @@ function end(){
    if(s.streak>=3)award('streak_3');if(s.streak>=7)award('streak_7');if(s.streak>=30)award('streak_30')}
  }else if(G.week){prev=G.prevBest;rec=G.score>prev;if(G.correct===G.n)award('hard_10')}
  else{const k=recKey(t);prev=int(ls.get(k,0),1e7);rec=G.score>prev;if(rec)ls.set(k,G.score);
-  if(t==='classic'&&G.n>=10&&G.correct===G.n)award('classic_10');if(t==='hard'&&G.n>=10&&G.correct===G.n)award('hard_10');if(deep&&G.score>=400)award('sleeper_400')}
+  if(t==='classic'&&G.n>=10&&G.correct===G.n)award('classic_10');if(t==='hard'&&G.n>=10&&G.correct===G.n)award('hard_10');if(deep&&G.score>=400)award('sleeper_400');if(hl&&G.correct>=10)award('hl_10')}
  if(rec&&prev||daily&&G.score>=400)sfx.win();
  document.body.dataset.s=deep?'DEEP':'NBA';
  $('eTitle').textContent=daily?(G.score>=400?'Front-office genius':G.score>=250?'Certified ball knower':G.score>0?'Rough day at the office':'Back to the film room')
-  :rec&&prev?'New record!':out?'Struck out':deep?(G.score>=450?'Scout of the year':G.score>=250?'Front office material':'Stick to the box scores'):ratio>=.8?'Hall of Famer':ratio>=.5?'Starter material':'Back to the film room';
- $('eScore').textContent=G.score.toLocaleString();$('eCorrect').textContent=`${G.correct}/${G.n}`;
- $('eStreakL').textContent=daily?'Day streak':deep?'Best pick':'Best streak';
- $('eStreak').textContent=daily?liveStreak():deep?(G.top?TIERS[G.top-1][0]:'—'):G.best;
+  :rec&&prev?'New record!':hl?(G.correct>=15?'Stat sheet savant':G.correct>=7?'Box score reader':G.correct>=3?'Starter material':'Back to the film room'):out?'Struck out':deep?(G.score>=450?'Scout of the year':G.score>=250?'Front office material':'Stick to the box scores'):ratio>=.8?'Hall of Famer':ratio>=.5?'Starter material':'Back to the film room';
+ $('eScore').textContent=G.score.toLocaleString();$('eCorrect').textContent=hl?String(G.correct):`${G.correct}/${G.n}`;
+ $('eStreakL').textContent=daily?'Day streak':deep?'Best pick':hl?'Rounds played':'Best streak';
+ $('eStreak').textContent=daily?liveStreak():hl?G.res.length:deep?(G.top?TIERS[G.top-1][0]:'—'):G.best;
  $('eBestL').textContent=daily?'Out of':G.week?'Your best week':'Your record';
  $('eBest').textContent=daily?'500':Math.max(prev,G.score).toLocaleString();
- $('eDots').innerHTML=daily?G.res.map(dot).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
- $('eDots').setAttribute('aria-label',daily?dotsLabel(G.res):`${G.correct} of ${G.n} correct`);
+ $('eDots').innerHTML=daily?G.res.map(dot).join(''):hl?G.res.slice(-30).map(r=>`<i class="${r}"></i>`).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
+ $('eDots').setAttribute('aria-label',daily?dotsLabel(G.res):`${G.correct} of ${hl?G.res.length:G.n} correct`);
  $('again').textContent=daily?'Play Sleeper':G.week?'Play Hardcore':'Play again';$('saveImg').classList.toggle('hide',!daily);
  $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(G.week?'New weekly set on Monday. ':'')+(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
  show('end');scrollTo(0,0);tickCd();
@@ -597,13 +646,14 @@ $('end').addEventListener('click',e=>{if(e.target.id==='toDaily')startGame('dail
 $('share').addEventListener('click',()=>{
  if(G.type==='daily'){share(dailyText(G.day,{score:G.score,res:G.res}));return}
  if(G.week){share(weekText(G.week,cleanWeek(G)));return}
+ if(G.type==='hl'){share(hlText());return}
  const em={'':'🟥',y:'🟩',c1:'⬜',c2:'🟫',c3:'🟦',c4:'🟩',c5:'🟨',c6:'🟪'};
  share(`Statline ${CFG[G.type].name} (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
 });
 
 document.addEventListener('keydown',e=>{
  if(!G||G.over||$('game').classList.contains('hide')||e.target.tagName==='INPUT'||!document.querySelector('.modal:not(.hide)')===false)return;
- if(!G.locked&&G.type==='classic'&&e.key>='1'&&e.key<='4'){pickOpt(+e.key-1);e.preventDefault()}
+ if(!G.locked&&(G.type==='classic'&&e.key>='1'&&e.key<='4'||G.type==='hl'&&(e.key==='1'||e.key==='2'))){pickOpt(+e.key-1);e.preventDefault()}
  else if(G.locked&&(e.key==='Enter'||e.key===' ')){next();e.preventDefault()}
 });
 
