@@ -22,7 +22,7 @@ The weekly feature run builds the **first unchecked item it can finish safely**,
 - [x] **Era filter by decade** for unlimited modes (80s, 90s, 2000s, 2010s, 2020s), derived from each player's era field.
 - [x] **Share card image**: generate a 1080x1080 PNG of today's result with a canvas (logo, score, colored grid) for Instagram and TikTok, with a Download button that works on phones.
 - [x] **Weekly challenge**: a fixed 10-player Hardcore set that changes every Monday (seeded by week number), with its own record and share text.
-- [ ] **Higher or Lower mode**: two players, one stat; guess who had more. Streak-based, from existing data.
+- [x] **Higher or Lower mode**: two players, one stat; guess who had more. Streak-based, from existing data.
 - [ ] **Team-color reveal graphic**: after each answer, a stylized silhouette in the sport's pose with the jersey number (no photos, no logos).
 - [x] **Accessibility pass**: screen-reader labels on every tile and button, focus order, and contrast checks.
 - [ ] **Spanish language toggle** for the interface (player data stays as is).
@@ -31,6 +31,7 @@ The weekly feature run builds the **first unchecked item it can finish safely**,
 - [ ] **Accounts that sync streaks across devices.** **(needs owner)**
 
 ## Done
+- 2026-12-23: Higher or Lower: a fourth unlimited mode. Two players from the same sport and one stat they both have; tap (or press 1/2) who had the higher number; one miss ends the run. Only plain numbers, like with like (same stat, career vs career, season vs season; MLB and NFL by position group), never a tie. Follows the league, legends/current and decade filters, own record per mix (sl:<league>:<era>:hl, kept by backup codes), share text, and a new badge (Stat sheet savant, 10 in a row). Security: the Content-Security-Policy no longer allows data: and blob: images (nothing uses them), the scanner now rejects eval, wildcards, whole schemes and data:/blob: in any directive, and the share-image link is released after download.
 - 2026-12-16: Weekly challenge: ten Hardcore players (two per sport), the same for everyone, new every Monday; one try, saved after every answer and resumable; own best-week record, share text and a Stats tile. The set comes from a fixed formula over the first 160 daily-eligible rows per sport, so nightly additions can't change it, and no player repeats for 69 weeks. New saved keys: sl-week-<n>, sl-best-weekly. Security: typed guesses are capped at 60 characters, because a huge paste could freeze the page (smoke test added).
 - 2026-12-09: Decade filter for unlimited Classic and Hardcore (80s, 90s, 2000s, 2010s, 2020s chips; a player counts for a decade with 2+ seasons in it; saved in the existing sl-era key, own records per decade, decade named in the game header and share text). Security: backup-code restore is now all-or-nothing (a full or blocked browser keeps the old progress instead of wiping it), over-long codes are refused, and codes can't store results for future dailies (smoke tests added).
 - 2026-12-02: Multi-league pick for unlimited Classic, Hardcore and Sleeper (e.g. NBA + NHL; own records per mix; 44px league chips; focus kept on the tapped chip). Security: saved settings and lists are now shape-checked on load, so edited storage can't break a mode (smoke test with tampered storage added).

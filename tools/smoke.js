@@ -76,7 +76,7 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     must(visible('home'), 'home screen not visible on load');
     must(d.documentElement.classList.contains('ready'), 'player data did not load');
     if (!process.env.POISON) must(!dataJs.includes('"Michael Jordan"'), 'answers are readable in the page source');
-    must(d.querySelectorAll('#cards [data-mode]').length === 3, 'mode cards missing');
+    must(d.querySelectorAll('#cards [data-mode]').length === 4, 'mode cards missing');
     const leagues = [...d.querySelectorAll('#gLeague [data-v]')].map(b => b.dataset.v);
     must(leagues.length >= 4, 'league buttons missing');
 
@@ -162,6 +162,92 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       }
       click(dec('1990s')); await wait(10);
       must(w.localStorage.getItem('sl-era') === 'both' && d.querySelector('#gEra [data-v="both"]').getAttribute('aria-pressed') === 'true', 'tapping the picked decade again should go back to Both');
+    }
+
+    // Higher or Lower: two players from one sport and one shared stat, values hidden until a pick, the right pick always
+    // wins, one miss ends the run, and the best run is saved as the record (and kept by backup codes).
+    {
+      const rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'players.json'), 'utf8'));
+      const num = v => parseFloat(String(v).replace(/[,%]/g, ''));
+      const opts = () => [...d.querySelectorAll('#opts .opt')];
+      const nameOf = b => b.childNodes[1].textContent;
+      const kind = l => l === 'Career' ? 'c' : /season/i.test(l) ? 's' : 'o';
+      // Poisoned run: every name, label, team, era and fact carries attack markup, but the numbers stay numbers so the
+      // mode can still be played (fully poisoned values simply leave no comparable stats, which is also checked).
+      const main = [dom, w, d];
+      if (process.env.POISON) {
+        click(d.querySelector('[data-mode="hl"]')); await wait(20);
+        must(visible('home') && !d.querySelector('.pwned'), 'Higher or Lower started with no comparable numbers');
+        const P = '<i class="pwned"></i><img src=x class="pwned">';
+        const clean = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'players.json'), 'utf8')).map(r => {
+          const o = r.slice(); o[1] = P + ' ' + o[1]; o[3] += P; o[4] += P; o[5] += P; o[6] += P; o[8] += P;
+          o[7] = o[7].split('|').map(x => { const i = x.indexOf(':'); return x.slice(0, i) + P + ':' + x.slice(i + 1); }).join('|');
+          return o;
+        });
+        const page = html.replace(dataJs, () => require('./build.js').makeDataJs(clean, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'prompts.json'), 'utf8'))));
+        must(page !== html, 'test setup: Higher or Lower poisoned data not swapped in');
+        dom = makeDom(null, false, page); w = dom.window; d = w.document; await wait(80);
+      }
+      // league chips work for this mode too; every league gets one round
+      for (const lg of ['NBA', 'NFL', 'MLB', 'NHL', 'Soccer', 'Mixed']) {
+        click(d.querySelector('#gLeague [data-v="Mixed"]')); if (lg !== 'Mixed') click(d.querySelector(`#gLeague [data-v="${lg}"]`));
+        await wait(10);
+        click(d.querySelector('[data-mode="hl"]')); await wait(40);
+        must(visible('game') && /Higher or Lower/.test($('gMode').textContent), `${lg}/Higher or Lower did not start`);
+        if (lg !== 'Mixed') must($('sport').textContent.startsWith(lg + ' '), `${lg}/Higher or Lower served a ${$('sport').textContent} pair`);
+        must(opts().length === 2 && !visible('typed') && !visible('hints') && !visible('stats') && visible('hlStat'), `${lg}/Higher or Lower board is wrong`);
+        must(opts().every(b => b.querySelector('.hlv').textContent === '?'), 'Higher or Lower shows the numbers before a pick');
+        click(opts()[0]); await wait(20);
+        must($('reveal').classList.contains('on') && opts().every(b => b.querySelector('.hlv').textContent !== '?'), `${lg}/Higher or Lower pick did not reveal`);
+        await home();
+      }
+      must(d.querySelector('#gLeague [data-v="Mixed"]').getAttribute('aria-pressed') === 'true', 'test setup: league not back to Mixed');
+      click(d.querySelector('[data-mode="hl"]')); await wait(40);
+      const RUN = 25;
+      for (let r = 0; r < RUN; r++) {
+        must($('hRound').textContent === String(r + 1), `Higher or Lower round counter wrong (${$('hRound').textContent})`);
+        const label = $('hlStat').textContent, sport = $('sport').textContent.split(' ')[0];
+        if (process.env.POISON) { click(opts()[0]); await wait(10); if ($('reveal').classList.contains('miss')) break; click($('next')); await wait(10); continue; }
+        const vals = opts().map(b => {
+          const row = rows.find(x => x[0] === sport && x[1] === nameOf(b));
+          must(row, `Higher or Lower player not found: ${sport} ${nameOf(b)}`);
+          const st = row[7].split('|').find(x => x.slice(0, x.indexOf(':')) === label);
+          must(st, `Higher or Lower: ${row[1]} has no ${label} stat`);
+          return [num(st.slice(st.indexOf(':') + 1)), kind(row[6]), row[2]];
+        });
+        must(vals[0][0] !== vals[1][0], `Higher or Lower asked a tie (${label})`);
+        must(vals[0][1] === vals[1][1], `Higher or Lower compared a career with a season (${label})`);
+        if (sport === 'MLB' || sport === 'NFL') must(vals[0][2] === vals[1][2], `Higher or Lower compared different positions (${label})`);
+        must(nameOf(opts()[0]) !== nameOf(opts()[1]), 'Higher or Lower paired a player with himself');
+        const win = vals[0][0] > vals[1][0] ? '1' : '2';
+        if (r < RUN - 1) {
+          d.dispatchEvent(new w.KeyboardEvent('keydown', { key: win, bubbles: true })); await wait(10);
+          must(!$('reveal').classList.contains('miss'), `Higher or Lower marked the higher number wrong (${label}: ${vals[0][0]} vs ${vals[1][0]})`);
+          must($('hScore').textContent === String(r + 1), 'Higher or Lower score did not count the streak');
+          must(d.activeElement === $('next'), 'focus did not move to Next after a pick');
+          click($('next')); await wait(10);
+        } else {
+          click(opts()[win === '1' ? 1 : 0]); await wait(10);
+          must($('reveal').classList.contains('miss') && $('next').textContent === 'See results', 'a wrong Higher or Lower pick did not end the run');
+        }
+      }
+      click($('next')); await wait(20);
+      must(visible('end'), 'Higher or Lower did not reach the end screen');
+      if (!process.env.POISON) {
+        must($('eCorrect').textContent === String(RUN - 1) && $('eScore').textContent === String(RUN - 1), 'Higher or Lower final score wrong');
+        must(w.localStorage.getItem('sl:Mixed:both:hl') === String(RUN - 1), 'Higher or Lower record not saved');
+        must(w.localStorage.getItem('sl-badges').includes('hl_10'), 'Higher or Lower 10-in-a-row badge not awarded');
+      }
+      must($('eDots').children.length <= 30, 'Higher or Lower end grid too long');
+      click($('endHome')); await wait(20);
+      if (!process.env.POISON) must(/Your record: 24/.test(d.querySelector('[data-mode="hl"] small').textContent), 'Higher or Lower record not shown on the home card');
+      const old = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); old[k] = w.localStorage.getItem(k); }
+      await restore(mkCode({ 'sl:NBA+NHL:1990s:hl': '7', 'sl:Mixed:both:hlx': '9', 'sl:Mixed:both:hl': '<b>' }));
+      must(w.localStorage.getItem('sl:NBA+NHL:1990s:hl') === '7' && w.localStorage.getItem('sl:Mixed:both:hlx') === null && w.localStorage.getItem('sl:Mixed:both:hl') === '0', 'Higher or Lower records not cleaned by backup codes');
+      click($('mStats').querySelector('[data-close]'));
+      await restore(mkCode(old)); click($('mStats').querySelector('[data-close]'));
+      must(!d.querySelector('.pwned'), 'poisoned data became page elements in Higher or Lower');
+      if (process.env.POISON) { dom.window.close(); [dom, w, d] = main; }
     }
 
     // Suggestions appear for a common last name.
@@ -298,9 +384,10 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     if (process.env.POISON) {
       // Walk every view once more so all rendering paths have shown poisoned text.
       click($('bHome')); await wait(20); click(d.querySelector('#gLeague [data-v="Mixed"]'));
-      for (const mode of ['classic', 'hard', 'deep']) {
+      for (const mode of ['classic', 'hard', 'deep', ...(process.env.POISON ? [] : ['hl'])]) {
         click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
-        if (mode === 'classic') { for (const k of ['e', 'p', 't']) click(d.querySelector(`[data-h="${k}"]`)); click(d.querySelector('.opt')); }
+        if (mode === 'hl') click(d.querySelector('.opt'));
+        else if (mode === 'classic') { for (const k of ['e', 'p', 't']) click(d.querySelector(`[data-h="${k}"]`)); click(d.querySelector('.opt')); }
         else { await type('mic'); await type('a'); submit(); }
         await wait(30); click($('bHome')); await wait(20);
       }
@@ -313,17 +400,18 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     {
       const P = '"><img src=x class="pwned">';
       dom = makeDom({ 'sl-league': 'NBA' + P, 'sl-era': P, 'sl-seenP': '{"a":1}', 'sl-seenQ': '7', 'sl-sportsHit': '{"x":1}',
-        'sl-badges': '"oops"', 'sl-dstats': '[1,2]', 'sl:Mixed:both:classic': '1e400', ['sl-day-1']: '{"score":"<b>","res":5}' }, true);
+        'sl-badges': '"oops"', 'sl-dstats': '[1,2]', 'sl:Mixed:both:classic': '1e400', 'sl:Mixed:both:hl': P, ['sl-day-1']: '{"score":"<b>","res":5}' }, true);
       w = dom.window; d = w.document;
       await wait(100);
       must(d.documentElement.classList.contains('ready'), 'tampered storage stopped the page from starting');
       must(d.querySelector('#gLeague [data-v="Mixed"]').getAttribute('aria-pressed') === 'true', 'an unknown saved league was not reset to Mixed');
       must(d.querySelector('#gEra [data-v="both"]').getAttribute('aria-pressed') === 'true', 'an unknown saved era was not reset');
       must(/10,000,000|No record/.test(d.querySelector('[data-mode="classic"] small').textContent), 'a saved record was not cleaned to a number');
-      for (const mode of ['classic', 'hard', 'deep']) {
+      for (const mode of ['classic', 'hard', 'deep', ...(process.env.POISON ? [] : ['hl'])]) {
         click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
         must(visible('game'), `${mode} did not start with tampered saved data`);
-        if (mode === 'classic') { const o = d.querySelectorAll('.opt'); click(o[o.length - 1]); }
+        if (mode === 'hl') click(d.querySelector('.opt'));
+        else if (mode === 'classic') { const o = d.querySelectorAll('.opt'); click(o[o.length - 1]); }
         else { await type('zzzz'); submit(); }
         await wait(20);
         must($('reveal').classList.contains('on'), `${mode} round did not resolve with tampered saved data`);
@@ -338,6 +426,6 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     }
   } catch (e) { errors.push(e.message); }
   if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, weekly challenge, suggestions, modals, security, tampered saved data)`);
+  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, Higher or Lower, weekly challenge, suggestions, modals, security, tampered saved data)`);
   process.exit(0);
 })();

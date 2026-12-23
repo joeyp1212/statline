@@ -92,7 +92,7 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .practice h2{font:800 30px/1.1 'Barlow Condensed',sans-serif;margin:0 0 4px}
 .practice>p{color:var(--mut);margin:0 0 14px}
 .filters{display:flex;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,border-color .15s}
 .mcard:hover{transform:translateY(-3px);border-color:var(--mc)}
 .mcard b{font:800 26px/1 'Barlow Condensed',sans-serif;color:var(--mc)}
@@ -147,6 +147,12 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .opt:disabled{cursor:default;opacity:.45}
 .opt.ok{opacity:1;background:color-mix(in srgb,var(--good) 22%,var(--panel));border-color:var(--good)}
 .opt.no{opacity:1;background:color-mix(in srgb,var(--bad) 20%,var(--panel));border-color:var(--bad);animation:shake .35s}
+.opts.hl .opt{min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:14px 14px 14px 52px}
+.opts.hl{margin-top:14px}.opts.hl .opt:disabled{opacity:1}
+.opt .hlm{font:500 14px/1.3 Barlow,sans-serif;color:var(--mut)}
+.opt .hlv{font:800 clamp(30px,4.4vw,40px)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--mut);margin-top:4px}
+.opt.ok .hlv,.opt.no .hlv{color:var(--ink)}
+.hlstat{position:relative;display:inline-block;margin:0 0 4px;padding:8px 14px;border-radius:12px;background:#0a0d12cc;border:1px solid var(--line);font:800 clamp(26px,4vw,36px)/1.1 'Barlow Condensed',sans-serif;color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 40%,transparent)}
 .typed{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .typed input{flex:1 1 240px;min-height:56px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font:700 22px 'Barlow Condensed',sans-serif}
 .typed input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
@@ -268,7 +274,9 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}20%{opacity:1}to{opacity:0;transform:translateY(-60px)}}
 @keyframes blink{50%{opacity:.3}}
-@media(max-width:700px){.dgrid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grp>span{width:100%}.hb{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
@@ -329,7 +337,7 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
   <section class="practice">
    <h2>Unlimited play</h2>
    <p>No waiting for tomorrow. Pick one league or mix several, then legends, current players or a single decade, and your mode.</p>
-   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="Leagues: pick one or more"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div><div class="grp" id="gDec" role="group" aria-label="Decade, for Classic and Hardcore"></div></div>
+   <div class="filters"><div class="grp" id="gLeague" role="group" aria-label="Leagues: pick one or more"></div><div class="grp" id="gEra" role="group" aria-label="Players"></div><div class="grp" id="gDec" role="group" aria-label="Decade, for Classic, Hardcore and Higher or Lower"></div></div>
    <div class="cards" id="cards"></div>
   </section>
  </section>
@@ -349,6 +357,7 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
    <div class="bhead"><span class="badge" id="sport">NBA</span><span class="lbl" id="label">Career</span></div>
    <h2 class="q" id="qText">Who put up these numbers?</h2>
    <p class="dsub hide" id="dSub">Any correct answer scores. The rarer your pick, the more it's worth.</p>
+   <div class="hlstat hide" id="hlStat"></div>
    <div class="stats" id="stats" role="list" aria-label="Stat line"></div>
    <div class="info" id="info"></div>
    <div class="tiers hide" id="tierKey"></div>
@@ -383,7 +392,8 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  <h3>Hardcore</h3><p>Type the name, no choices or hints, 15 seconds, three lives, double points.</p>
  <h3>Weekly challenge</h3><p>Ten players, two from each sport, the same for everyone. Hardcore rules, and one try: your answers are saved as you go, so you can leave and pick up where you stopped. A new set arrives every Monday.</p>
  <h3>Sleeper</h3><p>Open prompts like "Name a member of the 500 home run club." Any right answer scores, but obvious picks earn 10 and the rarest earn 100.</p>
- <h3>Leagues and decades</h3><p>For unlimited play, mix any leagues and narrow Classic and Hardcore to legends, current players or one decade, from the 80s to the 2020s. A player counts for a decade if he played at least two seasons in it. Every mix keeps its own record.</p>
+ <h3>Higher or Lower</h3><p>Two players from the same sport and one stat. Tap the player who had the higher number (or press 1 or 2). Every right pick adds one to your streak; one miss ends the run. No timer, so take your time.</p>
+ <h3>Leagues and decades</h3><p>For unlimited play, mix any leagues and narrow Classic, Hardcore and Higher or Lower to legends, current players or one decade, from the 80s to the 2020s. A player counts for a decade if he played at least two seasons in it. Every mix keeps its own record.</p>
  <h3>Streaks, shields and achievements</h3><p>Play the daily on back-to-back days to build a streak. Every 7 days in a row earns a streak shield (hold up to 2): miss a day and a shield saves your streak. Unlock achievements in the Stats window, and use Save image after the daily to post your result.</p>
  <h3>Typing names</h3><p>Start typing and suggestions appear for that sport. Press Enter to take the highlighted one, or use the arrow keys to pick another.</p>
  <div class="acts" style="margin-top:14px"><button class="big" data-close>Got it</button></div>
@@ -412,6 +422,6 @@ body[data-s=NBA] .marks .m-NBA,body[data-s=DEEP] .marks .m-NBA,body[data-s=NFL] 
  <div class="acts"><button class="big" data-close>Done</button></div>
 </div></div>
 
-<script src="/app.js?v=659afcb4ee13" defer></script>
+<script src="/app.js?v=6917b5556a04" defer></script>
 </body>
 </html>

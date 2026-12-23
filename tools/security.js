@@ -40,6 +40,11 @@ else {
   for (const bad of ["'unsafe-inline'", "'unsafe-eval'", '*', 'data:', 'http:', 'https:']) if (scr.includes(bad)) errs.push(`CSP script-src must not allow ${bad}`);
   for (const [k, v] of [['frame-ancestors', "'none'"], ['object-src', "'none'"], ['base-uri', "'none'"], ['form-action', "'none'"]]) if (!(dir[k] || []).includes(v)) errs.push(`CSP must set ${k} ${v}`);
   if ((dir['default-src'] || []).some(v => v !== "'self'")) errs.push("CSP default-src must be 'self' only");
+  // No directive may allow eval, a bare wildcard or a whole scheme; images may not come from data:/blob: URLs
+  // (the game draws none, so they would only help injected markup or tracking pixels).
+  for (const [k, v] of Object.entries(dir)) for (const bad of ["'unsafe-eval'", "'unsafe-hashes'", '*', 'http:', 'https:', 'filesystem:']) if (v.includes(bad)) errs.push(`CSP ${k} must not allow ${bad}`);
+  for (const k of ['img-src', 'connect-src', 'font-src', 'manifest-src']) for (const bad of ['data:', 'blob:']) if ((dir[k] || []).includes(bad)) errs.push(`CSP ${k} must not allow ${bad}`);
+  for (const k of ['object-src', 'frame-src', 'child-src', 'worker-src', 'media-src']) if ((dir[k] || []).join(' ') !== "'none'") errs.push(`CSP ${k} must be 'none'`);
 }
 for (const h of ['X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'Strict-Transport-Security']) {
   if (!rd('netlify.toml').includes(h) || !rd('_headers').includes(h)) errs.push(`security header ${h} missing from netlify.toml or _headers`);
