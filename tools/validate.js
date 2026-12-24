@@ -40,6 +40,18 @@ rows.forEach((r, i) => {
   if (last.length > 3 && (norm(f).includes(last) || norm(st).includes(last))) errs.push(`${n}: the fact or stats mention the player's own name`);
 });
 
+// Same player under two spellings (e.g. "Alex" vs "Alejandro"): same sport, surname, first initial and debut year.
+// KNOWN_DUPES lists pairs already published (rows are append-only); they are reported, never added to.
+const KNOWN_DUPES = new Set(['Soccer|grimaldo|a|2011']);
+const alike = new Map();
+rows.forEach((r, i) => {
+  if (!Array.isArray(r) || r.length !== 9) return;
+  const parts = norm(String(r[1]).replace(/\b(Jr|Sr|II|III)\.?$/, '').trim()).split(' ');
+  const k = `${r[0]}|${parts[parts.length - 1]}|${parts[0][0]}|${String(r[4]).slice(0, 4)}`;
+  if (alike.has(k) && !KNOWN_DUPES.has(k)) errs.push(`possible duplicate player: ${r[1]} (row ${i + 1}) looks like ${alike.get(k)}; check before adding`);
+  if (!alike.has(k)) alike.set(k, `${r[1]} (row ${i + 1})`);
+});
+
 const qs = new Set();
 prompts.forEach((r, i) => {
   if (!Array.isArray(r) || r.length !== 4) { errs.push(`prompts row ${i + 1}: expected 4 fields`); return; }
