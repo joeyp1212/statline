@@ -376,6 +376,66 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
       click($('mStats').querySelector('[data-close]'));
     }
 
+    // Spanish interface: the language button switches the game's own words (player data stays as written), is saved, survives
+    // a reload, works in every mode and switches back. Translated elements hold plain text only, so switching can't drop markup.
+    {
+      for (const el of d.querySelectorAll('[data-es]')) must(el.children.length === 0, `a translated element has child elements: ${el.outerHTML.slice(0, 80)}`);
+      must($('bLang').textContent === 'Español' && d.documentElement.lang === 'en', 'language button missing or the page is not English by default');
+      $('bLang').focus(); click($('bLang')); await wait(20);
+      must(w.localStorage.getItem('sl-lang') === 'es' && d.documentElement.lang === 'es', 'Spanish was not switched on or not saved');
+      must(d.activeElement === $('bLang') && $('bLang').textContent === 'English', 'the language button lost focus or its label');
+      const pageText = () => d.querySelector('header').textContent + $('home').textContent + $('game').textContent + $('end').textContent + $('mHelp').textContent + $('mStats').textContent;
+      click($('bStats')); click($('mStats').querySelector('[data-close]'));
+      for (const en of ['How to play', 'Unlimited play', 'Weekly challenge', 'Your record', 'No record yet', "Today's score", 'Leagues', 'Legends', 'Sound on', 'Share result', 'Next puzzle in', 'You scored', "Yesterday's five", 'Daily played', 'Opening day', 'Keep your streak', 'Got it'])
+        must(!pageText().includes(en), `Spanish page still shows "${en}"`);
+      must(/Jugar el puzzle de hoy/.test($('playDaily').textContent) && /Diario #\d+/.test($('dKick').textContent) && /Reto semanal #\d+/.test($('wTitle').textContent), 'Spanish home text missing');
+      click($('bHelp')); must($('hT').textContent === 'Cómo jugar', 'help window not in Spanish'); click($('mHelp').querySelector('[data-close]'));
+      const modes = ['classic', 'hard', 'deep', ...(process.env.POISON ? [] : ['hl'])];
+      for (const mode of modes) {
+        click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
+        must(visible('game'), `Spanish ${mode} did not start`);
+        if (mode === 'classic') { must(/Clásico/.test($('gMode').textContent) && $('hMultL').textContent === 'Multiplicador' && /Pistas/.test($('hints').textContent), 'Spanish Classic board wrong'); click(d.querySelector('.opt')); }
+        else if (mode === 'hl') { must(/Mayor o menor/.test($('gMode').textContent) && /número más alto/.test($('qText').textContent), 'Spanish Higher or Lower board wrong'); click(d.querySelector('.opt')); }
+        else { if (mode === 'deep') must(/Obvia 10/.test($('tierKey').textContent), 'Spanish Sleeper tiers missing'); await type('zzzz'); submit(); }
+        await wait(20);
+        must($('reveal').classList.contains('on') && /^(Siguiente|Ver resultados)$/.test($('next').textContent), `Spanish ${mode} round did not resolve in Spanish`);
+        if (mode === 'hard') must(/No pudimos asociar/.test($('rAc').textContent), 'Spanish autocorrect message missing');
+        if (mode === 'deep') must(/No está en la lista/.test($('rTitle').textContent), 'Spanish Sleeper reveal missing');
+        await home();
+      }
+      must(!d.querySelector('.pwned'), 'poisoned data became page elements in Spanish');
+      // the choice survives a reload; an unknown saved value falls back to English
+      const main = [dom, w, d];
+      for (const [v, want] of [['es', 'Cómo jugar'], ['"><img class=pwned>', 'How to play']]) {
+        dom = makeDom({ 'sl-lang': v }); w = dom.window; d = w.document; await wait(60);
+        must($('bHelp').textContent === want && !d.querySelector('.pwned'), `saved language "${v}" not applied on load`);
+        dom.window.close();
+      }
+      [dom, w, d] = main;
+      // Security: backup codes keep only keys the game really writes, so a shared code can't fill storage with junk keys,
+      // odd duplicates or oversized lists (which could stop real progress from saving). The language is kept.
+      const old = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); old[k] = w.localStorage.getItem(k); }
+      const junk = {}; for (let i = 0; i < 3000; i++) junk['sl-best-x' + i] = '1';
+      await restore(mkCode({ ...junk, 'sl-best-weekly': '5', 'sl-day-0001': JSON.stringify({ score: 1, res: [0] }), 'sl-week-01': JSON.stringify({ score: 0, res: ['y'] }),
+        'sl:NBA+NBA:both:classic': '9', 'sl:NHL+NBA:both:classic': '9', 'sl:NBA+NHL:all:classic': '9', 'sl:NBA+NHL:both:deep': '9', 'sl:NBA+NHL:all:deep': '4', 'sl:NBA+NHL:2020s:hard': '3',
+        'sl-seenP': JSON.stringify(['x'.repeat(61), 'Ok Name']), 'sl-lang': 'es' }));
+      const keys = Object.keys(w.localStorage);
+      must(!keys.some(k => k.startsWith('sl-best-x')) && w.localStorage.getItem('sl-best-weekly') === '5', 'a backup code stored open-ended junk keys');
+      must(w.localStorage.getItem('sl-day-0001') === null && w.localStorage.getItem('sl-week-01') === null, 'a backup code stored zero-padded duplicate keys');
+      must(['sl:NBA+NBA:both:classic', 'sl:NHL+NBA:both:classic', 'sl:NBA+NHL:all:classic', 'sl:NBA+NHL:both:deep'].every(k => w.localStorage.getItem(k) === null), 'a backup code stored records the game never writes');
+      must(w.localStorage.getItem('sl:NBA+NHL:all:deep') === '4' && w.localStorage.getItem('sl:NBA+NHL:2020s:hard') === '3', 'a backup code dropped real records');
+      must(w.localStorage.getItem('sl-seenP') === '["Ok Name"]', 'a backup code kept an oversized seen-list entry');
+      must(w.localStorage.getItem('sl-lang') === 'es' && d.documentElement.lang === 'es' && /Progreso restaurado/.test($('bkMsg').textContent), 'the language was not restored from a backup code');
+      click($('mStats').querySelector('[data-close]'));
+      await restore(mkCode({ 'sl-lang': '<b>', 'sl-sound': '1' })); must(w.localStorage.getItem('sl-lang') === null, 'a bad language in a backup code was stored');
+      click($('mStats').querySelector('[data-close]'));
+      await restore(mkCode(old)); click($('mStats').querySelector('[data-close]'));
+      // and back to English
+      if (d.documentElement.lang === 'es') click($('bLang'));
+      await wait(20);
+      must(d.documentElement.lang === 'en' && w.localStorage.getItem('sl-lang') === 'en' && $('bHelp').textContent === 'How to play' && /Unlimited play/.test($('home').textContent) && /Play today's puzzle/.test($('playDaily').textContent), 'switching back to English failed');
+    }
+
     // Modals open and close.
     for (const [btn, m] of [['bHelp', 'mHelp'], ['bStats', 'mStats']]) {
       click($(btn)); must(visible(m), m + ' did not open');
@@ -400,12 +460,13 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     {
       const P = '"><img src=x class="pwned">';
       dom = makeDom({ 'sl-league': 'NBA' + P, 'sl-era': P, 'sl-seenP': '{"a":1}', 'sl-seenQ': '7', 'sl-sportsHit': '{"x":1}',
-        'sl-badges': '"oops"', 'sl-dstats': '[1,2]', 'sl:Mixed:both:classic': '1e400', 'sl:Mixed:both:hl': P, ['sl-day-1']: '{"score":"<b>","res":5}' }, true);
+        'sl-badges': '"oops"', 'sl-dstats': '[1,2]', 'sl-lang': P, 'sl:Mixed:both:classic': '1e400', 'sl:Mixed:both:hl': P, ['sl-day-1']: '{"score":"<b>","res":5}' }, true);
       w = dom.window; d = w.document;
       await wait(100);
       must(d.documentElement.classList.contains('ready'), 'tampered storage stopped the page from starting');
       must(d.querySelector('#gLeague [data-v="Mixed"]').getAttribute('aria-pressed') === 'true', 'an unknown saved league was not reset to Mixed');
       must(d.querySelector('#gEra [data-v="both"]').getAttribute('aria-pressed') === 'true', 'an unknown saved era was not reset');
+      must(d.documentElement.lang === 'en' && $('bLang').textContent === 'Español', 'an unknown saved language was not reset to English');
       must(/10,000,000|No record/.test(d.querySelector('[data-mode="classic"] small').textContent), 'a saved record was not cleaned to a number');
       for (const mode of ['classic', 'hard', 'deep', ...(process.env.POISON ? [] : ['hl'])]) {
         click(d.querySelector(`[data-mode="${mode}"]`)); await wait(40);
@@ -426,6 +487,6 @@ const home = async () => { click($('bHome')); await wait(30); must(visible('home
     }
   } catch (e) { errors.push(e.message); }
   if (errors.length) { console.error('FAIL\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, Higher or Lower, weekly challenge, suggestions, modals, security, tampered saved data)`);
+  console.log(`OK: smoke test passed${process.env.POISON ? ' with poisoned data (no injection anywhere)' : process.env.DATA_LATE ? ' (slow data loading)' : ''} (daily, all leagues x all modes, multi-league pick, decade filter, Higher or Lower, weekly challenge, Spanish interface, suggestions, modals, security, tampered saved data)`);
   process.exit(0);
 })();
