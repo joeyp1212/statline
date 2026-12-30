@@ -11,7 +11,8 @@ function loadData(raw){
  D=raw.p.map(([s,n,g,p,e,t,l,st,f])=>({s,n:dec(n),g,p,e,t,l,f,cur:/–$/.test(e),st:st.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})}));
  DC=raw.q.map(([s,q,sc,a])=>({s,q,sc,a:dec(a).split('|').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}));
 }
-const TIERS=[['Obvious',10],['Common',25],['Solid',40],['Off the radar',60],['Scout pick',80],['One in a million',100]];
+const TIERS=[['Obvious',10,'Obvia'],['Common',25,'Común'],['Solid',40,'Sólida'],['Off the radar',60,'Fuera del radar'],['Scout pick',80,'Ojo de ojeador'],['One in a million',100,'Una entre un millón']];
+const tierName=t=>L(TIERS[t-1][0],TIERS[t-1][2]);
 
 /* ---------- helpers ---------- */
 const SITE_URL='https://guessthatstatline.com';
@@ -32,10 +33,15 @@ const cleanLeague=v=>{const a=String(v==null?'':v).split('+'),pick=SPORTS.filter
 const cleanEra=v=>ERAS.includes(v)?v:'both';
 let league=cleanLeague(ls.get('sl-league','Mixed')), era=cleanEra(ls.get('sl-era','both')), sound=ls.get('sl-sound','1')==='1';
 let G=null, raf=0;
-const CFG={classic:{T:20,rounds:10,name:'Classic'},hard:{T:15,rounds:10,name:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper'},daily:{T:0,rounds:5,name:'Daily'},hl:{T:0,rounds:1e6,name:'Higher or Lower'}};
+/* interface language: English (default) or Spanish, saved in sl-lang. Only the game's own words change; player names, stats,
+   labels, facts and Sleeper prompts stay as written. L(english, spanish) picks the current one. */
+let lang=ls.get('sl-lang','en')==='es'?'es':'en';
+const L=(en,es)=>lang==='es'?es:en;
+const CFG={classic:{T:20,rounds:10,name:'Classic',es:'Clásico'},hard:{T:15,rounds:10,name:'Hardcore',es:'Hardcore'},deep:{T:25,rounds:7,name:'Sleeper',es:'Sleeper'},daily:{T:0,rounds:5,name:'Daily',es:'Diario'},hl:{T:0,rounds:1e6,name:'Higher or Lower',es:'Mayor o menor'}};
+const modeName=t=>L(CFG[t].name,CFG[t].es);
 const recKey=t=>`sl:${league}:${t==='deep'?'all':era}:${t}`;
 const inLeague=s=>league==='Mixed'||league.split('+').includes(s);
-const leagueName=()=>league.replace(/\+/g,' + ');
+const leagueName=()=>league==='Mixed'?L('Mixed','Mixtas'):league.replace(/\+/g,' + ');
 /* era filter for Classic and Hardcore: Legends, Current, Both, or one decade. A player counts for a decade if he played at
    least two seasons in it (one, for a one-season career), read from his era field: '1984–2003', '2018–' (still active)
    or several stints like '1979–1991, 1996'. Unreadable eras simply match no decade. */
@@ -46,7 +52,7 @@ function decadesOf(p){if(p._dec)return p._dec;
  return p._dec=len?DECADES.filter(d=>{const y=+d.slice(0,4);return yrs(y,y+9)>=Math.min(2,len)}):[]}
 const inEra=p=>era==='both'||(era==='legends'?!p.cur:era==='current'?p.cur:decadesOf(p).includes(era));
 const decLabel=d=>d==='1980s'||d==='1990s'?d.slice(2):d;
-const eraName=()=>era==='legends'?'Legends':era==='current'?'Current':era==='both'?'':decLabel(era);
+const eraName=()=>era==='legends'?L('Legends','Leyendas'):era==='current'?L('Current','Actuales'):era==='both'?'':decLabel(era);
 
 /* ---------- analytics (cookie-free GoatCounter; does nothing until GOATCOUNTER is set) ---------- */
 if(GOATCOUNTER&&/^https?:/.test(location.href)){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;document.head.appendChild(sc)}
@@ -98,14 +104,14 @@ function saveWeek(){const old=weekRes(G.week);if(old&&old.res.length>=G.res.leng
  ls.put('sl-week-'+G.week,{score:G.score,res:G.res});
  const r=cleanWeek({score:G.score,res:G.res});if(r.done&&r.score>weekBest())ls.set('sl-best-weekly',r.score)}
 const weekDots=r=>r.res.map(v=>`<i class="${v}"></i>`).join('')+'<i class="e"></i>'.repeat(WEEK_N-r.res.length);
-const weekText=(w,r)=>`Statline Weekly #${w}: ${r.score.toLocaleString()} pts · ${r.right}/${WEEK_N}\n${r.res.map(v=>v?'🟩':'🟥').join('')}${'⬛'.repeat(WEEK_N-r.res.length)}`;
+const weekText=(w,r)=>`Statline ${L('Weekly','Semanal')} #${w}: ${r.score.toLocaleString()} pts · ${r.right}/${WEEK_N}\n${r.res.map(v=>v?'🟩':'🟥').join('')}${'⬛'.repeat(WEEK_N-r.res.length)}`;
 function drawWeek(){const w=weekNo(),r=weekRes(w),best=weekBest(),done=!!r&&r.done,going=!!r&&!done&&r.res.length>0;
- $('wTitle').textContent=`Weekly challenge #${w}`;
- $('wText').textContent=done?`You scored ${r.score.toLocaleString()} with ${r.right} of ${WEEK_N} right. ${best>r.score?`Your best week: ${best.toLocaleString()}. `:''}New set on Monday.`
-  :going?`${r.res.length} of ${WEEK_N} played, ${r.score.toLocaleString()} points so far. Pick up where you left off before Monday.`
-  :`Ten players, the same for everyone. Hardcore rules, one try. New set every Monday.${best?` Your best week: ${best.toLocaleString()}.`:''}`;
- $('wDots').classList.toggle('hide',!done&&!going);if(done||going){$('wDots').innerHTML=weekDots(r);$('wDots').setAttribute('aria-label',`${r.right} of ${r.res.length} correct`)}
- $('playWeek').classList.toggle('hide',done);$('playWeek').textContent=going?'Resume the weekly':'Play the weekly';$('wShare').classList.toggle('hide',!done);
+ $('wTitle').textContent=`${L('Weekly challenge','Reto semanal')} #${w}`;
+ $('wText').textContent=done?L(`You scored ${r.score.toLocaleString()} with ${r.right} of ${WEEK_N} right. ${best>r.score?`Your best week: ${best.toLocaleString()}. `:''}New set on Monday.`,`Hiciste ${r.score.toLocaleString()} puntos con ${r.right} de ${WEEK_N} aciertos. ${best>r.score?`Tu mejor semana: ${best.toLocaleString()}. `:''}Nueva serie el lunes.`)
+  :going?L(`${r.res.length} of ${WEEK_N} played, ${r.score.toLocaleString()} points so far. Pick up where you left off before Monday.`,`${r.res.length} de ${WEEK_N} jugados, ${r.score.toLocaleString()} puntos hasta ahora. Sigue donde lo dejaste antes del lunes.`)
+  :L(`Ten players, the same for everyone. Hardcore rules, one try. New set every Monday.${best?` Your best week: ${best.toLocaleString()}.`:''}`,`Diez jugadores, los mismos para todos. Reglas Hardcore, un solo intento. Nueva serie cada lunes.${best?` Tu mejor semana: ${best.toLocaleString()}.`:''}`);
+ $('wDots').classList.toggle('hide',!done&&!going);if(done||going){$('wDots').innerHTML=weekDots(r);$('wDots').setAttribute('aria-label',L(`${r.right} of ${r.res.length} correct`,`${r.right} de ${r.res.length} aciertos`))}
+ $('playWeek').classList.toggle('hide',done);$('playWeek').textContent=going?L('Resume the weekly','Seguir el semanal'):L('Play the weekly','Jugar el semanal');$('wShare').classList.toggle('hide',!done);
 }
 
 /* ---------- sound ---------- */
@@ -123,7 +129,7 @@ const softTap=()=>tone([880],.03,'triangle',.014);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.k==='league'||b.id==='bSound')return;softTap()},true);
 const sfx={ok:()=>tone([660,880,1320],.11,'triangle'),bad:()=>tone([180,140],.16,'sawtooth',.05),clue:()=>tone([520],.08,'square',.04),win:()=>tone([523,659,784,1047],.13,'triangle')};
-function drawSound(){$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)}
+function drawSound(){$('bSound').textContent=sound?L('Sound on','Sonido sí'):L('Sound off','Sonido no');$('bSound').setAttribute('aria-pressed',sound)}
 $('bSound').addEventListener('click',()=>{sound=!sound;ls.set('sl-sound',sound?'1':'0');drawSound();sfx.clue()});
 
 /* ---------- names: autocorrect + suggestions, per sport ---------- */
@@ -181,20 +187,22 @@ function suggest(typed,sport){
 
 /* ---------- home ---------- */
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.2-3.5C16.6 9 19 11.6 19 15a7 7 0 0 1-14 0c0-5 5-7 7-13z"/></svg>';
-const MODES=[['classic','Classic','Four choices, 20 seconds, streak multipliers. The warm-up.','#ff6a1a'],['hard','Hardcore','Type the name. No choices, no hints, three lives, double points.','#ff4d5e'],['deep','Sleeper','Name anyone who fits the prompt. The rarer your pick, the bigger the score.','#ff4d8d'],['hl','Higher or Lower','Two players, one stat. Pick who had more and keep your streak alive.','#ffb020']];
+const MODES=[['classic','Four choices, 20 seconds, streak multipliers. The warm-up.','#ff6a1a','Cuatro opciones, 20 segundos, multiplicadores por racha. El calentamiento.'],['hard','Type the name. No choices, no hints, three lives, double points.','#ff4d5e','Escribe el nombre. Sin opciones ni pistas, tres vidas, puntos dobles.'],['deep','Name anyone who fits the prompt. The rarer your pick, the bigger the score.','#ff4d8d','Nombra a cualquiera que encaje con la pregunta. Cuanto más rara tu elección, más puntos.'],['hl','Two players, one stat. Pick who had more and keep your streak alive.','#ffb020','Dos jugadores, una estadística. Elige quién tuvo más y mantén viva tu racha.']];
+const dailyName=n=>`${L('Daily','Diario')} #${n}`;
+const dayStreak=n=>L(`${n} day streak`,`racha de ${n} días`);
 function drawHome(){
  if(!READY)return;
  const n=today(),res=dayRes(n),st=liveStreak();
- $('dKick').textContent=`Daily #${n}`;
+ $('dKick').textContent=dailyName(n);
  $('dTodo').classList.toggle('hide',!!res);$('dDone').classList.toggle('hide',!res);
- {const sh=DS().shields;$('hStreakTxt').innerHTML=(st?`${FLAME}${int(st)} day streak`:'')+(sh?`<span class="shield" title="Streak shields: a missed day uses one instead of ending your streak">${SHIELD}${int(sh)}</span>`:'');}
+ {const sh=DS().shields;$('hStreakTxt').innerHTML=(st?FLAME+esc(dayStreak(int(st))):'')+(sh?`<span class="shield" title="${esc(L('Streak shields: a missed day uses one instead of ending your streak','Escudos de racha: un día sin jugar gasta uno en vez de acabar con tu racha'))}">${SHIELD}${int(sh)}</span>`:'');}
  drawYday();drawWeek();
  if(res){$('dScore').textContent=res.score;$('dDots').innerHTML=res.res.map(dot).join('');$('dDots').setAttribute('aria-label',dotsLabel(res.res))}
  const chips=(id,lab,list,on,key)=>$(id).innerHTML=`<span>${lab}</span>`+list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('');
- chips('gLeague','Leagues',[['Mixed','Mixed'],...SPORTS.map(s=>[s,s])],v=>v==='Mixed'?league==='Mixed':league!=='Mixed'&&inLeague(v),'league');
- chips('gEra','Players',[['legends','Legends'],['current','Current'],['both','Both']],v=>era===v,'era');
- chips('gDec','Decade',DECADES.map(d=>[d,decLabel(d)]),v=>era===v,'dec');
- $('cards').innerHTML=MODES.map(([t,n,d,c])=>{const rec=int(ls.get(recKey(t),0),1e7);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${n}</b><span>${d}</span><small>${rec?'Your record: '+rec.toLocaleString():'No record yet'}${t==='deep'?' · all eras':''}</small><i>Play</i></button>`}).join('');
+ chips('gLeague',L('Leagues','Ligas'),[['Mixed',L('Mixed','Mixtas')],...SPORTS.map(s=>[s,s])],v=>v==='Mixed'?league==='Mixed':league!=='Mixed'&&inLeague(v),'league');
+ chips('gEra',L('Players','Jugadores'),[['legends',L('Legends','Leyendas')],['current',L('Current','Actuales')],['both',L('Both','Ambos')]],v=>era===v,'era');
+ chips('gDec',L('Decade','Década'),DECADES.map(d=>[d,decLabel(d)]),v=>era===v,'dec');
+ $('cards').innerHTML=MODES.map(([t,d,c,des])=>{const rec=int(ls.get(recKey(t),0),1e7);return`<button class="mcard" data-mode="${t}" style="--mc:${c}"><b>${modeName(t)}</b><span>${L(d,des)}</span><small>${rec?L('Your record: ','Tu récord: ')+rec.toLocaleString():L('No record yet','Sin récord aún')}${t==='deep'?L(' · all eras',' · todas las épocas'):''}</small><i>${L('Play','Jugar')}</i></button>`}).join('');
  document.body.dataset.s='NBA';
 }
 /* league chips: Mixed plays all five; tapping a sport from Mixed picks just that sport, after that each tap adds or
@@ -213,7 +221,7 @@ $('dShare').addEventListener('click',()=>{const r=dayRes(today());if(r)share(dai
 function goHome(){if(G){G.over=true;G.locked=true;cancelAnimationFrame(raf)}show('home');drawHome();scrollTo(0,0)}
 $('bHome').addEventListener('click',goHome);$('endHome').addEventListener('click',goHome);$('logo').addEventListener('click',goHome);
 function tickCd(){const ms=msToMidnight(),h=ms/36e5|0,m=ms/6e4%60|0,s=ms/1e3%60|0;const t=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');document.querySelectorAll('.cd').forEach(e=>e.textContent=t);
- if(READY&&!$('home').classList.contains('hide')&&$('dKick').textContent!==`Daily #${today()}`)drawHome()}
+ if(READY&&!$('home').classList.contains('hide')&&$('dKick').textContent!==dailyName(today()))drawHome()}
 setInterval(tickCd,1000);
 
 /* ---------- modals ---------- */
@@ -227,9 +235,9 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 $('bHelp').addEventListener('click',()=>openM('mHelp'));
 $('bStats').addEventListener('click',()=>{
  const s=DS(),st=liveStreak();
- $('msGrid').innerHTML=[['Daily played',s.played],['Current streak',st],['Best streak',s.max],['Avg daily score',s.played?Math.round(s.sum/s.played):0],['Players named',s.total?Math.round(s.found/s.total*100)+'%':'0%'],['Best weekly score',weekBest().toLocaleString()]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
- const recs=['classic','hard','deep','hl'].map(t=>[CFG[t].name,int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
- $('msNote').textContent=recs.length?`Records (${leagueName()}${era!=='both'?', '+eraName():''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):'Play the unlimited modes to set records.';
+ $('msGrid').innerHTML=[[L('Daily played','Diarios jugados'),s.played],[L('Current streak','Racha actual'),st],[L('Best streak','Mejor racha'),s.max],[L('Avg daily score','Media diaria'),s.played?Math.round(s.sum/s.played):0],[L('Players named','Jugadores acertados'),s.total?Math.round(s.found/s.total*100)+'%':'0%'],[L('Best weekly score','Mejor semanal'),weekBest().toLocaleString()]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
+ const recs=['classic','hard','deep','hl'].map(t=>[modeName(t),int(ls.get(recKey(t),0),1e7)]).filter(x=>x[1]);
+ $('msNote').textContent=recs.length?`${L('Records','Récords')} (${leagueName()}${era!=='both'?', '+eraName():''}): `+recs.map(([n,v])=>`${n} ${v.toLocaleString()}`).join(' · '):L('Play the unlimited modes to set records.','Juega los modos ilimitados para fijar récords.');
  drawBadges();openM('mStats');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(closeM)});
@@ -240,61 +248,67 @@ function toast(t,cls){TQ.push([t,cls]);if(!tBusy)nextToast()}
 function nextToast(){const it=TQ.shift();if(!it){tBusy=false;return}tBusy=true;const d=document.createElement('div');d.className='toast'+(it[1]?' '+it[1]:'');d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.textContent=it[0];document.body.appendChild(d);setTimeout(()=>{d.remove();nextToast()},2200)}
 
 /* ---------- achievements (saved in this browser) ---------- */
-const BADGES=[['first_daily','Opening day','Finish your first daily puzzle'],['daily_400','All-Star','Score 400+ on a daily'],['daily_500','Perfect game','Score 500 on a daily'],
- ['streak_3','Hot streak','Play the daily 3 days in a row'],['streak_7','Iron man','Play the daily 7 days in a row'],['streak_30','Franchise player','Play the daily 30 days in a row'],
- ['classic_10','Clean sweep','Go 10 for 10 in Classic'],['hard_10','Hardcore legend','Go 10 for 10 in Hardcore'],['sleeper_6','One in a million','Name the rarest answer in Sleeper'],
- ['sleeper_400','Scout of the year','Score 400+ in a Sleeper game'],['all_sports','Five-tool fan','Name a player from all five sports'],['shield','Saved by the shield','Have a shield save your streak'],['sharer','Talk of the town','Share a result'],['hl_10','Stat sheet savant','Get 10 in a row in Higher or Lower']];
+const BADGES=[['first_daily','Opening day','Finish your first daily puzzle','Día inaugural','Termina tu primer puzzle diario'],['daily_400','All-Star','Score 400+ on a daily','All-Star','Haz 400+ en un diario'],['daily_500','Perfect game','Score 500 on a daily','Partido perfecto','Haz 500 en un diario'],
+ ['streak_3','Hot streak','Play the daily 3 days in a row','Racha caliente','Juega el diario 3 días seguidos'],['streak_7','Iron man','Play the daily 7 days in a row','Hombre de hierro','Juega el diario 7 días seguidos'],['streak_30','Franchise player','Play the daily 30 days in a row','Jugador franquicia','Juega el diario 30 días seguidos'],
+ ['classic_10','Clean sweep','Go 10 for 10 in Classic','Pleno','Acierta 10 de 10 en Clásico'],['hard_10','Hardcore legend','Go 10 for 10 in Hardcore','Leyenda Hardcore','Acierta 10 de 10 en Hardcore'],['sleeper_6','One in a million','Name the rarest answer in Sleeper','Uno entre un millón','Nombra la respuesta más rara en Sleeper'],
+ ['sleeper_400','Scout of the year','Score 400+ in a Sleeper game','Ojeador del año','Haz 400+ en una partida de Sleeper'],['all_sports','Five-tool fan','Name a player from all five sports','Fan total','Acierta un jugador de los cinco deportes'],['shield','Saved by the shield','Have a shield save your streak','Salvado por el escudo','Deja que un escudo salve tu racha'],['sharer','Talk of the town','Share a result','En boca de todos','Comparte un resultado'],['hl_10','Stat sheet savant','Get 10 in a row in Higher or Lower','Sabio de la estadística','Acierta 10 seguidas en Mayor o menor']];
 const myBadges=()=>ls.obj('sl-badges');
-function award(id){const b=myBadges();if(b[id])return;const def=BADGES.find(x=>x[0]===id);if(!def)return;b[id]=Date.now();ls.put('sl-badges',b);toast('Achievement unlocked: '+def[1],'ach');sfx.win()}
+function award(id){const b=myBadges();if(b[id])return;const def=BADGES.find(x=>x[0]===id);if(!def)return;b[id]=Date.now();ls.put('sl-badges',b);toast(L('Achievement unlocked: ','Logro desbloqueado: ')+L(def[1],def[3]),'ach');sfx.win()}
 function hitSport(s){const h=new Set(ls.arr('sl-sportsHit').filter(x=>SPORTS.includes(x)));h.add(s);ls.put('sl-sportsHit',[...h]);if(SPORTS.every(x=>h.has(x)))award('all_sports')}
 function drawBadges(){const b=myBadges(),got=BADGES.filter(x=>b[x[0]]).length;$('msBadgeCount').textContent=`${got}/${BADGES.length}`;
- $('msBadges').innerHTML=BADGES.map(([id,n,d],i)=>`<div class="bdg${b[id]?' got':''}"><i>${b[id]?'&#10003;':i+1}</i><div><b>${n}</b><small>${d}</small></div></div>`).join('')}
+ $('msBadges').innerHTML=BADGES.map(([id,n,d,ne,de],i)=>`<div class="bdg${b[id]?' got':''}"><i>${b[id]?'&#10003;':i+1}</i><div><b>${esc(L(n,ne))}</b><small>${esc(L(d,de))}</small></div></div>`).join('')}
 
 /* ---------- backup codes: every sl-* setting and progress key, packed into one copyable code ---------- */
 const BK_PREFIX='STATLINE1-',BK_MAX=1500000; /* a real code is a few KB; anything this long is not one and could fill storage */
 function backupCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
  const json=JSON.stringify(o);let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
  return BK_PREFIX+btoa(unescape(encodeURIComponent(json)))+'.'+(h>>>0).toString(36)}
-function readBackup(code){code=String(code||'');if(code.length>BK_MAX*2)throw 'That code is too long to be a Statline backup code.';
- code=code.trim().replace(/\s+/g,'');if(code.length>BK_MAX)throw 'That code is too long to be a Statline backup code.';if(!code.startsWith(BK_PREFIX))throw 'That is not a Statline backup code.';
- const [b,sum]=code.slice(BK_PREFIX.length).split('.');let json;try{json=decodeURIComponent(escape(atob(b)))}catch(e){throw 'That code is incomplete. Copy the whole thing and try again.'}
- let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;if((h>>>0).toString(36)!==sum)throw 'That code is incomplete or was changed. Copy the whole thing and try again.';
- let o;try{o=JSON.parse(json)}catch(e){throw 'That code could not be read.'}if(!o||typeof o!=='object'||Array.isArray(o))throw 'That code could not be read.';
+const BK_LONG=()=>L('That code is too long to be a Statline backup code.','Ese código es demasiado largo para ser un código de respaldo de Statline.'),BK_BAD=()=>L('That code could not be read.','No se pudo leer ese código.');
+function readBackup(code){code=String(code||'');if(code.length>BK_MAX*2)throw BK_LONG();
+ code=code.trim().replace(/\s+/g,'');if(code.length>BK_MAX)throw BK_LONG();if(!code.startsWith(BK_PREFIX))throw L('That is not a Statline backup code.','Eso no es un código de respaldo de Statline.');
+ const [b,sum]=code.slice(BK_PREFIX.length).split('.');let json;try{json=decodeURIComponent(escape(atob(b)))}catch(e){throw L('That code is incomplete. Copy the whole thing and try again.','Ese código está incompleto. Cópialo entero y vuelve a intentarlo.')}
+ let h=0;for(const ch of json)h=(Math.imul(h,31)+ch.charCodeAt(0))|0;if((h>>>0).toString(36)!==sum)throw L('That code is incomplete or was changed. Copy the whole thing and try again.','Ese código está incompleto o fue modificado. Cópialo entero y vuelve a intentarlo.');
+ let o;try{o=JSON.parse(json)}catch(e){throw BK_BAD()}if(!o||typeof o!=='object'||Array.isArray(o))throw BK_BAD();
  return cleanBackup(o)}
-/* keep only keys the game uses, rebuilt as safe values, so a crafted code can't smuggle anything in. Daily results and the
+/* keep only keys the game uses, rebuilt as safe values, so a crafted code can't smuggle anything in. Every key is on an exact
+   allowlist (no open-ended key patterns), so a shared code can't fill the browser's storage with junk keys and stop real
+   progress from saving; saved lists are capped to sizes real play reaches. Daily results and the
    last-played day can't be later than tomorrow (one day of slack for time zones), so a code can't lock future dailies. */
+/* a record key as the game writes it: leagues in the fixed order with no repeats, 'all' eras only for Sleeper */
+const recOk=k=>{const m=/^sl:([\w+]{1,30}):(\w{1,9}):(classic|hard|deep|hl)$/.exec(k);return!!m&&cleanLeague(m[1])===m[1]&&(m[3]==='deep'?m[2]==='all':ERAS.includes(m[2]))};
 function cleanBackup(o){const maxDay=today()+1,out={},J=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null}},str=(v,list)=>list.includes(v)?v:null;
  for(const [k,v] of Object.entries(o)){let val=null;
   if(k==='sl-dstats'){const r=J(v)||{},c={};for(const f of ['played','streak','max','last','found','total','sum'])c[f]=int(r[f]);c.shields=int(r.shields,2);c.last=int(r.last,maxDay);val=JSON.stringify(c)}
-  else if(/^sl-day-\d{1,5}$/.test(k)){const r=+k.slice(7)<=maxDay&&cleanRes(J(v));val=r?JSON.stringify(r):null}
-  else if(/^sl-week-\d{1,5}$/.test(k)){const r=+k.slice(8)<=weekNo(maxDay)&&cleanWeek(J(v));val=r?JSON.stringify({score:r.score,res:r.res}):null}
+  else if(/^sl-day-[1-9]\d{0,4}$/.test(k)){const r=+k.slice(7)<=maxDay&&cleanRes(J(v));val=r?JSON.stringify(r):null}
+  else if(/^sl-week-[1-9]\d{0,4}$/.test(k)){const r=+k.slice(8)<=weekNo(maxDay)&&cleanWeek(J(v));val=r?JSON.stringify({score:r.score,res:r.res}):null}
   else if(k==='sl-badges'){const r=J(v)||{},c={};for(const [id] of BADGES)if(r[id])c[id]=int(r[id],1e13)||1;val=JSON.stringify(c)}
   else if(k==='sl-sportsHit'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>['NBA','NFL','MLB','NHL','Soccer'].includes(x))):null}
-  else if(k==='sl-seenP'||k==='sl-seenQ'){const r=J(v);val=Array.isArray(r)?JSON.stringify(r.filter(x=>typeof x==='string'&&x.length<160).slice(0,20000)):null}
+  else if(k==='sl-seenP'||k==='sl-seenQ'){const r=J(v),P=k==='sl-seenP';val=Array.isArray(r)?JSON.stringify(r.filter(x=>typeof x==='string'&&x.length<=(P?60:160)).slice(0,P?20000:5000)):null}
   else if(k==='sl-league')val=typeof v==='string'?cleanLeague(v):null;
   else if(k==='sl-era')val=str(v,ERAS);
   else if(k==='sl-sound'||k==='sl-hard')val=str(v,['0','1']);
+  else if(k==='sl-lang')val=str(v,['en','es']);
   else if(k==='sl-type'||k==='sl-mode'||k==='sl-seen')val=typeof v==='string'&&v.length<20&&/^[\w-]+$/.test(v)?v:null;
-  else if(/^sl:(Mixed|(?:NBA|NFL|MLB|NHL|Soccer)(?:\+(?:NBA|NFL|MLB|NHL|Soccer)){0,3}):(legends|current|both|all|1980s|1990s|2000s|2010s|2020s):(classic|hard|deep|hl)$/.test(k)||/^sl-best-[\w-]{1,30}$/.test(k))val=String(int(v,1e7));
+  else if(recOk(k)||k==='sl-best-weekly')val=String(int(v,1e7));
   if(val!==null&&val!==undefined)out[k]=val}
- if(!Object.keys(out).length)throw 'That code had no Statline progress in it.';return out}
+ if(!Object.keys(out).length)throw L('That code had no Statline progress in it.','Ese código no tenía progreso de Statline.');return out}
 const bkSay=(t,bad)=>{$('bkMsg').textContent=t;$('bkMsg').style.color=bad?'var(--bad)':'var(--good)'};
-$('bkCopy').addEventListener('click',async()=>{const c=backupCode();try{await navigator.clipboard.writeText(c);bkSay('Backup code copied. Paste it somewhere safe, like your notes app.')}catch(e){$('bkBox').classList.remove('hide');$('bkText').value=c;$('bkText').select();bkSay('Copy the code above and keep it somewhere safe.')}});
+$('bkCopy').addEventListener('click',async()=>{const c=backupCode();try{await navigator.clipboard.writeText(c);bkSay(L('Backup code copied. Paste it somewhere safe, like your notes app.','Código copiado. Pégalo en un lugar seguro, como tu app de notas.'))}catch(e){$('bkBox').classList.remove('hide');$('bkText').value=c;$('bkText').select();bkSay(L('Copy the code above and keep it somewhere safe.','Copia el código de arriba y guárdalo en un lugar seguro.'))}});
 $('bkOpen').addEventListener('click',()=>{$('bkBox').classList.remove('hide');$('bkText').value='';$('bkText').focus();bkSay('')});
 /* restore is all-or-nothing: if the browser refuses part of it (blocked or full storage), the old progress is put back */
 const slKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sl[-:]/.test(k))a.push(k)}return a};
 $('bkApply').addEventListener('click',()=>{try{const o=readBackup($('bkText').value);let old=null;
  try{old={};for(const k of slKeys())old[k]=localStorage.getItem(k);for(const k in old)localStorage.removeItem(k);for(const k in o)localStorage.setItem(k,o[k])}
  catch(e){try{if(old){for(const k of slKeys())localStorage.removeItem(k);for(const k in old)localStorage.setItem(k,old[k])}}catch(e2){}
-  throw 'This browser is blocking saved data or is out of space, so the code was not restored. Your progress here was kept.'}
- league=cleanLeague(ls.get('sl-league','Mixed'));era=cleanEra(ls.get('sl-era','both'));sound=ls.get('sl-sound','1')==='1';drawSound();drawHome();
- $('bkBox').classList.add('hide');bkSay(`Progress restored: ${DS().played} dailies played, ${liveStreak()} day streak.`);$('bStats').click()}
- catch(err){bkSay(typeof err==='string'?err:'That code could not be read.',true)}});
+  throw L('This browser is blocking saved data or is out of space, so the code was not restored. Your progress here was kept.','Este navegador bloquea los datos guardados o no tiene espacio, así que el código no se restauró. Se mantuvo tu progreso aquí.')}
+ league=cleanLeague(ls.get('sl-league','Mixed'));era=cleanEra(ls.get('sl-era','both'));sound=ls.get('sl-sound','1')==='1';lang=ls.get('sl-lang','en')==='es'?'es':'en';applyLang();drawHome();
+ $('bkBox').classList.add('hide');bkSay(L(`Progress restored: ${DS().played} dailies played, ${liveStreak()} day streak.`,`Progreso restaurado: ${DS().played} diarios jugados, racha de ${liveStreak()} días.`));$('bStats').click()}
+ catch(err){bkSay(typeof err==='string'?err:BK_BAD(),true)}});
 
 /* ---------- yesterday's five ---------- */
 const SPORTC={NBA:'#ff6a1a',NFL:'#1fd17a',MLB:'#3d8bff',NHL:'#5ad1ff',Soccer:'#ffc53d'};
 function drawYday(){const n=today()-1,el=$('yday');if(n<1){el.classList.add('hide');return}el.classList.remove('hide');
- const mine=dayRes(n);$('yday').querySelector('summary').textContent=`Yesterday's five (Daily #${n})`+(mine?` · you scored ${mine.score}`:'');
+ const mine=dayRes(n);$('yday').querySelector('summary').textContent=L(`Yesterday's five (Daily #${n})`,`Los cinco de ayer (Diario #${n})`)+(mine?L(` · you scored ${mine.score}`,` · hiciste ${mine.score}`):'');
  $('ylist').innerHTML=dailyDeck(n).map(p=>`<div style="--c:${SPORTC[p.s]}"><small>${esc(p.s)} · ${esc(p.l)}</small><b>${esc(p.n)}</b></div>`).join('')}
 
 /* ---------- share image (1080x1080) ---------- */
@@ -305,33 +319,33 @@ async function makeCard(n,r){
  x.fillStyle='#ffffff10';for(let i=0;i<1080;i+=18)for(let j=0;j<1080;j+=18)x.fillRect(i,j,2,2);
  const F=(w,s)=>`${w} ${s}px 'Barlow Condensed', 'Arial Narrow', sans-serif`;
  x.textAlign='center';x.fillStyle='#f3f5f8';x.font=F(800,72);x.fillText('GUESS THAT STATLINE',540,150);
- x.fillStyle='#ff6a1a';x.font=F(700,48);x.fillText(`Daily #${n}`,540,225);
+ x.fillStyle='#ff6a1a';x.font=F(700,48);x.fillText(dailyName(n),540,225);
  x.fillStyle='#f3f5f8';x.font=F(800,260);x.shadowColor='#ff6a1a88';x.shadowBlur=60;x.fillText(String(r.score),540,520);x.shadowBlur=0;
- x.fillStyle='#93a0b3';x.font=F(700,56);x.fillText('out of 500',540,595);
+ x.fillStyle='#93a0b3';x.font=F(700,56);x.fillText(L('out of 500','de 500'),540,595);
  const col={x:'#ff4d5e',0:'#22d38a',1:'#c9d93a',2:'#ffb020',3:'#ff8a3a'},sz=130,gap=24,w=r.res.length*sz+(r.res.length-1)*gap;
  r.res.forEach((v,i)=>{const k=v==='x'?'x':Math.min(3,Math.ceil(v/2));x.fillStyle=col[k];const px=540-w/2+i*(sz+gap);x.beginPath();x.roundRect?x.roundRect(px,660,sz,sz,22):x.rect(px,660,sz,sz);x.fill()});
- const st=liveStreak();x.fillStyle='#ffb020';x.font=F(700,52);if(st>1)x.fillText(`${st} day streak`,540,900);
+ const st=liveStreak();x.fillStyle='#ffb020';x.font=F(700,52);if(st>1)x.fillText(dayStreak(st),540,900);
  x.fillStyle='#93a0b3';x.font=F(700,44);x.fillText('guessthatstatline.com',540,1010);
  return c;
 }
 async function saveImage(){
  const n=G&&G.type==='daily'?G.day:today(),r=G&&G.type==='daily'?{score:G.score,res:G.res}:dayRes(today());if(!r)return;
- const c=await makeCard(n,r);if(!c){toast('Your browser cannot make images.');return}
+ const c=await makeCard(n,r);if(!c){toast(L('Your browser cannot make images.','Tu navegador no puede crear imágenes.'));return}
  c.toBlob(async b=>{if(!b)return;const name=`statline-daily-${n}.png`,file=new File([b],name,{type:'image/png'});award('sharer');track('share-image');
   try{if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],text:siteLink()});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4);toast('Image saved.')}catch(e){toast('Your browser blocked the download.')}},'image/png');
+  try{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4);toast(L('Image saved.','Imagen guardada.'))}catch(e){toast(L('Your browser blocked the download.','Tu navegador bloqueó la descarga.'))}},'image/png');
 }
 $('saveImg').addEventListener('click',saveImage);
 async function share(text){
  award('sharer');track('share-text');
  const url=siteLink(),full=url?`${text}\n${url}`:text;
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:full});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(full);toast('Result copied. Paste it anywhere.')}catch(e){$('copyText').value=full;openM('mCopy');$('copyText').select()}
+ try{await navigator.clipboard.writeText(full);toast(L('Result copied. Paste it anywhere.','Resultado copiado. Pégalo donde quieras.'))}catch(e){$('copyText').value=full;openM('mCopy');$('copyText').select()}
 }
-const dotsLabel=res=>res.map((r,i)=>`Player ${i+1}: `+(r==='x'?'missed':r===0?'first clue':`${r+1} clues`)).join(', ');
+const dotsLabel=res=>res.map((r,i)=>L(`Player ${i+1}: `,`Jugador ${i+1}: `)+(r==='x'?L('missed','fallado'):r===0?L('first clue','primera pista'):L(`${r+1} clues`,`${r+1} pistas`))).join(', ');
 const dot=r=>r==='x'?'<i></i>':`<i class="g${Math.min(3,Math.ceil(r/2))}"></i>`;
 const dEmoji=r=>r==='x'?'🟥':r===0?'🟩':r<=2?'🟨':'🟧';
-function dailyText(n,r){const st=liveStreak();return`Statline #${n}  ${r.score}/500\n${r.res.map(dEmoji).join('')}${st>1?`\n🔥 ${st} day streak`:''}`}
+function dailyText(n,r){const st=liveStreak();return`Statline #${n}  ${r.score}/500\n${r.res.map(dEmoji).join('')}${st>1?`\n🔥 ${dayStreak(st)}`:''}`}
 
 /* ---------- higher or lower: two players from one sport, one stat they both have; pick who had more ----------
    Only plain numbers are compared ('33,643', '25.0', '.406', '61.5%') and only like with like: the same sport and stat label,
@@ -356,8 +370,8 @@ function hlPair(){const pool=G.pool,seen=n=>G.recent.includes(n);let pr=null;
 function hlRound(){
  const pr=hlPair(),[a]=pr,s=a.p.s,kd=hlKind(a.p);G.pair=pr;G.p=a.p;G.locked=false;
  if(G.i>0&&lastSport&&lastSport!==s)softSport();lastSport=s;document.body.dataset.s=s;
- $('sport').textContent=s+' · Higher or Lower';$('label').textContent=kd==='c'?'Career':kd==='s'?'One season each':'As labelled';
- $('qText').textContent='Who had the higher number?';$('qText').classList.remove('deep');
+ $('sport').textContent=s+' · '+modeName('hl');$('label').textContent=kd==='c'?L('Career','Carrera'):kd==='s'?L('One season each','Una temporada cada uno'):L('As labelled','Según se indica');
+ $('qText').textContent=L('Who had the higher number?','¿Quién tuvo el número más alto?');$('qText').classList.remove('deep');
  $('hlStat').textContent=a.k;$('hlStat').classList.remove('hide');
  for(const id of ['dSub','tierKey','stats','timer','dMsg','hStreakBox','hints','typed'])$(id).classList.add('hide');
  $('info').innerHTML='';$('opts').classList.remove('hide');$('opts').classList.add('hl');
@@ -366,34 +380,34 @@ function hlRound(){
 }
 function hlPick(i){
  if(G.locked)return;lock();
- const pr=G.pair,w=pr[0].x>pr[1].x?0:1,ok=i===w,W=pr[w],L=pr[1-w];
+ const pr=G.pair,w=pr[0].x>pr[1].x?0:1,ok=i===w,W=pr[w],Lo=pr[1-w];
  $('opts').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;const v=b.querySelector('.hlv');v.textContent=pr[k].v;v.removeAttribute('aria-hidden');if(k===w)b.classList.add('ok');else if(k===i)b.classList.add('no')});
  if(ok){G.correct++;G.score=G.correct;G.streak++;G.best=Math.max(G.best,G.streak);pop('+1');sfx.ok()}else{G.miss=true;G.streak=0;sfx.bad()}
  G.res.push(ok?'y':'');
  $('reveal').className='reveal on'+(ok?'':' miss');
- $('rTitle').innerHTML=`<span>${ok?'Correct':'Game over'}</span> · ${esc(W.p.n)} had more`;
+ $('rTitle').innerHTML=`<span>${ok?L('Correct','Correcto'):L('Game over','Fin del juego')}</span> · ${esc(W.p.n)} ${L('had more','tuvo más')}`;
  $('rAc').classList.add('hide');$('rList').innerHTML='';
- $('rFact').textContent=`${W.k}: ${W.v} for ${W.p.n} (${W.p.l}), ${L.v} for ${L.p.n} (${L.p.l}). ${W.p.f}`;
+ const ofw=L("for","de");$('rFact').textContent=`${W.k}: ${W.v} ${ofw} ${W.p.n} (${W.p.l}), ${Lo.v} ${ofw} ${Lo.p.n} (${Lo.p.l}). ${W.p.f}`;
  after();
 }
-const hlText=()=>`Statline Higher or Lower (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.correct} in a row\n${'🟩'.repeat(Math.min(G.correct,20))}${G.correct>20?` +${G.correct-20}`:''}${G.miss?'🟥':''}`;
+const hlText=()=>`Statline ${modeName('hl')} (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.correct} ${L('in a row','seguidas')}\n${'🟩'.repeat(Math.min(G.correct,20))}${G.correct>20?` +${G.correct-20}`:''}${G.miss?'🟥':''}`;
 
 /* ---------- game flow ---------- */
 function show(id){for(const s of['home','game','end'])$(s).classList.toggle('hide',s!==id)}
 
 function startGame(type){
- if(!READY){toast('Loading players. One second...');return}
+ if(!READY){toast(L('Loading players. One second...','Cargando jugadores. Un segundo...'));return}
  cancelAnimationFrame(raf);
  const week=type==='weekly'?weekNo():0,saved=week?weekRes(week):null;if(week)type='hard';
  const c=CFG[type];let deck,hp=null;
  if(type==='daily'){const n=today();if(dayRes(n)){drawHome();return}deck=dailyDeck(n)}
  else if(week){if(saved&&saved.done){drawHome();return}deck=weekDeck(week)}
- else if(type==='hl'){hp=hlPool();if(!hp.length){toast('Not enough matching stats for those filters yet. Try another league, era or decade.');return}deck=[]}
+ else if(type==='hl'){hp=hlPool();if(!hp.length){toast(L('Not enough matching stats for those filters yet. Try another league, era or decade.','Aún no hay suficientes estadísticas comparables con esos filtros. Prueba otra liga, época o década.'));return}deck=[]}
  else{
   /* unlimited modes: show what this visitor hasn't seen yet first; reset once they've seen it all */
   const deep=type==='deep',sk=deep?'sl-seenQ':'sl-seenP',id=x=>deep?x.q:x.n;
   const pool=deep?DC.filter(q=>inLeague(q.s)):D.filter(p=>inLeague(p.s)&&inEra(p));
-  if(!pool.length){toast('No players match those filters yet. Try another league, era or decade.');return}
+  if(!pool.length){toast(L('No players match those filters yet. Try another league, era or decade.','Aún no hay jugadores con esos filtros. Prueba otra liga, época o década.'));return}
   let seen=new Set(ls.arr(sk).filter(x=>typeof x==='string'));
   let fresh=pool.filter(x=>!seen.has(id(x)));
   if(fresh.length<Math.min(c.rounds,pool.length)){pool.forEach(x=>seen.delete(id(x)));fresh=pool}
@@ -405,7 +419,7 @@ function startGame(type){
  G={type,deck,n:hp?c.rounds:deck.length,pool:hp,recent:[],miss:false,rec:hp?int(ls.get(recKey('hl'),0),1e7):0,i:0,score:0,streak:0,best:0,top:0,correct:0,res:[],over:false,lives:LIVES,T:c.T,day:today(),eraL:type!=='deep'&&type!=='daily'&&!week?eraName():'',week};
  if(saved){G.i=saved.res.length;G.res=saved.res;G.score=saved.score;G.correct=saved.right;G.lives=LIVES-saved.miss;
   for(const v of saved.res){G.streak=v?G.streak+1:0;G.best=Math.max(G.best,G.streak)}}
- $('gMode').textContent=type==='daily'?`Daily #${G.day}`:week?`Weekly #${week} · Hardcore rules`:`${c.name} · ${leagueName()}${G.eraL?' · '+G.eraL:''}`;
+ $('gMode').textContent=type==='daily'?dailyName(G.day):week?L(`Weekly #${week} · Hardcore rules`,`Semanal #${week} · Reglas Hardcore`):`${modeName(type)} · ${leagueName()}${G.eraL?' · '+G.eraL:''}`;
  show('game');scrollTo(0,0);round();
 }
 
@@ -416,25 +430,25 @@ function round(){
  G.p=p;G.hints=0;G.locked=false;G.stage=0;
  if(G.i>0&&lastSport&&lastSport!==p.s)softSport();lastSport=p.s;
  document.body.dataset.s=p.s;
- $('sport').textContent=p.s+(G.week?' · Weekly':t==='hard'?' · Hardcore':deep?' · Sleeper':daily?' · Daily':'');
+ $('sport').textContent=p.s+(G.week?L(' · Weekly',' · Semanal'):t==='hard'?' · Hardcore':deep?' · Sleeper':daily?L(' · Daily',' · Diario'):'');
  $('label').textContent=deep?p.sc:p.l;
- $('qText').textContent=deep?p.q:'Who put up these numbers?';$('qText').classList.toggle('deep',deep);
+ $('qText').textContent=deep?p.q:L('Who put up these numbers?','¿Quién firmó estos números?');$('qText').classList.toggle('deep',deep);
  $('dSub').classList.toggle('hide',!deep);$('tierKey').classList.toggle('hide',!deep);$('stats').classList.toggle('hide',deep);
  $('timer').classList.toggle('hide',daily);$('dMsg').classList.toggle('hide',!daily);$('skip').classList.toggle('hide',!daily);
  $('hStreakBox').classList.toggle('hide',daily);
  $('info').innerHTML='';
- if(deep)$('tierKey').innerHTML=TIERS.map(([n,pt],i)=>`<i class="c${i+1}">${n} ${pt}</i>`).join('');
+ if(deep)$('tierKey').innerHTML=TIERS.map(([,pt],i)=>`<i class="c${i+1}">${esc(tierName(i+1))} ${pt}</i>`).join('');
  else if(daily)drawDaily(true);
  else{$('stats').innerHTML=p.st.map(([k,v],i)=>`<div class="tile" role="listitem" style="animation-delay:${i*60}ms"><small>${esc(k)}</small><b data-v="${esc(v)}"${longV(v)}>${esc(v)}</b></div>`).join('');countUp()}
  $('hints').classList.toggle('hide',typing);$('opts').classList.toggle('hide',typing);$('typed').classList.toggle('hide',!typing);
- if(typing){SG=[];drawSugg();const g=$('guess');g.value='';g.disabled=false;g.placeholder=deep?'Type any player who fits':'Type the player\'s name';g.focus({preventScroll:true})}
+ if(typing){SG=[];drawSugg();const g=$('guess');g.value='';g.disabled=false;g.placeholder=deep?L('Type any player who fits','Escribe cualquier jugador que encaje'):L('Type the player\'s name','Escribe el nombre del jugador');g.focus({preventScroll:true})}
  else{
   const same=D.filter(x=>x.s===p.s&&x.n!==p.n&&inEra(x));
   const pick=shuf(same.filter(x=>x.g===p.g)).concat(shuf(same.filter(x=>x.g!==p.g)));
   const fill=pick.length>=3?pick:pick.concat(shuf(D.filter(x=>x.s===p.s&&x.n!==p.n&&!pick.includes(x))));
   G.opts=shuf([p,...fill.slice(0,3)]);
   $('opts').innerHTML=G.opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd>${esc(o.n)}</button>`).join('');
-  $('hints').innerHTML='<span>Hints (−25)</span>'+[['e','Era'],['p','Position'],['t','Team']].map(([k,l])=>`<button class="hint" data-h="${k}">${l}<em>reveal</em></button>`).join('');
+  $('hints').innerHTML=`<span>${L('Hints','Pistas')} (−25)</span>`+[['e',L('Era','Época')],['p',L('Position','Posición')],['t',L('Team','Equipo')]].map(([k,l])=>`<button class="hint" data-h="${k}">${esc(l)}<em>${L('reveal','ver')}</em></button>`).join('');
  }
  $('reveal').className='reveal';
  hud();if(!daily)timer();
@@ -449,12 +463,12 @@ const dPts=s=>Math.max(10,100-20*s);
 function drawDaily(first,newIdx=-1){
  const p=G.p,s=G.stage,vis=Math.min(p.st.length,startN(p)+s),extra=s-Math.max(0,p.st.length-startN(p));
  $('stats').innerHTML=p.st.map(([k,v],i)=>i<vis?`<div role="listitem" class="tile${i===newIdx?' new':''}"${first?` style="animation-delay:${i*60}ms"`:''}><small>${esc(k)}</small><b${longV(v)}>${esc(v)}</b></div>`
-  :`<div role="listitem" class="tile lock"><small>${esc(k)}</small><b>${LOCKSVG}Locked</b></div>`).join('')+(vis<p.st.length?'<p class="lockhint">Locked stats open one at a time when you guess wrong or press Next clue.</p>':'');
- const info=[];if(extra>=1)info.push(['Position',p.p],['Era',p.e]);if(extra>=2)info.push(['Team',p.t]);
- $('info').innerHTML=info.map(([k,v])=>`<span><em>${k}</em>${esc(v)}</span>`).join('');
+  :`<div role="listitem" class="tile lock"><small>${esc(k)}</small><b>${LOCKSVG}${L('Locked','Bloqueado')}</b></div>`).join('')+(vis<p.st.length?`<p class="lockhint">${L('Locked stats open one at a time when you guess wrong or press Next clue.','Las estadísticas bloqueadas se abren una a una cuando fallas o pulsas Siguiente pista.')}</p>`:'');
+ const info=[];if(extra>=1)info.push([L('Position','Posición'),p.p],[L('Era','Época'),p.e]);if(extra>=2)info.push([L('Team','Equipo'),p.t]);
+ $('info').innerHTML=info.map(([k,v])=>`<span><em>${esc(k)}</em>${esc(v)}</span>`).join('');
  const ms=maxStage(p);
- $('skip').textContent=s>=ms?'Give up':'Next clue';
- if(first)$('dMsg').className='dmsg',$('dMsg').textContent=`Worth ${dPts(0)} points now. Each wrong guess or extra clue costs 20.`;
+ $('skip').textContent=s>=ms?L('Give up','Rendirse'):L('Next clue','Siguiente pista');
+ if(first)$('dMsg').className='dmsg',$('dMsg').textContent=L(`Worth ${dPts(0)} points now. Each wrong guess or extra clue costs 20.`,`Vale ${dPts(0)} puntos ahora. Cada fallo o pista extra resta 20.`);
  $('hMult').textContent=`${dPts(s)} pts`;
 }
 function nextClue(msg,bad){
@@ -463,16 +477,16 @@ function nextClue(msg,bad){
  G.stage++;sfx.clue();
  const vis=Math.min(p.st.length,startN(p)+G.stage)-1;
  drawDaily(false,G.stage<=p.st.length-startN(p)?vis:-1);
- $('dMsg').className='dmsg'+(bad?' bad':'');$('dMsg').textContent=`${msg} ${G.stage>=ms?'Last clue. One more miss and he is revealed.':`Now worth ${dPts(G.stage)} points.`}`;
+ $('dMsg').className='dmsg'+(bad?' bad':'');$('dMsg').textContent=`${msg} ${G.stage>=ms?L('Last clue. One more miss and he is revealed.','Última pista. Un fallo más y se revela.'):L(`Now worth ${dPts(G.stage)} points.`,`Ahora vale ${dPts(G.stage)} puntos.`)}`;
  const g=$('guess');g.value='';SG=[];drawSugg();g.focus({preventScroll:true});
 }
-$('skip').addEventListener('click',()=>{if(!G||G.locked||G.type!=='daily')return;nextClue('New clue unlocked.',false)});
+$('skip').addEventListener('click',()=>{if(!G||G.locked||G.type!=='daily')return;nextClue(L('New clue unlocked.','Nueva pista desbloqueada.'),false)});
 function finishDaily(ok){
  lock();const p=G.p;
  if(ok){hitSport(p.s);const pts=dPts(G.stage);G.score+=pts;G.correct++;G.res.push(G.stage);sfx.ok();pop('+'+pts)}else{G.res.push('x');sfx.bad()}
  G.stage=99;drawDaily(false);$('dMsg').className='dmsg';$('dMsg').textContent='';
  $('reveal').className='reveal on'+(ok?'':' miss');
- $('rTitle').innerHTML=`<span>${ok?(G.res.at(-1)===0?'First clue!':'Got him'):'Revealed'}</span> · ${esc(p.n)}`;
+ $('rTitle').innerHTML=`<span>${ok?(G.res.at(-1)===0?L('First clue!','¡A la primera!'):L('Got him','¡Acertaste!')):L('Revealed','Revelado')}</span> · ${esc(p.n)}`;
  $('rAc').classList.add('hide');$('rList').innerHTML='';
  $('rFact').textContent=`${p.p}, ${p.t}, ${p.e}. ${p.f}`;
  after();
@@ -504,9 +518,9 @@ const mult=()=>1+.25*Math.min(G.streak,4);
 function hud(){
  const t=G.type;
  $('hRound').textContent=t==='hl'?String(G.i+1):`${Math.min(G.i+1,G.n)}/${G.n}`;$('hScore').textContent=G.score.toLocaleString();$('hStreak').textContent=G.streak;
- $('hMultL').textContent=t==='deep'?'Best pick':t==='daily'?'This player':t==='hl'?'Your record':'Multiplier';
+ $('hMultL').textContent=t==='deep'?L('Best pick','Mejor elección'):t==='daily'?L('This player','Este jugador'):t==='hl'?L('Your record','Tu récord'):L('Multiplier','Multiplicador');
  if(t==='hl')$('hMult').textContent=Math.max(G.rec,G.score).toLocaleString();
- else if(t==='deep')$('hMult').textContent=G.top?TIERS[G.top-1][0]:'—';
+ else if(t==='deep')$('hMult').textContent=G.top?tierName(G.top):'—';
  else if(t==='daily')$('hMult').textContent=G.locked?'—':`${dPts(G.stage)} pts`;
  else $('hMult').textContent=mult().toFixed(2).replace(/\.?0+$/,'')+'×';
  $('hLivesBox').classList.toggle('hide',t!=='hard');$('hLives').textContent='●'.repeat(Math.max(0,G.lives))+'○'.repeat(LIVES-Math.max(0,G.lives));
@@ -522,7 +536,7 @@ let SG=[],SI=0;
 function drawSugg(){
  const box=$('sugg');
  if(!SG.length||!G||G.locked){box.innerHTML='';return}
- box.innerHTML=SG.map((n,i)=>`<button type="button" role="option" data-n="${esc(n)}" aria-selected="${i===SI}">${esc(n)}${i===SI?'<kbd>Enter</kbd>':''}</button>`).join('')+(SG.length>1?'<span class="tip">Use the arrow keys or tap to pick a different player.</span>':'');
+ box.innerHTML=SG.map((n,i)=>`<button type="button" role="option" data-n="${esc(n)}" aria-selected="${i===SI}">${esc(n)}${i===SI?'<kbd>Enter</kbd>':''}</button>`).join('')+(SG.length>1?`<span class="tip">${L('Use the arrow keys or tap to pick a different player.','Usa las flechas o toca para elegir otro jugador.')}</span>`:'');
 }
 $('guess').addEventListener('input',()=>{softKey();SG=G&&!G.locked?suggest(typedVal(),G.p.s):[];SI=0;drawSugg();$('guess').classList.remove('shake')});
 $('guess').addEventListener('keydown',e=>{
@@ -543,7 +557,7 @@ function submitGuess(v,picked){
  if(G.type==='daily'){
   if(name===G.p.n){finishDaily(true);return}
   const g=$('guess');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');sfx.bad();
-  nextClue(name?`Not ${name}.`:`Couldn't match "${v}" to one player.`,true);return;
+  nextClue(name?L(`Not ${name}.`,`No es ${name}.`):L(`Couldn't match "${v}" to one player.`,`No pudimos asociar “${v}” a un jugador.`),true);return;
  }
  lock();SG=[];drawSugg();if(picked)$('guess').value=v;
  if(G.type==='deep'){const hit=name&&G.p.a.find(a=>a[0]===name);settleDeep(hit,typed,name)}
@@ -561,8 +575,8 @@ function markOpts(i){$('opts').querySelectorAll('.opt').forEach((b,k)=>{b.disabl
 function acLine(typed,name){
  const el=$('rAc');
  if(!typed){el.classList.add('hide');return}
- if(!name){el.textContent=`Couldn't match "${typed}" to one player. Try the full name.`;el.classList.remove('hide');return}
- if(norm(typed).replace(/ /g,'')!==norm(name).replace(/ /g,'')){el.textContent=`Autocorrected "${typed}" to ${name}.`;el.classList.remove('hide')}
+ if(!name){el.textContent=L(`Couldn't match "${typed}" to one player. Try the full name.`,`No pudimos asociar “${typed}” a un jugador. Prueba con el nombre completo.`);el.classList.remove('hide');return}
+ if(norm(typed).replace(/ /g,'')!==norm(name).replace(/ /g,'')){el.textContent=L(`Autocorrected "${typed}" to ${name}.`,`“${typed}” corregido a ${name}.`);el.classList.remove('hide')}
  else el.classList.add('hide');
 }
 
@@ -574,7 +588,7 @@ function settle(ok,isTimeout,typed,name){
  }else{G.streak=0;if(G.type==='hard')G.lives--;sfx.bad()}
  G.res.push(ok?'y':'');if(G.week){G.prevBest=weekBest();saveWeek()}
  $('reveal').className='reveal on'+(ok?'':' miss');
- $('rTitle').innerHTML=`<span>${ok?'Correct':isTimeout?"Time's up":'Nope'}</span> · ${esc(G.p.n)}`;
+ $('rTitle').innerHTML=`<span>${ok?L('Correct','Correcto'):isTimeout?L("Time's up",'Se acabó el tiempo'):L('Nope','No')}</span> · ${esc(G.p.n)}`;
  acLine(typed,name);
  $('rFact').textContent=`${G.p.p}, ${G.p.t}, ${G.p.e}. ${G.p.f}`;
  $('rList').innerHTML='';
@@ -583,21 +597,21 @@ function settle(ok,isTimeout,typed,name){
 
 function settleDeep(hit,typed,name,isTimeout){
  const q=G.p;
- if(hit){const [n,t]=hit,pts=TIERS[t-1][1];hitSport(q.s);if(t===6)award('sleeper_6');G.score+=pts;G.correct++;G.streak++;G.best=Math.max(G.best,G.streak);G.top=Math.max(G.top,t);G.res.push('c'+t);pop(`${TIERS[t-1][0]} +${pts}`);t>=5?sfx.win():sfx.ok()}
+ if(hit){const [n,t]=hit,pts=TIERS[t-1][1];hitSport(q.s);if(t===6)award('sleeper_6');G.score+=pts;G.correct++;G.streak++;G.best=Math.max(G.best,G.streak);G.top=Math.max(G.top,t);G.res.push('c'+t);pop(`${tierName(t)} +${pts}`);t>=5?sfx.win():sfx.ok()}
  else{G.streak=0;G.res.push('');sfx.bad()}
  $('reveal').className='reveal on'+(hit?'':' miss');
- $('rTitle').innerHTML=hit?`<span class="c${hit[1]}" style="color:currentColor">${TIERS[hit[1]-1][0]} +${TIERS[hit[1]-1][1]}</span> · ${esc(hit[0])}`
-  :`<span>${isTimeout?"Time's up":'Not on the list'}</span>${name?' · '+esc(name):''}`;
+ $('rTitle').innerHTML=hit?`<span class="c${hit[1]}" style="color:currentColor">${esc(tierName(hit[1]))} +${TIERS[hit[1]-1][1]}</span> · ${esc(hit[0])}`
+  :`<span>${isTimeout?L("Time's up",'Se acabó el tiempo'):L('Not on the list','No está en la lista')}</span>${name?' · '+esc(name):''}`;
  acLine(typed,name);
  const top=Math.max(...q.a.map(x=>x[1])),rarest=q.a.filter(a=>a[1]===top).map(a=>a[0]);
- $('rFact').textContent=`${q.a.length} valid answers. Rarest: ${rarest.join(', ')}.`;
+ $('rFact').textContent=L(`${q.a.length} valid answers. Rarest: ${rarest.join(', ')}.`,`${q.a.length} respuestas válidas. Las más raras: ${rarest.join(', ')}.`);
  $('rList').innerHTML=q.a.slice().sort((a,b)=>b[1]-a[1]).map(([n,t])=>`<i class="c${t}${hit&&hit[0]===n?' me':''}"><b>${esc(n)}</b></i>`).join('');
  after();
 }
 
 function after(){
  const last=G.i+1>=G.n||(G.type==='hard'&&G.lives<=0)||G.miss;
- $('next').textContent=last?'See results':'Next';
+ $('next').textContent=last?L('See results','Ver resultados'):L('Next','Siguiente');
  hud();$('next').focus({preventScroll:true});
 }
 
@@ -618,8 +632,8 @@ function end(){
  if(daily){
   const n=G.day,r={score:G.score,res:G.res};
   if(!dayRes(n)){ls.put('sl-day-'+n,r);const s=DS(),gap=n-1-s.last;
-   if(!s.last)s.streak=1;else if(gap<=0)s.streak++;else if(gap<=s.shields){s.shields-=gap;s.streak++;toast(gap>1?`${gap} streak shields used. Streak saved!`:'Streak shield used. Streak saved!');award('shield')}else s.streak=1;
-   if(s.streak%7===0&&s.shields<2){s.shields++;setTimeout(()=>toast('You earned a streak shield! A missed day won\'t end your streak.'),900)}
+   if(!s.last)s.streak=1;else if(gap<=0)s.streak++;else if(gap<=s.shields){s.shields-=gap;s.streak++;toast(gap>1?L(`${gap} streak shields used. Streak saved!`,`${gap} escudos de racha usados. ¡Racha salvada!`):L('Streak shield used. Streak saved!','Escudo de racha usado. ¡Racha salvada!'));award('shield')}else s.streak=1;
+   if(s.streak%7===0&&s.shields<2){s.shields++;setTimeout(()=>toast(L('You earned a streak shield! A missed day won\'t end your streak.','¡Ganaste un escudo de racha! Un día sin jugar no acabará con tu racha.')),900)}
    s.last=n;s.max=Math.max(s.max,s.streak);s.played++;s.found+=G.correct;s.total+=G.n;s.sum+=G.score;ls.put('sl-dstats',s);
    award('first_daily');if(G.score>=400)award('daily_400');if(G.score>=500)award('daily_500');
    if(s.streak>=3)award('streak_3');if(s.streak>=7)award('streak_7');if(s.streak>=30)award('streak_30')}
@@ -628,17 +642,18 @@ function end(){
   if(t==='classic'&&G.n>=10&&G.correct===G.n)award('classic_10');if(t==='hard'&&G.n>=10&&G.correct===G.n)award('hard_10');if(deep&&G.score>=400)award('sleeper_400');if(hl&&G.correct>=10)award('hl_10')}
  if(rec&&prev||daily&&G.score>=400)sfx.win();
  document.body.dataset.s=deep?'DEEP':'NBA';
- $('eTitle').textContent=daily?(G.score>=400?'Front-office genius':G.score>=250?'Certified ball knower':G.score>0?'Rough day at the office':'Back to the film room')
-  :rec&&prev?'New record!':hl?(G.correct>=15?'Stat sheet savant':G.correct>=7?'Box score reader':G.correct>=3?'Starter material':'Back to the film room'):out?'Struck out':deep?(G.score>=450?'Scout of the year':G.score>=250?'Front office material':'Stick to the box scores'):ratio>=.8?'Hall of Famer':ratio>=.5?'Starter material':'Back to the film room';
+ const FILM=L('Back to the film room','De vuelta a la sala de vídeo'),START=L('Starter material','Madera de titular');
+ $('eTitle').textContent=daily?(G.score>=400?L('Front-office genius','Genio de los despachos'):G.score>=250?L('Certified ball knower','Experto certificado'):G.score>0?L('Rough day at the office','Mal día en la oficina'):FILM)
+  :rec&&prev?L('New record!','¡Nuevo récord!'):hl?(G.correct>=15?L('Stat sheet savant','Sabio de la estadística'):G.correct>=7?L('Box score reader','Lector de boxscores'):G.correct>=3?START:FILM):out?L('Struck out','Eliminado'):deep?(G.score>=450?L('Scout of the year','Ojeador del año'):G.score>=250?L('Front office material','Madera de director deportivo'):L('Stick to the box scores','Mejor quédate con las estadísticas')):ratio>=.8?L('Hall of Famer','Leyenda del Salón de la Fama'):ratio>=.5?START:FILM;
  $('eScore').textContent=G.score.toLocaleString();$('eCorrect').textContent=hl?String(G.correct):`${G.correct}/${G.n}`;
- $('eStreakL').textContent=daily?'Day streak':deep?'Best pick':hl?'Rounds played':'Best streak';
- $('eStreak').textContent=daily?liveStreak():hl?G.res.length:deep?(G.top?TIERS[G.top-1][0]:'—'):G.best;
- $('eBestL').textContent=daily?'Out of':G.week?'Your best week':'Your record';
+ $('eStreakL').textContent=daily?L('Day streak','Racha de días'):deep?L('Best pick','Mejor elección'):hl?L('Rounds played','Rondas jugadas'):L('Best streak','Mejor racha');
+ $('eStreak').textContent=daily?liveStreak():hl?G.res.length:deep?(G.top?tierName(G.top):'—'):G.best;
+ $('eBestL').textContent=daily?L('Out of','De'):G.week?L('Your best week','Tu mejor semana'):L('Your record','Tu récord');
  $('eBest').textContent=daily?'500':Math.max(prev,G.score).toLocaleString();
  $('eDots').innerHTML=daily?G.res.map(dot).join(''):hl?G.res.slice(-30).map(r=>`<i class="${r}"></i>`).join(''):G.res.map(r=>`<i class="${r}"></i>`).join('')+'<i class="e"></i>'.repeat(G.n-G.res.length);
- $('eDots').setAttribute('aria-label',daily?dotsLabel(G.res):`${G.correct} of ${hl?G.res.length:G.n} correct`);
- $('again').textContent=daily?'Play Sleeper':G.week?'Play Hardcore':'Play again';$('saveImg').classList.toggle('hide',!daily);
- $('eNext').innerHTML=daily?`Next daily puzzle in <span class="cdbox cd">--:--:--</span>`:(G.week?'New weekly set on Monday. ':'')+(dayRes(today())?'':`Today's daily puzzle is waiting. <button class="ghost" id="toDaily" style="margin-left:8px">Play daily</button>`);
+ $('eDots').setAttribute('aria-label',daily?dotsLabel(G.res):L(`${G.correct} of ${hl?G.res.length:G.n} correct`,`${G.correct} de ${hl?G.res.length:G.n} aciertos`));
+ $('again').textContent=daily?L('Play Sleeper','Jugar Sleeper'):G.week?L('Play Hardcore','Jugar Hardcore'):L('Play again','Jugar otra vez');$('saveImg').classList.toggle('hide',!daily);
+ $('eNext').innerHTML=daily?`${L('Next daily puzzle in','Próximo diario en')} <span class="cdbox cd">--:--:--</span>`:(G.week?L('New weekly set on Monday. ','Nueva serie semanal el lunes. '):'')+(dayRes(today())?'':`${L("Today's daily puzzle is waiting.",'El diario de hoy te espera.')} <button class="ghost" id="toDaily" style="margin-left:8px">${L('Play daily','Jugar el diario')}</button>`);
  show('end');scrollTo(0,0);tickCd();
 }
 $('again').addEventListener('click',()=>startGame(G&&G.type==='daily'?'deep':G.type));
@@ -648,7 +663,7 @@ $('share').addEventListener('click',()=>{
  if(G.week){share(weekText(G.week,cleanWeek(G)));return}
  if(G.type==='hl'){share(hlText());return}
  const em={'':'🟥',y:'🟩',c1:'⬜',c2:'🟫',c3:'🟦',c4:'🟩',c5:'🟨',c6:'🟪'};
- share(`Statline ${CFG[G.type].name} (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
+ share(`Statline ${modeName(G.type)} (${leagueName()}${G.eraL?' · '+G.eraL:''}): ${G.score} pts · ${G.correct}/${G.n}\n${G.res.map(r=>em[r]).join('')}`);
 });
 
 document.addEventListener('keydown',e=>{
@@ -669,7 +684,15 @@ let burstT=0;function crowdBurst(){if(reduce)return;const b=$('bgfx');b.classLis
 /* floating stat numbers for the background */
 {const nums=['30.1','762','2,857','.406','649','99','73','50.4','23','1,964','2,105','8','4,256','.366','894','52'],box=$('floaties');
  box.innerHTML=nums.map((n,i)=>`<span class="floaty" style="left:${(i*37+11)%92}%;--fs:${44+((i*29)%70)}px;--dur:${22+((i*13)%18)}s;--delay:-${(i*7)%30}s;--op:${(.035+((i*3)%4)*.009).toFixed(3)}">${n}</span>`).join('');}
-drawSound();tickCd();
+/* language switch: static words carry their Spanish in data-es (text) and data-es-label (aria-label); the English is kept from
+   the page itself. Only fixed text from this file is ever written, always as plain text. */
+function applyLang(){const es=lang==='es';document.documentElement.lang=lang;
+ document.querySelectorAll('[data-es]').forEach(el=>{if(el.dataset.en==null)el.dataset.en=el.textContent;el.textContent=es?el.dataset.es:el.dataset.en});
+ document.querySelectorAll('[data-es-label]').forEach(el=>{if(el.dataset.enLabel==null)el.dataset.enLabel=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',es?el.dataset.esLabel:el.dataset.enLabel)});
+ const b=$('bLang');b.textContent=es?'English':'Español';b.lang=es?'en':'es';b.setAttribute('aria-label',es?'English: switch the language to English':'Español: cambiar el idioma a español');
+ drawSound();if(G&&!$('game').classList.contains('hide'))hud()}
+$('bLang').addEventListener('click',()=>{lang=lang==='es'?'en':'es';ls.set('sl-lang',lang);applyLang();if(!$('home').classList.contains('hide'))drawHome();track('lang-'+lang)});
+applyLang();tickCd();
 /* start once the player data has arrived (data.js may load before or after this script) */
 function boot(){if(READY||!window.STATLINE_DATA)return;loadData(window.STATLINE_DATA);initNames();READY=true;document.documentElement.classList.add('ready');drawHome()}
 window.STATLINE_BOOT=boot;boot();
