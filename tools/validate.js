@@ -51,6 +51,24 @@ rows.forEach((r, i) => {
   if (alike.has(k) && !KNOWN_DUPES.has(k)) errs.push(`possible duplicate player: ${r[1]} (row ${i + 1}) looks like ${alike.get(k)}; check before adding`);
   if (!alike.has(k)) alike.set(k, `${r[1]} (row ${i + 1})`);
 });
+// Same player once by a single name and once in full (e.g. "Alisson" vs "Alisson Becker"):
+// same sport and debut year, and the one-word name is one of the other name's words.
+// KNOWN_MONONYM_DUPES lists pairs already published; they are reported, never added to.
+const KNOWN_MONONYM_DUPES = new Set(['Soccer|alisson|2013']);
+const byWord = new Map();
+rows.forEach((r, i) => {
+  if (!Array.isArray(r) || r.length !== 9) return;
+  const parts = norm(String(r[1])).split(/[\s-]+/).filter(Boolean);
+  if (parts.length < 2) return;
+  parts.forEach(w => { const k = `${r[0]}|${w}|${String(r[4]).slice(0, 4)}`; if (!byWord.has(k)) byWord.set(k, `${r[1]} (row ${i + 1})`); });
+});
+rows.forEach((r, i) => {
+  if (!Array.isArray(r) || r.length !== 9) return;
+  const parts = norm(String(r[1])).split(/[\s-]+/).filter(Boolean);
+  if (parts.length !== 1) return;
+  const k = `${r[0]}|${parts[0]}|${String(r[4]).slice(0, 4)}`;
+  if (byWord.has(k) && !KNOWN_MONONYM_DUPES.has(k)) errs.push(`possible duplicate player: ${r[1]} (row ${i + 1}) looks like ${byWord.get(k)}; check before adding`);
+});
 
 const qs = new Set();
 prompts.forEach((r, i) => {
