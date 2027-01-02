@@ -43,12 +43,14 @@ rows.forEach((r, i) => {
 // Same player under two spellings (e.g. "Alex" vs "Alejandro"): same sport, surname, first initial and debut year.
 // KNOWN_DUPES lists pairs already published (rows are append-only); they are reported, never added to.
 const KNOWN_DUPES = new Set(['Soccer|grimaldo|a|2011']);
+// DISTINCT_PAIRS: keys shared by two different, verified players (e.g. twins Amen and Ausar Thompson, both 2023 debuts).
+const DISTINCT_PAIRS = new Set(['NBA|thompson|a|2023']);
 const alike = new Map();
 rows.forEach((r, i) => {
   if (!Array.isArray(r) || r.length !== 9) return;
   const parts = norm(String(r[1]).replace(/\b(Jr|Sr|II|III)\.?$/, '').trim()).split(' ');
   const k = `${r[0]}|${parts[parts.length - 1]}|${parts[0][0]}|${String(r[4]).slice(0, 4)}`;
-  if (alike.has(k) && !KNOWN_DUPES.has(k)) errs.push(`possible duplicate player: ${r[1]} (row ${i + 1}) looks like ${alike.get(k)}; check before adding`);
+  if (alike.has(k) && !KNOWN_DUPES.has(k) && !DISTINCT_PAIRS.has(k)) errs.push(`possible duplicate player: ${r[1]} (row ${i + 1}) looks like ${alike.get(k)}; check before adding`);
   if (!alike.has(k)) alike.set(k, `${r[1]} (row ${i + 1})`);
 });
 // Same player once by a single name and once in full (e.g. "Alisson" vs "Alisson Becker"):
